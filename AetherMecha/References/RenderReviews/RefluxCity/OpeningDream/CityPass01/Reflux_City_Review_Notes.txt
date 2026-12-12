@@ -1,0 +1,108 @@
+AetherMecha · The opening dream above Reflux City
+
+Playback
+Open /Game/AetherMecha/Environments/RefluxCity/OpeningDream/L_OpeningDream.
+Open Edit/LS_OpeningDream in the same folder, enable Lock Viewport to Camera Cuts, and play from frame 0. Edit/LS_OpeningDream_Clean plays the clean plate. Both edits run 75 seconds at 24 fps.
+
+Jay and the camera
+The rear quarter of the crew-neck facing now turns inside the shirt. The comparison shows the same native frame at 33.917 seconds. Both wrists use supported two-bone poses and the opening has its own high-fidelity compression settings. The maximum one-frame hand displacement across 1,800 compressed samples was 0.050 mm, down from 1.371 mm. Facial curves, eye timing, and all 54 original morphs were retained. The portrait and vista LODs have 223,640 and 81,607 vertices.
+The orbit previously crossed the angle wrap between animation keys and turned away from Jay at frames 713–715. The curve now follows the short arc. The largest frame-to-frame picture change in 0:29–0:30 fell from 24.74 to 2.05 mean RGB levels measured on 144 × 60 downsampled decoded frames. A full-length scan found 0 isolated high-contrast flashes away from the intentional cuts. Frame zero is black.
+
+The city
+Kiln Gate is the geographic anchor. Four switchback flights, covered transfer galleries and a moving service lift tie the station to the lower concourse and outer line. The local stops from 0:44 to 0:48. The doors open, a shift worker walks on board, and the train departs. The lower express continues on the perpendicular track. Both routes, the doors and the block signals follow Sequencer time. A splice lines up with the wheel strike at 0:52.48. Its return from the cavern precedes Jay’s reaction cut by a quarter second.
+The district has 78 instanced terraced apartment clusters, 31 instanced market frontages and three raised market galleries. The paired lift headhouse has an open central slot. The Bellows retains its amber silhouette, with a new ribbed crown and return stacks. The west pump manifolds reach into the rock. Color temperature, floor occupancy, glossy glazing and localized masonry weathering vary across families.
+The lift headhouse searchlight pans into the cavern. Amber practicals shape the exchanger, stairs and lower work decks. Mist below the viaduct responds to the same cross-draft as the distant haze. Fine cloud material near Jay falls away at a distance. Project ballast normals and narrow wet streaks catch localized light on the cavern. 6,750 sampled sight lines intersected the rock enclosure, with the farthest intersection at 527 m.
+
+Deliverables
+AetherMecha_Opening_Dream.mp4 is the full opening with the centered wordmark. AetherMecha_Opening_Dream_Clean.mp4 is the full clean edit. Reflux_City_Reveal.mp4 plays the final 42 seconds with the corresponding original mix. Reflux_City_Title.png and Reflux_City_Clean.png are matched native 3840 × 1608 plates at frame 1680. Reflux_City_Comparison.png shows matched native renders at 42, 49.5 and 70 seconds. A separate city reference image was absent from the latest handoff, so the preceding KilnGate render supplies the comparison angles. Jay_Collar_Comparison.png shows the repaired rear neckline.
+
+Render and verification
+Edit/MRQ_Opening_Review outputs 1920 × 804, two spatial samples. Edit/MRQ_Opening_Final outputs 3840 × 1608 lossless PNG with eight spatial samples. MRQ_Opening_CityStill and MRQ_Opening_CityTitle use the final settings for the matched wide plates.
+On the RTX 4080 SUPER, the 1,800-frame review job including startup and warm-up took 63.8 seconds. Peak resident memory was 4.90 GiB. GPU polling recorded 1913 MiB for the render process and 11858 MiB across all applications. The whole-device sample before launch was 9507 MiB. These are offline render measurements.
+The two full edits and reveal movie passed decode checks. The visible wordmark center measured [959.0, 401.0] pixels on the 1920 × 804 review. The lettering holds after 1:05 while the trams and atmosphere move. All four native audio stems were round-trip checked. The score, stereo strike and echo retain their timing. The saved material assignments and renderer logs were checked after correcting the concrete material permutation for instancing.
+
+Editable source
+/mnt/MECHA/AetherMecha/Environments/RefluxCity/OpeningDream/Authoring
+/mnt/MECHA/AetherMecha/Environments/RefluxCity/OpeningDream/Source/Jay_OpeningCinema_v3.blend
+/mnt/MECHA/AetherMecha/Environments/RefluxCity/OpeningDream/Source/SK_Jay_OpeningCinema_v3.fbx
+
+Pre-pass snapshot
+/mnt/MECHA/UnrealProjects/AetherMecha/Saved/OpeningDream_before_city01_d7_dzowr
+
+Changed or new native asset packages, relative to the Unreal Content Browser
+/Game/AetherMecha/Environments/RefluxCity/OpeningDream/District/FT_MarketFrontages
+/Game/AetherMecha/Environments/RefluxCity/OpeningDream/District/FT_TerracedHomes
+/Game/AetherMecha/Environments/RefluxCity/OpeningDream/District/SM_KG_BellowsCrown
+/Game/AetherMecha/Environments/RefluxCity/OpeningDream/District/SM_KG_Interchange
+/Game/AetherMecha/Environments/RefluxCity/OpeningDream/District/SM_KG_LanternGate
+/Game/AetherMecha/Environments/RefluxCity/OpeningDream/District/SM_KG_MarketArcade
+/Game/AetherMecha/Environments/RefluxCity/OpeningDream/District/SM_KG_PlatformLocal
+/Game/AetherMecha/Environments/RefluxCity/OpeningDream/District/SM_KG_RockPumps
+/Game/AetherMecha/Environments/RefluxCity/OpeningDream/District/SM_KG_ServiceCar
+/Game/AetherMecha/Environments/RefluxCity/OpeningDream/District/SM_KG_TerracedHomes
+/Game/AetherMecha/Environments/RefluxCity/OpeningDream/District/SM_KG_TrainDoors
+/Game/AetherMecha/Environments/RefluxCity/OpeningDream/District/SM_KG_Underbuild
+/Game/AetherMecha/Environments/RefluxCity/OpeningDream/District/SM_LowerWard
+/Game/AetherMecha/Environments/RefluxCity/OpeningDream/District/SM_Platform
+/Game/AetherMecha/Environments/RefluxCity/OpeningDream/Edit/LS_OpeningDream
+/Game/AetherMecha/Environments/RefluxCity/OpeningDream/Edit/LS_OpeningDream_Clean
+/Game/AetherMecha/Environments/RefluxCity/OpeningDream/Edit/MRQ_Opening_CityStill
+/Game/AetherMecha/Environments/RefluxCity/OpeningDream/Edit/MRQ_Opening_CityTitle
+/Game/AetherMecha/Environments/RefluxCity/OpeningDream/Edit/MRQ_Opening_CleanTail
+/Game/AetherMecha/Environments/RefluxCity/OpeningDream/Edit/MRQ_Opening_Final
+/Game/AetherMecha/Environments/RefluxCity/OpeningDream/Edit/MRQ_Opening_Proof
+/Game/AetherMecha/Environments/RefluxCity/OpeningDream/Edit/MRQ_Opening_Review
+/Game/AetherMecha/Environments/RefluxCity/OpeningDream/L_OpeningDream
+/Game/AetherMecha/Environments/RefluxCity/OpeningDream/Materials/MI_FurnaceTrim
+/Game/AetherMecha/Environments/RefluxCity/OpeningDream/Materials/MI_LiftGlass
+/Game/AetherMecha/Environments/RefluxCity/OpeningDream/Materials/MI_RoomGlass
+/Game/AetherMecha/Environments/RefluxCity/OpeningDream/Materials/MI_ShopGlass
+/Game/AetherMecha/Environments/RefluxCity/OpeningDream/Materials/MI_SleepGlass
+/Game/AetherMecha/Environments/RefluxCity/OpeningDream/Materials/MPC_Opening
+/Game/AetherMecha/Environments/RefluxCity/OpeningDream/Materials/M_Amber
+/Game/AetherMecha/Environments/RefluxCity/OpeningDream/Materials/M_Arcade
+/Game/AetherMecha/Environments/RefluxCity/OpeningDream/Materials/M_Beam
+/Game/AetherMecha/Environments/RefluxCity/OpeningDream/Materials/M_Bedrock
+/Game/AetherMecha/Environments/RefluxCity/OpeningDream/Materials/M_Bellows
+/Game/AetherMecha/Environments/RefluxCity/OpeningDream/Materials/M_BlockGlass
+/Game/AetherMecha/Environments/RefluxCity/OpeningDream/Materials/M_Brass
+/Game/AetherMecha/Environments/RefluxCity/OpeningDream/Materials/M_CarGlass
+/Game/AetherMecha/Environments/RefluxCity/OpeningDream/Materials/M_CavernMist
+/Game/AetherMecha/Environments/RefluxCity/OpeningDream/Materials/M_Cloud
+/Game/AetherMecha/Environments/RefluxCity/OpeningDream/Materials/M_Coat
+/Game/AetherMecha/Environments/RefluxCity/OpeningDream/Materials/M_Concrete
+/Game/AetherMecha/Environments/RefluxCity/OpeningDream/Materials/M_DistrictGlazing
+/Game/AetherMecha/Environments/RefluxCity/OpeningDream/Materials/M_Enamel
+/Game/AetherMecha/Environments/RefluxCity/OpeningDream/Materials/M_Firebox
+/Game/AetherMecha/Environments/RefluxCity/OpeningDream/Materials/M_Flowstone
+/Game/AetherMecha/Environments/RefluxCity/OpeningDream/Materials/M_Ice
+/Game/AetherMecha/Environments/RefluxCity/OpeningDream/Materials/M_Iron
+/Game/AetherMecha/Environments/RefluxCity/OpeningDream/Materials/M_KilnGate
+/Game/AetherMecha/Environments/RefluxCity/OpeningDream/Materials/M_Mills
+/Game/AetherMecha/Environments/RefluxCity/OpeningDream/Materials/M_OpeningTitle
+/Game/AetherMecha/Environments/RefluxCity/OpeningDream/Materials/M_OuterRing
+/Game/AetherMecha/Environments/RefluxCity/OpeningDream/Materials/M_Oxide
+/Game/AetherMecha/Environments/RefluxCity/OpeningDream/Materials/M_Signal
+/Game/AetherMecha/Environments/RefluxCity/OpeningDream/Materials/M_Steam
+/Game/AetherMecha/Environments/RefluxCity/OpeningDream/Materials/M_Stone
+/Game/AetherMecha/Environments/RefluxCity/OpeningDream/Materials/M_SuspendedSilt
+/Game/AetherMecha/Environments/RefluxCity/OpeningDream/Materials/M_TenementBrick
+/Game/AetherMecha/Environments/RefluxCity/OpeningDream/Materials/M_Ward
+/Game/AetherMecha/Environments/RefluxCity/OpeningDream/Performance/AC_Jay_DreamContacts
+/Game/AetherMecha/Environments/RefluxCity/OpeningDream/Performance/A_Jay_Above_Reflux_v3
+/Game/AetherMecha/Environments/RefluxCity/OpeningDream/Performance/JayCinema_v2/MI_DreamJay_Brows
+/Game/AetherMecha/Environments/RefluxCity/OpeningDream/Performance/JayCinema_v2/MI_DreamJay_Canvas
+/Game/AetherMecha/Environments/RefluxCity/OpeningDream/Performance/JayCinema_v2/MI_DreamJay_Cotton
+/Game/AetherMecha/Environments/RefluxCity/OpeningDream/Performance/JayCinema_v2/MI_DreamJay_CrewRib
+/Game/AetherMecha/Environments/RefluxCity/OpeningDream/Performance/JayCinema_v2/MI_DreamJay_EyeRim
+/Game/AetherMecha/Environments/RefluxCity/OpeningDream/Performance/JayCinema_v2/MI_DreamJay_Face
+/Game/AetherMecha/Environments/RefluxCity/OpeningDream/Performance/JayCinema_v2/MI_DreamJay_Hair
+/Game/AetherMecha/Environments/RefluxCity/OpeningDream/Performance/JayCinema_v2/MI_DreamJay_Iris
+/Game/AetherMecha/Environments/RefluxCity/OpeningDream/Performance/JayCinema_v2/MI_DreamJay_Lashes
+/Game/AetherMecha/Environments/RefluxCity/OpeningDream/Performance/JayCinema_v2/MI_DreamJay_Lock
+/Game/AetherMecha/Environments/RefluxCity/OpeningDream/Performance/JayCinema_v2/MI_DreamJay_Mouth
+/Game/AetherMecha/Environments/RefluxCity/OpeningDream/Performance/JayCinema_v2/MI_DreamJay_Sclera
+/Game/AetherMecha/Environments/RefluxCity/OpeningDream/Performance/JayCinema_v2/MI_DreamJay_Skin
+/Game/AetherMecha/Environments/RefluxCity/OpeningDream/Performance/JayCinema_v2/MI_DreamJay_WashedDenim
+/Game/AetherMecha/Environments/RefluxCity/OpeningDream/Performance/JayCinema_v2/M_Jay_Fingernail
+/Game/AetherMecha/Environments/RefluxCity/OpeningDream/Performance/JayCinema_v3/SK_Jay_OpeningCinema_v3

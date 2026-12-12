@@ -1,0 +1,154 @@
+// Integrate the dream mist in world space so successive cameras share one flowing field.
+struct CurrentNoise{
+ float h(float3 c){c=frac(c*.1031);c+=dot(c,c.yzx+33.33);return frac((c.x+c.y)*c.z);}
+ float n(float3 p){float3 i=floor(p),f=frac(p);f=f*f*(3.-2.*f);
+ return lerp(lerp(lerp(h(i),h(i+float3(1,0,0)),f.x),lerp(h(i+float3(0,1,0)),h(i+float3(1,1,0)),f.x),f.y),
+             lerp(lerp(h(i+float3(0,0,1)),h(i+float3(1,0,1)),f.x),lerp(h(i+float3(0,1,1)),h(i+1.),f.x),f.y),f.z);}
+// Height, contour and density of one volume. The same field is sampled toward
+// Kiln Gate to shade the body of the cloud and reveal its broken silver edge.
+float crestHeight(float T,float finger,float lift,float spill){
+ // After the hand insert the strand of mist spills below the cheek into the shoulder wake.
+ float descent=smoothstep(10.94,12.24,T)*(1.-smoothstep(20.8,22.88,T));
+ return 13.2+7.9*finger+4.*lift-3.*spill-18.7*descent;
+}
+float4 bank(float3 w,float T,float finger,float lift,float spill){
+ float time=T-12.;
+ float centerY=74.-8.*finger-31.*spill;
+ float centerZ=crestHeight(T,finger,lift,spill);
+ float3 adv=w-float3(.65*time,-.81*time,.32*time);
+ float large=n(adv*float3(.075,.063,.097)+float3(2,7,1));
+ float curl=n(adv*float3(.142,.137,.171)+2.0*large+float3(4.25,-2.1,6.2));
+ float fleck=n(adv*.26+.8*curl);
+ float depth=w.y-66.;
+ float flank=w.x-lerp(.37,.54,lift)*depth;
+ float h=w.z-centerZ-.12*(w.y-centerY);
+ float lip=lerp(-3.20,-.30,lift)+.51*sin(.86*time+.19*h)
+          +2.9*(curl-.50)-.14*h+1.15*(large-.5);
+ float inner=1.-smoothstep(lip-2.0,lip+1.7,flank);
+ float behind=max(0.,lip-flank);
+ float bump=exp(-pow((behind-10.-2.*sin(.32*time))/6.5,2.));
+ float bankHeight=-.20*behind+1.65*sin(.22*flank-.29*time+2.6*large)+2.4*bump+3.8*(curl-.50);
+ float height=h-bankHeight;
+ float depthSpan=7.2+3.9*finger+2.5*large+4.2*spill;
+ float across=(w.y-centerY-2.7*(large-.5))/depthSpan;
+ float above=height/(3.35+1.45*large+1.10*bump);
+ float radius=across*across+above*above;
+ float core=exp(-.77*radius)*inner;
+ // One irregular crest and isolated fragments lift off its exposed surface.
+ float field=1.49-radius+.88*(large-.5)+.71*(curl-.50);
+ float surface=smoothstep(-.55,.63,field);
+ float fragments=smoothstep(.43,.71,curl+.23*(large-.5))*(.51+.49*fleck);
+ float tuft=exp(-.55*across*across-pow((height-4.9-3.9*(large-.5))/2.85,2.))
+           *fragments*(1.-smoothstep(lip-.9,lip+2.1,flank));
+ float handEnvelope=exp(-pow((w.x+11.5-.32*(w.y-73.))/10.8,2.));
+ float bank=(core*(.35+.73*surface)+.40*tuft)*lerp(handEnvelope,1.,finger);
+ bank*=1.-.86*smoothstep(20.86,21.74,T);
+ bank*=lerp(.34,1.,smoothstep(11.48,12.26,T));
+ // The thinning wake unrolls over the shoulder while the camera clears his back.
+ float wakeY=54.-29.*spill;
+ float wx=(w.x+18.+.28*(w.y-wakeY)+2.6*(large-.5))/16.;
+ float wy=(w.y-wakeY)/15.;
+ float wz=(w.z-(17.7+2.2*sin(.17*w.x+.40*time)+3.9*(curl-.5)))/4.1;
+ float wake=exp(-wx*wx-wy*wy-wz*wz)*(.27+.81*fragments)*smoothstep(18.35,20.95,T);
+ float pass=smoothstep(9.44,11.98,T);
+ float fingerX=w.x-lerp(-23.,-6.,pass);
+ float fingerY=w.y-(73.0+.20*fingerX+1.95*sin(.32*fingerX-.72*time));
+ float fingerZ=w.z-(14.25+.18*fingerX+1.75*sin(.43*fingerX-.52*time)+3.2*pass);
+ float tip=exp(-pow(fingerX/8.5,2.)-pow(fingerY/2.05,2.)-pow(fingerZ/1.65,2.))
+          *smoothstep(9.36,10.55,T)*(1.-smoothstep(11.65,12.63,T));
+ return float4(bank+.18*wake+.65*tip,large,curl,surface);
+}
+};CurrentNoise F;
+if(Mode>3.5 && (T<=9.20 || T>=25.25))return 0;
+float3 dir=normalize(P-Cam),s=max(B,1.),ro=(Cam-C)/s,rd=dir/s;
+float a=dot(rd,rd),b=dot(ro,rd),disc=b*b-a*(dot(ro,ro)-1.);
+if(disc<=0.)return 0;
+float ext=sqrt(disc);float entry=max(0.,(-b-ext)/a),leave=min((-b+ext)/a,OpaqueDepth/max(.04,dot(dir,ResolvedView.ViewForward)));
+// Integrate once on the exit face. The entry remains valid when the near plane cuts the bounds.
+if(leave<=entry||Face>0.)return 0;
+float finger=smoothstep(10.45,12.32,T),lift=smoothstep(13.,18.,T),spill=smoothstep(20.70,23.80,T);
+float passage=smoothstep(9.20,10.85,T)*(1.-smoothstep(22.65,25.25,T));
+int steps=Mode>3.5?72:(Mode<.5?64:34);float dt=(leave-entry)/float(steps);float alpha=0.;float3 sum=0.;
+[loop]for(int j=0;j<steps;j++){
+ float3 w=Cam+dir*(entry+(j+.5)*dt),q=(w-C)/s;
+ float edge=1.-smoothstep(.68,1.,dot(q,q)),rho=0.;float3 col;
+ if(Mode<.5){
+  // Two oblique streams and a looser falling return current pass beneath the body.
+  float3 adv=w-float3(T*1.35,-T*.92,T*.15);
+  float curl=F.n(adv*.012+float3(3.1,7.5,-1.));
+  float noise=.56*F.n(adv*float3(.024,.015,.032)+curl*1.6)+.30*F.n(adv*.061+curl*1.9)+.14*F.n(adv*.134);
+  float mainX=12.+.46*w.y+27.*sin(w.y*.020+T*.046);
+  float mainZ=-12.+8.*sin(w.y*.022-.90)+8.*sin(w.x*.047+w.y*.013+T*.10)+19.*(curl-.5);
+  float l=(w.z-mainZ)/(19.+8.*curl);float main=exp(-pow((w.x-mainX)/70.,2.)-l*l);
+  float crossZ=-34.+18.*sin(w.x*.013-1.)+11.*sin(w.y*.012+T*.068)+18.*(curl-.5);
+  float cross=exp(-pow((w.y+49.-.89*w.x-19.*sin(w.x*.028))/67.,2.)-pow((w.z-crossZ)/28.,2.));
+  float trail=exp(-pow((w.x+45.+.36*w.y+30.*sin(w.y*.018))/48.,2.)-pow((w.z+56.+19.*sin(w.y*.023))/32.,2.));
+  float folds=.58+.42*sin(.128*w.z-.035*w.y+.027*w.x+7.9*curl+.095*T);
+  float crest=exp(-pow((w.x+4.-12.*sin(w.y*.041+T*.07))/35.,2.)-pow((w.y-16.)/107.,2.)-pow((w.z+8.-7.*sin(w.y*.055+T*.1)-9.*(curl-.5))/14.5,2.));
+  float plumes=main+.69*cross+.39*trail+.62*crest;
+  float field=plumes*(.35+.65*folds)+1.95*(noise-.50);
+  rho=.031*smoothstep(.018,.50,plumes)*smoothstep(-.07,.98,field)*smoothstep(.22,.70,noise+.18*plumes)*edge;
+  // Let a little air under one elbow and over the high knee. Diffuse contact
+  // darkening under the chest grounds the figure without a hard shadow line.
+  float elbow=exp(-dot((w-float3(18,55,9))/float3(18,16,13),(w-float3(18,55,9))/float3(18,16,13)));
+  float knee=exp(-dot((w-float3(-15,-49,7))/float3(18,23,17),(w-float3(-15,-49,7))/float3(18,23,17)));
+  rho*=1.-.92*max(elbow,knee);
+  float part=smoothstep(23.4,28.75,T)*(1.-smoothstep(32.7,34.,T));
+  float hole=exp(-dot((w.xy-float2(-25.,123.))/float2(61.,102.),(w.xy-float2(-25.,123.))/float2(61.,102.)));
+  rho*=1.-.96*part*hole;
+  float shade=exp(-dot((w.xy-float2(0,13))/float2(25,46),(w.xy-float2(0,13))/float2(25,46)))*smoothstep(-41.,4.,w.z);
+  float edgeBlue=(1.-smoothstep(.23,.91,field))*(.64+.36*curl);
+  // The lower ward lights the folds from below. The denser stream shields its upper bank.
+  float blocking=F.n(adv*float3(.024,.015,.032)+curl*1.6+float3(.28,-.54,-.73));
+  float scatter=saturate(.36+2.25*(noise-blocking)+.27*folds+.22*sin(w.x*.038-w.z*.071+w.y*.020+3.*curl));
+  col=lerp(float3(.014,.025,.042),float3(.143,.193,.242),scatter)+edgeBlue*float3(.014,.044,.092);
+  col*=1.-.53*shade;
+ }else if(Mode<1.5){
+  // A slender current curls past the fingertips and breaks into filaments.
+  float3 v=w-C;float n=F.n(v*.15+float3(-.24*T,.09*T,4.7));
+  float z=1.35*sin(v.y*.29+v.x*.11-.48*T)+1.1*sin(v.x*.23+.34*T)+2.1*(n-.5);
+  float y=.29*v.x+2.1*sin(v.x*.22-.48*T);
+  rho=.067*exp(-pow((v.y-y)/4.6,2.)-pow((v.z-z)/1.48,2.))*smoothstep(.23,.70,n+.10)*edge;
+  col=float3(.13,.21,.31)*(.78+.47*n);
+ }else if(Mode<2.5){
+  // Cool air lit through a break behind the trees.
+  float3 u=q*float3(1.8,2.2,2.4)+float3(-T*.038,.4,T*.013);
+  float n=.63*F.n(u)+.37*F.n(2.3*u+2.);
+  rho=.0027*edge*smoothstep(.18,.87,n+.19*(1.-q.z*q.z));
+  col=lerp(float3(.026,.047,.070),float3(.059,.083,.117),n);
+ }else if(Mode<3.5){
+  float3 v=w-C;float n=F.n(v*float3(.089,.068,.107)+float3(T*.08,-T*.10,.37));
+  float cx=7.*sin(v.y*.071+.12*T);
+  float cz=2.7*sin(v.y*.081+.15*T)+.07*v.y+3.2*(n-.5);
+  rho=.038*exp(-pow((v.x-cx)/13.,2.)-pow((v.z-cz)/3.1,2.))*smoothstep(.20,.73,n+.13)*edge;
+  col=lerp(float3(.071,.105,.14),float3(.144,.206,.266),n);
+ }else{
+  float4 bank=F.bank(w,T,finger,lift,spill);
+  rho=.299*bank.x*edge*passage*lerp(.37,1.,finger);
+  if(rho<.0001)continue;
+  float3 toCity=float3(9.6,2.6,-5.0);
+  float nearCover=F.bank(w+.52*toCity,T,finger,lift,spill).x;
+  float farCover=F.bank(w+1.18*toCity,T,finger,lift,spill).x;
+  float direct=exp(-2.7*nearCover-1.35*farCover);
+  float crestY=74.-8.*finger-31.*spill;
+  float localX=w.x-lerp(.37,.54,lift)*(w.y-66.);
+  float localZ=w.z-F.crestHeight(T,finger,lift,spill)-.12*(w.y-crestY);
+  float foldNoise=F.n(float3(localX*.108-.078*T,(w.y-crestY)*.028+2.31,localZ*.146+.072*T));
+  // An uneven crest faces the rail lights. Keep the upper surface and the
+  // hollow behind that crest distinct even looking along the direction of travel.
+  float crest=2.0-.18*max(0.,-localX)+1.9*sin(.20*localX-.39*T+2.2*foldNoise)+4.5*(foldNoise-.5);
+  float shoulder=localZ-crest;
+  float silver=exp(-pow((shoulder-.17)/2.28,2.))*(.26+.74*smoothstep(.23,.70,foldNoise+.22*(bank.z-.5)));
+  float inside=smoothstep(-.4,.67,bank.x);
+  float breakup=F.n(float3(localX*.18-.105*T,(w.y-crestY)*.044,localZ*.24+foldNoise*1.6));
+  silver*=.32+.94*smoothstep(.32,.65,breakup);
+  float shade=saturate(.58*direct+.13*bank.y-.25*inside+.15*foldNoise);
+  col=lerp(float3(.010,.019,.038),float3(.097,.156,.212),shade);
+  col+=silver*float3(.195,.277,.34)*(.52+.48*direct);
+  col+=.034*direct*float3(.46,.71,1.);
+
+ }
+ float k=1.-exp(-dt*rho);sum+=(1.-alpha)*k*col;alpha+=(1.-alpha)*k;
+ if(alpha>.992)break;
+}
+return float4(sum/max(.0001,alpha),alpha);

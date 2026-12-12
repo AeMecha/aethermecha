@@ -1,0 +1,11 @@
+// Root and thick trunk stay seated. The wave travels across the clearing from
+// +X/+Y, and the quicker component is confined to the outermost blades.
+float3 local = VertexPos - Base;
+float heightWeight = smoothstep(0.0, FlexHeight, max(0.0,local.z));
+float lateralWeight = smoothstep(0.0, FlexRadius, length(local.xy));
+float pin = heightWeight * lateralWeight;
+float phase = T * .79 - dot(VertexPos.xy,float2(.0032,.0015));
+float wave = .55 + .62*sin(phase) + .24*sin(phase*1.69+.56);
+float flutter = sin(T*1.92 - dot(VertexPos,float3(.017,.012,.009)));
+return Strength * pin * (float3(.93,.36,-.065)*wave +
+                         Flutter * float3(-.12,.31,.22)*flutter);

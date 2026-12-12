@@ -1,0 +1,42 @@
+// Front-to-back transmittance through the shallow bank. Optical depth is in cm.
+// Opaque depth clips the integration at boots, rocks, concrete and pipework.
+if (Side>=0.) return float4(0.,0.,0.,0.);
+float3 delta=Surface-Camera;
+float rayLen=length(delta);
+float3 dir=delta/max(rayLen,.001);
+float3 inv=rcp(dir+1.e-8);
+float3 a=(Center-Extent-Camera)*inv,b=(Center+Extent-Camera)*inv;
+float3 lo=min(a,b),hi=max(a,b);
+float start=max(0.,max(lo.x,max(lo.y,lo.z)));
+float stop=min(min(hi.x,min(hi.y,hi.z)),OpaqueDepth*rayLen/max(FragmentDepth,.01));
+if(stop<=start) return float4(0.,0.,0.,0.);
+float stepLen=(stop-start)/28.;
+float trans=1.;float3 scatter=0.;
+[loop] for(int i=0;i<28;i++){
+ float3 w=Camera+dir*(start+(i+.5)*stepLen);
+ float2 wind=float2(T*2.9,T*5.2);
+ float2 uv=(w.xy-wind)*.00165;
+ float3 broad=Texture2DSampleLevel(NoiseTex,NoiseTexSampler,uv,0).rgb;
+ float2 curlUv=w.xy*.0042+float2(-T*.009,T*.016)+broad.gb*.33+w.z*.0014;
+ float eddy=Texture2DSampleLevel(NoiseTex,NoiseTexSampler,curlUv,0).r;
+ float2 fineUv=float2(w.x+w.y*.35,w.z*1.7-w.y*.35)*.010+float2(T*-.027,T*.012)+float2(eddy,broad.g)*.12;
+ float fine=Texture2DSampleLevel(NoiseTex,NoiseTexSampler,fineUv,0).b;
+ float ridge=smoothstep(.30,.75,.75*broad.r+.25*eddy);
+ float top=29.+56.*ridge+23.*eddy+14.*(fine-.5);
+ float layer=1.-smoothstep(.22*top,top,w.z);
+ float folds=smoothstep(.22,.72,.20*broad.g+.57*eddy+.23*fine);
+ float density=layer*(.0014+.011*folds+.005*ridge);
+ float att=exp(-density*stepLen);
+ float y=w.y*.01;
+ float sideLight=.44+.56*smoothstep(-.4,.92,cos(y*.91+w.x*.004));
+ float live=1.-smoothstep(18.,42.,y);
+ float3 concourse=lerp(float3(.32,.54,.67),float3(.64,.41,.34),.5+.5*sin(y*.47+w.x*.0043));
+ float alarmPool=.12+.88*exp(-.5*pow((frac((y-2.)/7.6)-.5)*3.8,2.));
+ float3 lit=concourse*Grid*live*sideLight+float3(.56,.004,.0014)*Alarm*alarmPool;
+ lit+=Sight*float3(.23,.24,.26)*(.33+.67*sideLight)*(.64+.36*ridge);
+ scatter+=trans*(1.-att)*lit*(.82+.23*folds);
+ trans*=att;
+ if(trans<.012)break;
+}
+float opacity=1.-trans;
+return float4(scatter/max(.0001,opacity),opacity);

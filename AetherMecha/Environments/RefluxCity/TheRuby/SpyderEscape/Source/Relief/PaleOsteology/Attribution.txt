@@ -1,0 +1,129 @@
+BodyParts3D, Copyright The Database Center for Life Science, licensed under CC Attribution-ShareAlike 2.1 Japan.
+https://lifesciencedb.jp/bp3d/
+https://creativecommons.org/licenses/by-sa/2.1/jp/
+STL conversion: Kevin-Mattheus-Moerman/BodyParts3D, https://github.com/Kevin-Mattheus-Moerman/BodyParts3D
+AetherMecha modifications: reduced polygon counts, new craniofacial and ribcage proportions, articulation and resurfacing. Adapted bone and muscle geometry in this directory and its animated/static bone and muscle exports is provided under the same license.
+
+FMA52734 frontal bone
+FMA52735 occipital bone
+FMA52736 sphenoid bone
+FMA52748 mandible
+FMA7487 body of sternum
+FMA7486 manubrium
+FMA52789 left parietal bone
+FMA52739 left temporal bone
+FMA53648 left nasal bone
+FMA53650 left maxilla
+FMA52893 left zygomatic bone
+FMA13323 left clavicle
+FMA13396 left scapula
+FMA23131 left humerus
+FMA23465 left radius
+FMA23468 left ulna
+FMA7987 left first rib
+FMA8012 left second rib
+FMA8039 left third rib
+FMA8148 left fourth rib
+FMA8093 left fifth rib
+FMA8202 left sixth rib
+FMA8256 left seventh rib
+FMA8310 left eighth rib
+FMA8391 left ninth rib
+FMA8472 left tenth rib
+FMA8532 left eleventh rib
+FMA8534 left twelfth rib
+FMA55682 left upper central secondary incisor tooth
+FMA55683 left upper lateral secondary incisor tooth
+FMA55687 left lower secondary canine tooth
+FMA55690 left upper first secondary premolar tooth
+FMA55691 left upper second secondary premolar tooth
+FMA55692 left lower second secondary premolar tooth
+FMA55693 left lower first secondary premolar tooth
+FMA55699 left upper first secondary molar tooth
+FMA55700 left upper second secondary molar tooth
+FMA55703 left lower second secondary molar tooth
+FMA55704 left lower first secondary molar tooth
+FMA55799 left upper secondary canine tooth
+FMA57141 left lower lateral secondary incisor tooth
+FMA57143 left lower central secondary incisor tooth
+FMA52788 right parietal bone
+FMA52738 right temporal bone
+FMA53647 right nasal bone
+FMA53649 right maxilla
+FMA52892 right zygomatic bone
+FMA13322 right clavicle
+FMA13395 right scapula
+FMA23130 right humerus
+FMA23464 right radius
+FMA23467 right ulna
+FMA7857 right first rib
+FMA7882 right second rib
+FMA7909 right third rib
+FMA7957 right fourth rib
+FMA8066 right fifth rib
+FMA8175 right sixth rib
+FMA8229 right seventh rib
+FMA8283 right eighth rib
+FMA8364 right ninth rib
+FMA8445 right tenth rib
+FMA8531 right eleventh rib
+FMA8533 right twelfth rib
+FMA55680 right upper lateral secondary incisor tooth
+FMA55681 right upper central secondary incisor tooth
+FMA55686 right lower secondary canine tooth
+FMA55688 right upper second secondary premolar tooth
+FMA55689 right upper first secondary premolar tooth
+FMA55694 right lower first secondary premolar tooth
+FMA55695 right lower second secondary premolar tooth
+FMA55697 right upper second secondary molar tooth
+FMA55698 right upper first secondary molar tooth
+FMA55705 right lower first secondary molar tooth
+FMA55706 right lower second secondary molar tooth
+FMA55798 right upper secondary canine tooth
+FMA57140 right lower lateral secondary incisor tooth
+FMA57142 right lower central secondary incisor tooth
+FMA24475 left femur
+FMA24478 left tibia
+FMA24481 left fibula
+FMA16587 left hip bone
+FMA24474 right femur
+FMA24477 right tibia
+FMA24480 right fibula
+FMA16586 right hip bone
+FMA12525 seventh cervical vertebra
+FMA10014 ninth thoracic vertebra
+FMA10037 tenth thoracic vertebra
+FMA10059 eleventh thoracic vertebra
+FMA10081 twelfth thoracic vertebra
+FMA12521 third cervical vertebra
+FMA12522 fourth cervical vertebra
+FMA12523 fifth cervical vertebra
+FMA12524 sixth cervical vertebra
+FMA13072 first lumbar vertebra
+FMA13073 second lumbar vertebra
+FMA13074 third lumbar vertebra
+FMA13075 fourth lumbar vertebra
+FMA13076 fifth lumbar vertebra
+FMA9165 first thoracic vertebra
+FMA9187 second thoracic vertebra
+FMA9209 third thoracic vertebra
+FMA9248 fourth thoracic vertebra
+FMA9922 fifth thoracic vertebra
+FMA9945 sixth thoracic vertebra
+FMA9968 seventh thoracic vertebra
+FMA9991 eighth thoracic vertebra
+FMA13377 right rectus abdominis
+FMA22330 right gluteus medius
+FMA22354 right sartorius
+FMA22544 right tibialis anterior
+FMA37668 right brachialis
+FMA37684 short head of right biceps brachii
+FMA38460 right flexor carpi radialis
+FMA38495 right extensor carpi radialis longus
+FMA38930 right vastus lateralis
+FMA34680 clavicular part of right deltoid
+FMA34682 acromial part of right deltoid
+FMA34684 spinal part of right deltoid
+FMA34690 clavicular part of right pectoralis major
+FMA79979 sternocostal part of right pectoralis major
+FMA13408 right sternocleidomastoid

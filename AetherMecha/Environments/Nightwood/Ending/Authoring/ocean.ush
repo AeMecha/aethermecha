@@ -1,0 +1,41 @@
+float2 p=float2(P.x,-P.y);
+float shore=-395+.145*p.y+85*sin(p.y*.0011)+440*(1-cos(p.y*.00086))+38*sin(p.y*.00041);
+float dist=length(P-Cam);float water=1-smoothstep(14.,64.,p.x-shore+18*sin(p.y*.006+T*.71));
+float2 st=float2(.032*(p.x-shore),.021*p.y);
+st+=float2(.34*T+.62*sin(p.y*.008+.43*T),-.16*T+.46*sin(p.x*.005-.28*T));
+float band=F.fb(p*.0034+float2(-.035*T,.053*T));
+float vein=pow(saturate(1.-abs(sin(st.x*.73+st.y*.37+6.*band+1.1*sin(st.y*.44)))*2.8),2);
+float micro=F.fb(st*1.6+float2(.19*T,0));
+float beds=smoothstep(.32,.61,band);
+float twinkle=0;float pools=0;
+[unroll] for(int j=0;j<2;j++){
+ float2 uv=st*(j==0?1.35:3.2);float2 cell=floor(uv),f=frac(uv);
+ float2 ctr=.19+.62*float2(F.hash(cell+13*j),F.hash(cell+83+8*j));
+ float h=F.hash(cell+31.7*j+4);float rad=(j==0?.038:.058)*(.72+h);
+ float aa=clamp(length(fwidth(uv))*.23,.008,.33);float glow=exp(-dot(f-ctr,f-ctr)/(.028+h*.017));
+ float dotlight=1.-smoothstep(rad-aa,rad+aa,length(f-ctr));
+ float d=length(f-ctr);twinkle+=step(.55,h)*(.32+.65*pow(.5+.5*sin(T*(.42+.46*h)+h*68),3))*(dotlight*.93+glow*.13)/(1.+4*aa);
+}
+pools=.045*beds+.105*vein*beds*(.29+micro);
+float attenuation=1.-smoothstep(2400.,13400.,dist);
+// The back-float disturbs suspended colonies. Ripples open at her shoulder and hands.
+float wake=0.;
+if(T>140.&&T<218.) {
+ float2 center=float2(-1090.+36.*sin(T*.054),680.+36.*cos(T*.063));
+ float yaw=radians(18.+2.5*sin(T*.09));float2 fw=float2(-sin(yaw),cos(yaw)),side=float2(cos(yaw),sin(yaw));
+ float2 off=P.xy-center;float2 q=float2(dot(off,side),dot(off,fw)+78.);
+ float radius=length(q*float2(1.,.55));float phase=radius*.242-T*1.6;
+ wake=.15*pow(.5+.5*cos(phase),7.)*smoothstep(34.,54.,radius)*(1.-smoothstep(53.,154.,radius))*(.28+.72*micro);
+}
+float flash=0;
+[unroll] for(int i=0;i<5;i++){
+ float sec=i==0?223.75:i==1?236.82:i==2?247.22:i==3?267.10:282.9601;
+ float az=i==0?-.19:i==1?.38:i==2?.072:i==3?-.30:.47;
+ float tau=T-sec;float echo=exp(-abs(tau)*8.)+.54*exp(-abs(tau-.145)*10.);
+ float2 dir=normalize(P.xy-Cam.xy);
+ float a=atan2(-dir.y,-dir.x);
+ float jitter=.024*sin(P.x*.032+T*1.1)+.017*sin(P.y*.029-P.x*.013);
+ float corridor=exp(-pow((a-az+jitter)/.065,2));
+ flash+=echo*(.032+.56*corridor)*(.12+.88*pow(.5+.5*sin(.047*P.x+.017*P.y+T+7*F.fb(P.xy*.007)),6));
+}
+return float3(.025,.95,1.47)*water*attenuation*(pools+wake+twinkle*(.15+.84*beds)) + float3(.006,.0068,.013)*water*(1-attenuation) + float3(.19,.24,.41)*flash*water*smoothstep(250.,2500.,dist);

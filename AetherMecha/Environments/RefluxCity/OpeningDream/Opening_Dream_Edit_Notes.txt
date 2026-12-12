@@ -1,0 +1,68 @@
+AetherMecha · Opening Dream
+
+Open L_OpeningDream in the Unreal editor, open LS_OpeningDream, enable Lock Viewport to Camera Cuts, and press Play in Sequencer. The clean sequence can be previewed in the same map.
+
+Project content
+/Game/AetherMecha/Environments/RefluxCity/OpeningDream/L_OpeningDream
+/Game/AetherMecha/Environments/RefluxCity/OpeningDream/Edit/LS_OpeningDream
+/Game/AetherMecha/Environments/RefluxCity/OpeningDream/Edit/LS_OpeningDream_Clean
+/Game/AetherMecha/Environments/RefluxCity/OpeningDream/Performance/A_Jay_Above_Reflux_FirstLight
+/Game/AetherMecha/Environments/RefluxCity/OpeningDream/Performance/JayCinema_v4/SK_Jay_OpeningCinema_v4
+/Game/AetherMecha/Environments/RefluxCity/OpeningDream/District
+/Game/AetherMecha/Environments/RefluxCity/OpeningDream/Materials/M_Cloud
+/Game/AetherMecha/Environments/RefluxCity/OpeningDream/Materials/MPC_Opening
+/Game/AetherMecha/Environments/RefluxCity/OpeningDream/Materials/M_OpeningTitle
+/Game/AetherMecha/Environments/RefluxCity/OpeningDream/Materials/T_TitleAetherMecha
+
+Score and sound
+The 24 fps edit is 1,992 frames long. The score and the City Below Stone recording begin at frame zero, with strangeWorld entering after its four-second lead-in. Machinery recedes through 1:17. Jay’s breath enters at 1:14, while the original stereo phrase from strangeWorld recedes. It fades to silence at 1:20.72. At 1:21 the upper dot of the clock colon takes the place of the red reflection in Lhaeira’s right eye. The first alarm pulse lands on the cut. The original 48 clock frames are cropped to the dream’s aspect ratio, with the stereo recording cued 0.623 seconds into its source.
+
+/Game/AetherMecha/Environments/RefluxCity/OpeningDream/Audio/SW_ReturningGaze_Score
+/Game/AetherMecha/Environments/RefluxCity/OpeningDream/Audio/SW_BG_City
+/Game/AetherMecha/Environments/RefluxCity/OpeningDream/Audio/SW_BG_Breath
+/Game/AetherMecha/Environments/RefluxCity/OpeningDream/Audio/SW_BG_Alarm
+
+Edit and city
+Kiln Gate, Relay and Night Market have bent-tube neon attached to their architecture. The lower transit board changes from approach to boarding and departure on the train timetable. Separate screens show the heat exchanger, the transfer landing and the Canary Exchange night shift. The canopy has a rotating projection of the rail loops. A rooftop lens projects a cyan miner’s canary with individually animated wings. Their source housings and surrounding light are editable under City displays in the World Outliner. The materials read Seconds from MPC_Opening, and the projection transforms are keyed in both edits.
+
+Nineteen shots run for 83 seconds. Kiln Gate’s local arrives, opens its doors at 0:44, and starts leaving at 0:50.25. Its dispatch display follows the stop. At 0:21 the camera glides beyond Jay’s shoulder and fingertips. The shaft shuttle crosses its own track over sixty metres below. At 0:45 the camera looks down platform four, followed by the braced heel at 0:49, the toe pressing the sprung tread at frame 1190, the headlamps across the condensate at frame 1206, and a three-quarter view of its pressure dome. The local and express use a single 2.76 m wide by 2.48 m high pressure dome, projecting 1.72 m from its bolted collar. The branch stock uses a narrower dome to fit its loading gauge. The side pods carry the headlights. In the leading cab a helmeted operator grips twin traction sticks, with separate drive and route displays. The shallow focus, curved canopy reflections and distance-scaled optical scatter leave him soft behind the canopy. The seated miners have individual supported waiting poses. The first full panorama arrives with the title at 1:00. A trolley on the inhabited exchange span and three cages on the cliff serve the middle and distant districts. The Bellows headers run to the east utility portal. At 0:07.25, light crosses Jay’s knuckles. His fingers settle and his eyes lead the head lift. The camera clears the amber-lit dripstone and tilts into the blue station as the outer-ring train heads north. The view returns to Jay in three-quarter profile before the title. When the lettering clears, his eyes pick out a point beyond the tracks. A veil crosses the cut. Lhaeira slows on her fitted stride. Her eyes lead the turn toward the lens. The camera pushes in continuously through 1:21 and cuts from her returning look to the alarm.
+
+Jay supports his head on a folded forearm and shifts his weight slightly at the shoulders. An enclosed rock shell, fluted stalactites and buttresses surround the city. Eighteen moving cloud banks, suspended mineral dust, volumetric fog, vent steam and individually phased railway block signals share the same Sequencer clock. Warm and cool arc lamps cast shadows across the exchanger and adjoining buildings. Six hinged shutters expose the furnace mouth on the musical accent. The camera clears a foreground rock fin on the score accent at 40.99 seconds. The local, express, curved branch line, equipment trolley and lifts use the Fleet meshes in the District folder. Sliding leaves remain on the original boarding cues. Transit signs are redrawn for distance using the T_Hero atlases. The train’s light follows its cab down the running rail.
+
+The versioned Jay mesh, animation and material instances are specific to this opening. The editable Blender source and FBX are in Source/Jay_OpeningCinema_v4.blend and Source/SK_Jay_OpeningCinema_v4.fbx. Source/Jay_cinema_mesh.json records slot assignments and vertex counts. The earlier native model rendered 118,869 vertices at its single portrait LOD. The cinematic model has a portrait LOD and a reduced city-vista LOD. Current counts are recorded in Source/Jay_cinema_mesh.json. The station and final vista use the distance model. Jay’s component requests resident textures and updates his bones every frame. The render presets respect local detail settings. Native checks include all 54 original morph targets, independent left and right lid curves, and both eye joints beginning the recognition reaction before the head. The matching front collar comparisons use frames 450 and 1320. Both wrists have fixed contact targets with small intentional weight shifts. The layer beneath the body uses two crossing currents, a lower return stream and a small finger wisp. The material integrates against scene depth on the exit face as the camera passes through the vapor. The native high-fidelity compression settings are AC_Jay_DreamContacts.
+
+The title uses the supplied TitleAetherMecha.png. It is centered in both axes, with 28 source pixels of extra space between consecutive glyphs. The camera settles as the wordmark fades in from frame 1440 through frame 1560. The lettering holds until frame 1740, clears over 36 frames, and is gone on the cut to Jay at frame 1776. The trams, lights, particles and mist continue moving. Adjust TitleOpacity on the material parameter collection track in the master sequence. The clean sequence has its own zero-opacity curve.
+
+
+Jay’s fringe and the tram reflection
+From the knuckle insert into the 0:12.25–0:21 close-up, the current runs under the cheek and continues around the shoulder. Jay’s existing front locks settle over his right eye on screen left. The three animated hair joints in A_Jay_Above_Reflux_FirstLight carry the fringe with his head and ease back into the original pose during the shoulder shot. The small tram reflection crosses his uncovered iris after the blink near 0:18.4. The cloud material and iris material read Seconds from MPC_Opening. Open ../CanopySeal/Jay_Cloud_Closeup.mp4 for the 0:07.25–0:26 passage from the master, or Lantern_Works_Departure.mp4 for the service loader at 0:29–0:40.25.
+
+
+Kiln Gate station atmosphere
+The platform, stair landings and east portal bear on a braced viaduct reaching the lower ward. The rear gallery has maintenance bays between the canopy columns. The paired running lamps are children of the powered cars. In the local’s platform shots the shader integrates the beams through drifting track fog, using LocalTrainX and Seconds in both sequences. Five local fog volumes provide the higher layer of haze. Adjust these actors in Kiln Gate / Air and Transit / Running lamps.
+
+
+Inhabited cave columns
+The lantern tenements, lift cloister and kiln archive are rooted in the cave floor. Their fluted upper necks intersect three existing roof pendants. Their windows, structural shelves and service mains follow the mineral surface. The actor folder is Inhabited flowstone. A separate mist bank crosses the warm upper galleries behind Kiln Gate during the 1:00–1:14 panorama.
+
+Lantern Works service bay
+Behind the lowered Relay sign, ribbed limestone crosses the residential balconies. Two eroded rock ribs frame a braced landing built into the solid column. At 0:29 the LT–07 operator is already in the seat, with the bolted service stair parked on the starboard side and its transfer plate folded down. The operator looks toward the right grip, presses its orange thumb switch and closes the overhead canopy. The masonry gallery returns along both sides of the bay. Both outboard cheeks are recessed around the pilot’s elbows. A low bracket carries each contoured grip, and the right thumb presses the recessed button. The hatch closes at frame 801. An exterior three-quarter shot follows the two telescoping canopy struts. Focus passes from the descending glass to the helmet, followed by a low side angle on the foot plant and a rising view over the rear of the mech. The canopy struts rotate on parallel offset pins inside a single outer hoop on each side. The shoulder lamps sweep 3.86 metres from left to right across the landing ahead. Moving banks of condensate catch the shafts on either side of the chassis. The still patch of runoff catches the practical lights. The alarm and title timing remain on the original edit. The pressure seal and tread recordings have separate tracks in both sequences, with the first and second heel strikes at frames 865 and 914. The effects sit at least 16 dB beneath the score on a 400 ms mid-band-weighted measurement. The stereo print master is Source/OpeningDream_CanopySeal_Mix.wav.
+
+For a fresh source build, run transit_fleet.py, inhabited_columns.py and traction_mesh.py in Blender, then traction_pose.py in the production Python environment, and departure_assets.py in Unreal before dream_stage.py. The loader uses walker_mesh.py in Blender, walker_plate.py, walker_motion.py, walker_controls.py, walker_sound.py and dream_pose.py in production Python, and walker_assets.py in the editor. Run walker_stage.py after importing the mesh and sound waves to bind the loader in both published sequences. Run walker_presets.py to recreate its Movie Render Queue configurations. The tread, seated performance section and both camera edits are authored by departure_stage.py.
+
+Rendering
+/Game/AetherMecha/Environments/RefluxCity/OpeningDream/Edit/MRQ_Lantern_Review
+/Game/AetherMecha/Environments/RefluxCity/OpeningDream/Edit/MRQ_Lantern_Final
+/Game/AetherMecha/Environments/RefluxCity/OpeningDream/Edit/MRQ_Lantern_CityStill
+/Game/AetherMecha/Environments/RefluxCity/OpeningDream/Edit/MRQ_Lantern_CityTitle
+/Game/AetherMecha/Environments/RefluxCity/OpeningDream/Edit/MRQ_Lantern_PlatformPerformance
+/Game/AetherMecha/Environments/RefluxCity/OpeningDream/Edit/MRQ_Lantern_ForestLook
+
+The delivered movies use 3840 × 1608 H.264 with stereo 48 kHz AAC. The final preset uses 3840 × 1608 lossless PNG and eight spatial samples. The clean and titled stills use the final settings at 1:10. The platform and forest presets use four temporal samples. Run render.sh for Loader, Review, CleanTail, PlatformPerformance, ForestLook, CityStill and CityTitle before deliver.py to reproduce both movie versions. PlatformPerformance supplies frames 1080–1283. ForestLook supplies frames 1848–1943. Verified_Sequence.json in the render directory records the published cuts and audio placement for both edits.
+
+The boarding stair adapts Grab3D’s CC0 Industrial Stairs. The original GLB and license are in Source/Walker/Grab3D. The steel flight meets a braced service platform on four bolted feet.
+https://grab3d.com/models/buildings/industrial-stairs/
+
+Render directory
+/mnt/MECHA/AetherMecha/Renders/RefluxCity/OpeningDream/BoardingBay
+

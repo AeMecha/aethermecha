@@ -1,0 +1,8 @@
+Lock Nine before the brighter revenant heartbeat
+
+Play Lock_Nine.mp4 in this folder to compare the previous cut. Run “Restore previous MP4.sh” to switch the delivered movie back. It preserves the displaced movie under Versions.
+
+To turn off only this heartbeat in Unreal, open Edit/VisualRefinements/LS_Vessels in Sequencer. Toggle Active on the “Woman creature heartbeat” section and render the master Edit/LS_LockNine_Standalone again. The original orange-vein look is built into the disabled state. Both sequences are under /Game/AetherMecha/Cinematics/RefluxCity/SpyderEscape.
+
+LS_Vessels.uasset in this folder is an exact copy of the editable sequence from before this change. SHA256SUMS covers it and the previous movie.
+

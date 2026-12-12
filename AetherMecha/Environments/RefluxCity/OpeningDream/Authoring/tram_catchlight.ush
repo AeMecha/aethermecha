@@ -1,0 +1,12 @@
+// One moving lit window split by its frame on the curved iris atlas.
+// The upper lid and lashes occlude it with the rest of the eye.
+float gain=smoothstep(18.65,18.91,T)*(1.-smoothstep(19.34,19.79,T));
+if(gain<=0.)return 0.;
+float pass=smoothstep(18.64,19.80,T);
+float x=UV.x-(UV.x<.5?.245:.755);
+float u=(x-lerp(-.045,.054,pass))/.040;
+float v=(UV.y-.500+.021*pass+.13*x)/.017;
+float outline=pow(abs(u),4.)+pow(abs(v),2.);
+float window=exp(-1.65*outline)*(1.-.84*exp(-pow((u+.17)/.103,2.)));
+float bloom=exp(-.65*(u*u+.69*v*v));
+return gain*(float3(1.42,2.21,2.94)*window+float3(.042,.082,.092)*bloom);

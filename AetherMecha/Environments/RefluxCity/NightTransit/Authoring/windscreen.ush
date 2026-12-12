@@ -1,0 +1,42 @@
+// Local coordinates are centimetres. These are the radii and equator of the
+// actual front hemisphere in SM_NightGate_Body (measured in its bind pose).
+float3 radii=float3(172.,138.024,124.);
+float3 delta=P-float3(1527.43,0.,179.);
+float3 n=normalize(delta/(radii*radii));
+float3 v=normalize(Eye);
+float3 r=reflect(-v,n);
+float incidence=saturate(dot(n,v));
+float fresnel=.043+.957*pow(1.-incidence,5.);
+
+// The long upper gallery is reflected as a soft box with a fine luminous lip.
+// Analytic pixel footprints keep its edges smooth through the dolly and at distance.
+float elevation=r.z+.13*r.y;
+float width=max(.002,fwidth(elevation));
+float edgeSoft=.009+.60*width;
+float band=1.-smoothstep(.016,.016+edgeSoft,abs(elevation-.652));
+float lip=1.-smoothstep(.0028,.004+.76*width,abs(elevation-.681));
+float aperture=.64+.36*smoothstep(-.55,.39,r.x-.36*r.y);
+float wash=exp(-pow((elevation-.64)/.126,2.))*aperture;
+float gallery=aperture*(.72*band+.35*lip);
+
+// Glancing reflections of the city: the sightline intersects the fixed
+// bank of upper windows across the track. Its lit bays slide as the cab passes.
+float side=smoothstep(.22,.55,r.y);
+float hit=clamp((2630.-World.y)/max(.13,r.y),0.,16000.);
+float3 across=World+r*hit;
+float az=across.x/228.;
+float halfBay=abs(frac(az)-.5);
+float bays=(1.-smoothstep(.32,.36+min(.12,fwidth(az)),halfBay))*
+    (1.-smoothstep(183.,208.+min(70.,fwidth(across.z)),abs(across.z-1070.)));
+float xfade=exp(-pow((across.x-4050.)/1530.,2.));
+float windowBank=bays*side*xfade;
+float rim=pow(1.-incidence,2.45);
+float3 cobalt=float3(.029,.083,.158);
+float3 reflected=cobalt*(.38+rim*1.46)+wash*float3(.114,.219,.327)
+              +gallery*float3(.41,.68,.94)+windowBank*float3(.043,.115,.17);
+float3 sky=reflected*(.53+.77*fresnel);
+float opacity=saturate(.123+.46*fresnel+.09*wash+.09*gallery+.035*windowBank);
+// A small, isotropic optical softness in the transmitted cockpit only. The
+// specular source above stays in focus on the front surface of the bubble.
+float3 transmission=Cab*lerp(float3(.81,.88,.94),float3(.38,.53,.64),fresnel);
+return float4(transmission*(1.-opacity)+sky,1.);

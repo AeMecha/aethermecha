@@ -1,0 +1,5 @@
+The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.
+Two salsa partner sessions, 60_04 and 60_10. Each C3D contains both dancers.
+https://mocap.cs.cmu.edu/subjects/60/60_04.c3d
+https://mocap.cs.cmu.edu/subjects/60/60_10.c3d
+Usage terms: https://mocap.cs.cmu.edu/faqs.php

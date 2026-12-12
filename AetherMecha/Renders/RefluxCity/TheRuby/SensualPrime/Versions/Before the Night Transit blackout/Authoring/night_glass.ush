@@ -1,0 +1,33 @@
+float2 uv=float2(1.-UV.x,UV.y);
+float2 q=(uv-.5)*2.;
+uv+=q*dot(q,q)*.014;
+float2 edge=abs(q)-float2(.910,.825);
+float aperture=1.-smoothstep(.098,.165,length(max(edge,0.)));
+float3 c=Texture2DSample(Layout,LayoutSampler,clamp(uv,.001,.999)).rgb;
+float2 v=(uv-float2(.012,.089))/float2(.410,.712);
+if(all(v>=0.) && all(v<=1.)){
+    float frame=fmod(floor(max(Sec,0.)*12.),48.);
+    float2 cell=float2(fmod(frame,8.),floor(frame/8.));
+    float2 addr=(cell+clamp(v,.003,.997))/float2(8,6);
+    float2 fringe=float2((.00017+.00011*q.x*q.x),0.);
+    c=float3(Texture2DSampleLevel(Anchor,AnchorSampler,addr+fringe,0).r,
+             Texture2DSampleLevel(Anchor,AnchorSampler,addr,0).g,
+             Texture2DSampleLevel(Anchor,AnchorSampler,addr-fringe,0).b);
+    float l=dot(c,float3(.24,.65,.11));
+    c=lerp(c,float3(.72,1.05,1.02)*l,.19)*.90;
+}
+if(uv.y>.837 && uv.y<.97){
+    float2 crawl=float2(frac((uv.x*.49+.033*(Sec-16.0))*.999),clamp((uv.y-.837)/.132,.005,.995));
+    c=Texture2DSample(Crawl,CrawlSampler,crawl).rgb;
+}
+float y=uv.y*111.;
+float acuity=1.-smoothstep(.32,.94,fwidth(y));
+float scan=1.-.49*(.5+.5*cos(6.283185*y))*acuity;
+float x=uv.x*243.;
+float grille=1.-smoothstep(.36,.91,fwidth(x));
+float3 triad=1.+.117*grille*cos(6.283185*(x+float3(0.,.333,.666)));
+float band=exp(-pow((frac(uv.y*.74-Sec*.112+.43)-.54)/.086,2.));
+float rim=pow(saturate(dot(q,q)*.47),2.);
+float glass=.005+rim*.020+.013*exp(-pow((q.y+.72+.13*q.x)/.089,2.));
+return aperture*((c+.003)*scan*triad*(1.-.14*band)*(1.-.20*rim)*2.82+glass*float3(.64,.81,1.));
+

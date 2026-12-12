@@ -1,0 +1,53 @@
+struct VaporNoise{
+float H(float3 c){c=frac(c*.1031);c+=dot(c,c.yzx+33.33);return frac((c.x+c.y)*c.z);}
+float N(float3 p){float3 i=floor(p),f=frac(p);f=f*f*(3.-2.*f);
+return lerp(lerp(lerp(H(i),H(i+float3(1,0,0)),f.x),lerp(H(i+float3(0,1,0)),H(i+float3(1,1,0)),f.x),f.y),
+lerp(lerp(H(i+float3(0,0,1)),H(i+float3(1,0,1)),f.x),lerp(H(i+float3(0,1,1)),H(i+1),f.x),f.y),f.z);}
+}; VaporNoise F;
+float3 dir=normalize(P-Cam), s=max(B,float3(1,1,1)),ro=(Cam-C)/s,rd=dir/s;
+float a=dot(rd,rd),b=dot(ro,rd),d=b*b-a*(dot(ro,ro)-1.);
+if(d<=0)return 0;float e=sqrt(d);float t0=max(0.,(-b-e)/a),t1=(-b+e)/a;
+t1=min(t1,OpaqueDepth/max(.04,dot(dir,ResolvedView.ViewForward)));
+bool insideBox=all(abs(ro)<1.);
+if(t1<=t0 || (insideBox?Face>0.:Face<0.))return 0;
+float alpha=0;float3 light=0;float dt=(t1-t0)/22.;
+[loop] for(int j=0;j<22;++j){
+ float3 q=ro+(t0+dt*(j+.5))*rd; float3 uv=q*float3(2.65,3.15,1.75)+float3(T*.041,-T*.022,T*.013);
+ if(Kind>1.5){
+  float3 aspect=clamp(s/min(s.x,min(s.y,s.z)),1.,5.4);
+  float3 world=C+q*s;
+  float localScale=1.+1200./max(100.,s.y);
+  uv=world*float3(.00091,.00119,.00166)*localScale+float3(-T*.028,T*.009,-T*.003);
+ }
+ float n=.51*F.N(uv)+.26*F.N(uv*2.13+6.24)+.15*F.N(uv*4.42-7.1)+.08*F.N(uv*9.24+13.);
+ if(Kind>1.5){n+=.10*sin(q.y*6.4+2.*q.x+.024*T+F.N(uv)*3.7);}
+ float body=saturate((1.-dot(q,q))*.80+(n-.50)*1.91-.215);
+ if(Kind>1.5){
+  float3 folded=q;folded.z+=.31*sin(q.x*3.65+q.y*1.6+C.x*.0001)+.34*(F.N(uv*.78)-.5);
+  float core=1.-dot(folded,folded);
+  body=saturate(core*.63+3.28*(n-.49)-.25);
+ }
+ float density=smoothstep(.05,.74,body)*(.32+1.25*smoothstep(.25,.76,n));
+ if(Kind>1.5){
+  float distanceFade=lerp(1.-smoothstep(950.,4900.,length(C-Cam)),1.,smoothstep(950.,2150.,max(s.x,s.y)));
+  density*=.63*smoothstep(.02,.51,1.-dot(q,q))*distanceFade;
+ }
+ float opacity=1.-exp(-density*dt/max(3.,min(s.x,min(s.y,s.z)))*1.47);
+ float w=saturate(.46+.52*sin(q.y*3.21+q.x*1.41-T*.27));
+ float3 col=lerp(float3(.048,.127,.193),float3(.190,.132,.143),w);
+ col+=float3(.145,.192,.220)*n*n+.15*float3(.65,.35,.14)*saturate(-q.z);
+ if(Kind>.5)col=float3(.22,.29,.32)*(.46+.58*n);
+ if(Kind>1.5){
+  float seed=frac(sin(dot(C.xy/1000.,float2(3.12,8.37)))*1512.87);
+  float glow=.5+.5*cos(T*.19+seed*24.+q.x*3.);
+  float3 w=(C+q*s)*.01;
+  float kiln=exp(-length((w-float3(-35.,107.,-30.))*float3(.032,.025,.032)));
+  float rail=exp(-length((w-float3(18.,55.,-45.))*float3(.017,.045,.045)));
+  float outer=exp(-length((w-float3(65.,150.,-63.))*float3(.024,.014,.027)));
+  col=float3(.014,.024,.042)*(.55+.69*n)+rail*float3(.023,.088,.32)+outer*float3(.025,.066,.12);
+  col+=kiln*float3(.245,.094,.031)*(.69+.31*glow)+.024*n*n;
+
+ }
+ light+=col*opacity*(1.-alpha);alpha+=opacity*(1.-alpha);
+}
+return float4(light/max(alpha,.001),alpha*(Kind>1.5?.51:(Kind>.5?.26:.92)));

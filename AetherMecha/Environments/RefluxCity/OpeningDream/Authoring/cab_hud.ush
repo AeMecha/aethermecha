@@ -1,0 +1,44 @@
+struct Instruments {
+ float segment(float2 p,float2 a,float2 b,float w){
+  float2 v=b-a;float d=length(p-a-v*saturate(dot(p-a,v)/dot(v,v)));
+  return 1.-smoothstep(w,w+max(.002,fwidth(d)),d);
+ }
+ float digit(float2 q,int n){
+  int bits=n==0?119:n==1?36:n==2?93:n==3?109:n==4?46:n==5?107:n==6?123:n==7?37:n==8?127:111;
+  float v=0.;
+  if(bits&1)v+=segment(q,float2(.16,.06),float2(.84,.06),.055);
+  if(bits&2)v+=segment(q,float2(.11,.12),float2(.11,.45),.052);
+  if(bits&4)v+=segment(q,float2(.88,.12),float2(.88,.45),.052);
+  if(bits&8)v+=segment(q,float2(.16,.50),float2(.84,.50),.055);
+  if(bits&16)v+=segment(q,float2(.11,.56),float2(.11,.90),.052);
+  if(bits&32)v+=segment(q,float2(.88,.56),float2(.88,.90),.052);
+  if(bits&64)v+=segment(q,float2(.16,.95),float2(.84,.95),.055);
+  return saturate(v);
+ }
+};
+Instruments kit;
+float2 uv=float2(Side>0.?UV.x:1.-UV.x,UV.y);
+float2 p=(uv-float2(.29,.50))*float2(1.73,1.);
+float r=length(p);float a=atan2(p.y,p.x);
+float arc=(1.-smoothstep(.006,.018,abs(r-.344)))*step(-.56,p.y/max(r,.001));
+float ticks=(1.-smoothstep(.014,.047,abs(sin(9.*a))))*smoothstep(.275,.28,r)*(1.-smoothstep(.329,.34,r));
+float traction=smoothstep(48.,55.,T)*(1.-smoothstep(70.,75.,T));
+float theta=-2.4+3.3*traction;float needle=kit.segment(p,0.,.26*float2(cos(theta),-sin(theta)),.008);
+float speed=floor(2.+traction*45.);
+float digits=kit.digit((uv-float2(.59,.17))/float2(.13,.30),int(speed)/10)+kit.digit((uv-float2(.74,.17))/float2(.13,.30),int(speed)%10);
+float bar=0.;
+for(int i=0;i<5;i++){float y=.59+i*.066;float x=.61+.19*frac(sin(i*16.+12.)*321.);bar+=kit.segment(uv,float2(.59,y),float2(x+.05*traction,y),.008);}
+if(Route>.5){
+ float route=kit.segment(uv,float2(.09,.71),float2(.32,.71),.007)+kit.segment(uv,float2(.32,.71),float2(.49,.40),.007)+kit.segment(uv,float2(.49,.40),float2(.86,.40),.007);
+ float stops=0.;
+ for(int j=0;j<4;j++){float2 c=j==0?float2(.13,.71):j==1?float2(.36,.636):j==2?float2(.57,.40):float2(.79,.40);
+  stops+=1.-smoothstep(.007,.015,abs(length((uv-c)*float2(1.73,1.))-.036));}
+ float grid=(1.-smoothstep(.007,.020,min(abs(frac(uv.x*9.)-.5),abs(frac(uv.y*5.)-.5))))*.115;
+ float2 p0=float2(.49+.27*traction,.40);
+ float signal=exp(-65.*length((uv-p0)*float2(1.73,1.)));
+ float level=saturate(stops+route+grid);
+ return float4(level*float3(.13,.71,.68)+signal*float3(2.25,.65,.12),saturate(.05+level+signal));
+}
+float edge=min(min(uv.x,1.-uv.x),min(uv.y,1.-uv.y));
+float phosphor=saturate(arc*.86+ticks+digits+bar*.77);
+return float4((phosphor*float3(.10,1.55,1.24)+needle*float3(2.10,.70,.16))*(.96+.04*cos(uv.y*390.)),max(.055,saturate(phosphor+needle)))*smoothstep(.0,.022,edge);

@@ -1,0 +1,13 @@
+float t=smoothstep(48.95,49.9,Time);
+float4 image=Texture2DSample(Face,FaceSampler,UV);
+float2 st=UV*float2(1024.,512.);
+float2 d=st-float2(st.x<512.?268.:756.,267.);
+float j=st.x<512.?0.:1.;
+float reading=Brake>.5 ? lerp(2.1-.35*t,2.83+.28*t,j) : lerp(3.62+.22*t,1.05+2.9*t,j);
+float a=radians(143.+250.*reading/6.);
+float2 dir=float2(cos(a),sin(a)); float p=dot(d,dir);
+float v=abs(d.x*dir.y-d.y*dir.x);
+float aa=clamp(length(fwidth(d)),.5,14.);
+float needleMask=(1.-smoothstep(1.0,1.+aa,v))*smoothstep(-14.,-10.,p)*(1.-smoothstep(101.,109.,p));
+float center=1.-smoothstep(4.,7.+aa,length(d));
+return lerp(image.rgb,float3(.95,.29,.026),max(needleMask,center));

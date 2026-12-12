@@ -1,0 +1,11 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=AetherMecha — Unreal Studio
+Comment=Explore Reflux City in Unreal Editor
+Exec=/mnt/MECHA/UnrealProjects/AetherMecha/Scripts/launch.sh
+Icon=/mnt/MECHA/Applications/UnrealEngine-5.8/Engine/Source/Runtime/Launch/Resources/Linux/UnrealEngine.png
+Path=/mnt/MECHA/UnrealProjects/AetherMecha
+Terminal=false
+Categories=Graphics;3DGraphics;
+StartupNotify=true

@@ -1,0 +1,23 @@
+// Extinction integrates along the sightline through the lower ward. Far glass,
+// unlit masonry, upper stories and the cavern beyond all share the same air.
+float3 ray=-normalize(ToCamera);
+float path=min(30000.,max(0.,Depth))/max(.4,dot(ray,ResolvedView.ViewForward));
+float through=max(0.,path-420.);
+float3 mid=Cam+ray*min(through*.54,6300.);
+float3 drift=mid*.00035+float3(-Sec*.013,.14,Sec*.002);
+float strata=.86+.11*sin(drift.z*1.8+drift.y+.67*sin(drift.x))+
+              .08*cos(drift.x*1.28+.62*sin(drift.y*1.7)-drift.z);
+float lower=smoothstep(.045,.43,-ray.z);
+float optical=through*.000104*strata*(1.+lower*.66);
+float air=1.-exp(-optical);
+float amber=exp(-abs(mid.x-1970.)/2050.)*exp(-abs(mid.z-560.)/2050.);
+float blue=exp(-abs(mid.x-5330.)/2950.);
+// Most of the cavern has no sky illumination. Scatter comes from street level,
+// with a weak blue shaft high in the rock and a dark return below the bridge.
+float deck=exp(-abs(mid.z-370.)/1640.);
+float lateral=.74+.22*cos(mid.y*.00057+sin(mid.x*.00038))+.07*sin(drift.x*.65+drift.z);
+float3 scatter=float3(.0068,.0185,.058)*(.69+.31*deck)
+              +amber*float3(.0045,.0031,.002)+blue*float3(.000,.0037,.014);
+scatter*=lateral*(1.-.65*lower);
+float fade=smoothstep(0.,.76,Sec)*(1.-smoothstep(28.48,29.9583,Sec));
+return Scene.rgb*(1.-air*.82)+scatter*air*fade;

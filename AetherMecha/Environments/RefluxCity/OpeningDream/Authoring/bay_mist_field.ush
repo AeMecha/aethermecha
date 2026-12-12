@@ -1,0 +1,27 @@
+// Position in metres from the service landing. Condensate rolls in from the two sides.
+struct BayMistField {
+    float hash(float3 p) {
+        p=frac(.1031*p);p+=dot(p,p.yzx+33.33);return frac((p.x+p.y)*p.z);
+    }
+    float noise(float3 p) {
+        float3 i=floor(p),f=frac(p);f=f*f*(3.-2.*f);
+        return lerp(lerp(lerp(hash(i),hash(i+float3(1,0,0)),f.x),lerp(hash(i+float3(0,1,0)),hash(i+float3(1,1,0)),f.x),f.y),
+                    lerp(lerp(hash(i+float3(0,0,1)),hash(i+float3(1,0,1)),f.x),lerp(hash(i+float3(0,1,1)),hash(i+1.),f.x),f.y),f.z);
+    }
+    float bell(float2 p) { return exp(-dot(p,p)); }
+    float bell1(float v) { return exp(-v*v); }
+    float density(float3 p,float clock) {
+        float3 flow=p*float3(.53,.41,.65)+float3(-.21,.046,-.085)*clock;
+        float n=.64*noise(flow)+.36*noise(flow*2.23+4.1);
+        float curl=.33*sin(.66*p.y-.28*clock+3.4*n)+1.1*(n-.5);
+        float left=bell((p.xy-float2(-2.65+.46*curl,-1.9))/float2(1.92,3.65))
+                    *bell1((p.z-1.55-curl)/1.16);
+        float right=bell((p.xy-float2(2.72,-1.0))/float2(1.78,3.35))
+                    *bell1((p.z-1.18-.85*curl)/1.05);
+        float floorBank=bell((p.xy-float2(.3,-3.7))/float2(3.90,2.36))
+                    *bell1((p.z-.74-curl*.71)/.82);
+        float boxEdge=max(max(abs(p.x)/6.5,abs(p.y+1.8)/6.),abs(p.z-1.8)/2.8);
+        return (left*.96+right+floorBank*.89)*(.20+1.18*smoothstep(.16,.82,n))
+               *(1.-smoothstep(.76,1.,boxEdge))*smoothstep(-.24,.10,p.z);
+    }
+};

@@ -1,0 +1,26 @@
+JAY  /  PRE-AETHERMECHA
+
+Editable master      Jay_Pre_AetherMecha.blend
+VRM 0.0              Exports/Jay_Pre_AetherMecha.vrm
+Unreal import FBX    Exports/SK_Jay_Pre_AetherMecha.fbx
+Unreal asset         /Game/AetherMecha/Characters/Jay/PreAetherMecha/SK_Jay_Pre_AetherMecha
+Turnaround           Renders/Jay_Pre_Character_Sheet.jpg
+Pose checks          Renders/Jay_Pre_Performance.jpg
+
+Construction
+This separate everyday variant uses Jay_Reference.blend for Jay's face, full facial performance, finger rig, side locks and nape. The original HairSample_Male VRM supplied the intact bare forearms, hands, ankles, complete trouser pattern and uncovered hair roots. The source VRM credits the VRoid Project and identifies its base as CC0. The Jay and everyday wardrobe designs come from the supplied AetherMecha references.
+
+The original younger face UV pass replaces the aged skin around the lips, mouth corners and adjacent cheeks. A feathered transition blends back to the established complexion. Direct pixel comparison confirms the central patch matches the clean map exactly and the exterior matches the expedition face texture exactly. A coordinate-by-coordinate hash confirms the neutral face and every shape key match Jay's established mesh.
+
+The side-swept fringe falls across the forehead toward Jay's left, the viewer's right. Dark overlapping crown and nape locks finish the uncovered hair. The precise uncovered crown volume is an artistic reconstruction. The separate shirt mesh follows the original torso and arm skin weights. It measures 24.2 cm across the natural waist and 28.0 cm across the upper chest in the bind pose. These are garment widths. The shirt eases back out at the untucked hem to clear the hips. The upper waistband and each pocket are fitted underneath it.
+
+The jeans use the native weighted trouser cut, light indigo twill, pocket scoops, a small coin pocket, two back patches, stitching and a tapered ankle. The all-black slip-ons are custom, unbranded geometry inspired by the Vans Classic Slip-On. The low rounded canvas vamp, side elastic, padded collar and continuous flat sidewall follow that construction. A tiled diamond tread appears on the underside. The opening and foot use separate geometry so the shoe can flex with the toes. Design reference: https://www.vans.com/en-us/p/shoes/icons/classic-slip-on-5315/classic-slip-on-shoe-VN000EYEBLK
+
+Validation and handoff
+Blender 5.3.0, VRM Add-on 4.10.5 and Unreal Engine 5.8.4. The VRM was reopened in a fresh Blender scene. It contains 105,593 triangles, 21 materials, 91 bones, 54 humanoid mappings, 54 face morphs and 14 expression groups. The 24 texture images and the portrait are embedded. All exported material UV ranges, mapped textures and assigned roughness values were checked. The sole rests at 0 mm in bind space.
+
+Checks exercised both eyelids together and separately, eye tracking, five vowel shapes, joy, anger and sorrow. Close-ups show the mouth at rest, in A and in O. Rendered poses cover head turn and nod, a reach with torso twist, elbow flexion, a walking stride and an 80-degree seated hip bend. Foot-bound rubber followed the tested foot pose to within 0.001 mm. Standing, back and side views and a dedicated shoe close-up were inspected.
+
+The saved native Unreal mesh was reloaded and assigned to a transient actor. The native asset has 64,012 LOD0 render vertices, 21 material sections and 54 morph targets and measures 177.74 cm in Unreal. Blink and each vowel accepted direct morph values. The Unreal portrait and shoe images were captured from that asset. Rendered pose checks cover representative poses. Extreme animation ranges and live spring simulation in Unreal remain outside these checks. The VRM contains the existing spring setup. Unreal uses skeletal skinning.
+
+Scripts/rebuild.sh reproduces the build from the adjacent Jay/ReferenceEdition sources. The .blend stores the editable clothing pieces and packed maps. Textures/ also supplies the loose maps and material manifest used by Unreal. Renders/Master_checks.json, VRM_checks.json and Unreal_checks.json contain the recorded checks. The handoff supplied visual references and no editable VRoid Studio project.

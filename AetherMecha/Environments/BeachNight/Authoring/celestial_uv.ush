@@ -1,0 +1,5 @@
+float3 dir=normalize(-Ray);
+float3 center=normalize(float3(-.13,-.681,.72));
+float3 east=normalize(cross(float3(0,0,1),center)),north=cross(center,east);
+float3 lon=.82*east+.57236*north,lat=-.57236*east+.82*north;
+return float2(.5+atan2(dot(dir,lon),dot(dir,center))*.15915494,.5-asin(clamp(dot(dir,lat),-1.,1.))*.31830989);

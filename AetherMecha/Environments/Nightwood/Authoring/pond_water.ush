@@ -1,0 +1,46 @@
+// Centimetres in the glade. Filter near-parallel glints as the camera pulls back.
+float2 p = Pos.xy;
+float t = T;
+float2 slope = .025 * float2(.28,.96)*cos(dot(p,float2(.020,.067))-t*1.42+.80*sin(p.x*.019+t*.19))
+             + .015 * float2(-.63,.78)*cos(dot(p,float2(-.072,.091))+t*1.02)
+             + .007 * float2(.88,.47)*sin(dot(p,float2(.16,.086))-t*1.69);
+const float2 stems[7]={float2(-186,-552),float2(-96,-650),float2(56,-663),
+                       float2(251,-595),float2(336,-482),float2(176,-377),float2(-110,-379)};
+[unroll] for (int i=0; i<7; ++i) {
+    float2 off = p-stems[i];
+    float d = max(length(off),.1);
+    float wave = sin(.265*d-t*2.25+float(i)*1.6);
+    slope += .045*off/d*wave*exp(-d*.015)*smoothstep(2.,12.,d);
+}
+RippleNormal = normalize(float3(-slope,1.));
+float3 view = normalize(Eye);
+float3 ray = reflect(-view,RippleNormal);
+float3 neon = 0;
+if (ray.z>.028) {
+    float2 advance = ray.xy / max(.028,ray.z);
+    [loop] for(int j=0;j<64;++j) {
+        int slice=j/2;
+        float2 hit=p+advance*((float(j)+.5)*2.25);
+        float2 uv=(hit-float2(-420.,-775.))/float2(960.,565.);
+        if(all(uv>0.) && all(uv<1.)) {
+            float2 loc=(.5+255.*uv)/256.;
+            float2 texcoord=(float2(slice%8,slice/8)+loc)/float2(8.,4.);
+            neon=max(neon,Texture2DSampleLevel(Field,FieldSampler,texcoord,0).rgb);
+        }
+    }
+}
+// Cool reflected sky between irregular tree silhouettes. A narrow belt of
+// violet light breaks into horizontal glints as wave normals face the clearing.
+float az=atan2(ray.y,ray.x);
+float treeline=.145+.060*sin(az*9.4)+.035*cos(az*20.2)+.019*sin(az*48.);
+float sky=smoothstep(treeline-.045,treeline+.065,ray.z);
+float fresnel=.13+.87*pow(1.-saturate(view.z),3.);
+float horizon=exp(-11.*abs(ray.z-treeline-.04));
+float3 moon=normalize(float3(-.21,-.96,.29));
+float glint=exp(-30.*pow((ray.x-moon.x)*.73,2.)-280.*pow(ray.z-moon.z,2.))
+           *smoothstep(.65,.99,-ray.y);
+float3 reflected=float3(.035,.075,.145) + sky*float3(.16,.27,.45)
+               + horizon*float3(.23,.15,.47) + glint*float3(.78,.95,1.5);
+reflected += neon.r*float3(3.45,.35,8.25) + neon.g*float3(1.25,.10,3.35)
+           + neon.b*float3(.36,.035,1.05);
+return float3(.014,.045,.060) + fresnel*reflected;

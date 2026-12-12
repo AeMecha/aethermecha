@@ -1,0 +1,37 @@
+// Integrate only the part of the pressurised jet between camera and opaque scene.
+if (Side >= 0.) return 0.;
+float3 delta=Surface-Camera;
+float lengthRay=length(delta);
+float3 dir=delta/max(lengthRay,.01);
+float3 inv=1./(dir+1e-7);
+float3 a=(Center-Extent-Camera)*inv,b=(Center+Extent-Camera)*inv;
+float3 near3=min(a,b),far3=max(a,b);
+float front=max(0.,max(near3.x,max(near3.y,near3.z)));
+float back=min(min(far3.x,min(far3.y,far3.z)),OpaqueDepth*lengthRay/max(FragmentDepth,.01));
+if (back<=front) return 0.;
+float rate=46.+11.*sin(Center.y*.01);
+float seed=Center.y*.011;
+float sided=sign(Center.x);
+float span=(back-front)/22.;
+float depth=0.;
+[loop] for(int i=0;i<22;i++){
+ float3 w=Camera+dir*(front+(i+.5)*span);
+ float3 p=w-Center;
+ float travel=Extent.x-sided*p.x;
+ float u=saturate(travel/(2.*Extent.x));
+ float3 flow=float3(travel,p.y,p.z);
+ float2 n0=float2((travel-T*rate)*.008,p.z*.012+p.y*.005+seed);
+ float2 n1=float2((travel-T*rate*.78)*.016+p.y*.014,p.z*.023+seed);
+ float3 n=Texture2DSampleLevel(NoiseTex,NoiseTexSampler,n0,0).rgb;
+ float eddy=Texture2DSampleLevel(NoiseTex,NoiseTexSampler,n1+.14*n.gr,0).g;
+ float rise=-Extent.z+14.+.10*travel+.00130*travel*travel;
+ float drift=(10.+.12*travel)*sin(.022*travel-T*1.13+seed)+36.*(n.g-.5)*u;
+ float radius=4.8+.18*travel+14.*u*eddy;
+ float dy=(p.y-drift*u)/radius;
+ float dz=(p.z-rise-41.*u*(n.b-.5))/(radius*(.82+.28*u));
+ float silhouette=exp(-1.7*(dy*dy+dz*dz));
+ float folds=smoothstep(.25,.68,n.r*.57+.43*eddy);
+ float breath=.38+.62*smoothstep(-.4,.8,sin(T*.78+seed-u*2.)+.52*sin(T*1.57+seed));
+ depth+=span*silhouette*(.18+1.34*folds)*breath*(1.-smoothstep(.60,1.,u));
+}
+return min(.86,1.-exp(-.041*depth));

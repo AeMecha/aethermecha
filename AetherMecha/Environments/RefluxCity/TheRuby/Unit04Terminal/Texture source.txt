@@ -1,0 +1,4 @@
+Unit 04 metal surface maps incorporate Metal 012 by ambientCG, CC0.
+https://ambientcg.com/view?id=Metal012
+https://creativecommons.org/publicdomain/zero/1.0/
+The normal map is the DirectX version. Finish Channels packs surface value, roughness and edge-wear breakup in RGB.

@@ -1,0 +1,28 @@
+// A narrow bank of cold air crossing the occupied high galleries behind the blue station.
+if(Face>0. || T<=60. || T>=74.)return 0.;
+struct GalleryMist {
+ float h(float3 p){p=frac(.1031*p);p+=dot(p,p.yzx+33.33);return frac((p.x+p.y)*p.z);}
+ float n(float3 p){float3 i=floor(p),f=frac(p);f=f*f*(3.-2.*f);
+ return lerp(lerp(lerp(h(i),h(i+float3(1,0,0)),f.x),lerp(h(i+float3(0,1,0)),h(i+float3(1,1,0)),f.x),f.y),
+ lerp(lerp(h(i+float3(0,0,1)),h(i+float3(1,0,1)),f.x),lerp(h(i+float3(0,1,1)),h(i+1),f.x),f.y),f.z);}
+};GalleryMist F;
+float3 ray=normalize(P-Cam),halfSize=float3(42.,9.,8.5),offset=(Cam-C)*.01;
+float3 inv=sign(ray+.0000001)/max(abs(ray),.0000001);
+float3 aa=(-halfSize-offset)*inv,bb=(halfSize-offset)*inv;
+float3 lo=min(aa,bb),hi=max(aa,bb);
+float begin=max(0.,max(lo.x,max(lo.y,lo.z))),end=min(min(hi.x,min(hi.y,hi.z)),Depth*.01/max(.02,dot(ray,ResolvedView.ViewForward)));
+if(end<=begin)return 0.;
+float advance=(T-60.)/14.;
+float drift=lerp(29.,-29.,advance);
+float dt=(end-begin)/32.,tau=0.;
+[loop]for(int j=0;j<32;j++){
+ float3 p=offset+ray*(begin+(j+.5)*dt);float x=p.x-drift;
+ float3 flow=float3(x*.095,p.y*.21+2.,p.z*.24-T*.024);
+ float n=.64*F.n(flow)+.36*F.n(2.31*flow+3.4);
+ float z=p.z-.075*x-1.07*sin(.21*x+2.4*n)-1.9*(n-.5);
+ float bank=exp(-pow(x/12.6,2.)-pow(z/3.55,2.)-pow(p.y/5.9,2.));
+ float fringe=smoothstep(.016,.95,bank+.44*(n-.5));
+ tau+=dt*bank*fringe*(.36+.40*n);
+}
+float visibility=smoothstep(60.,62.,T)*(1.-smoothstep(72.,74.,T));
+return float4(.006,.010,.017,(1.-exp(-tau))*visibility);

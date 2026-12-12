@@ -1,0 +1,59 @@
+// Integrate the cloud only between the camera and the first opaque surface.
+// Drawing its back faces also covers the case where the camera enters the volume.
+if (Side >= 0.0) return 0.0;
+float3 delta = Surface - Camera;
+float rayLength = length(delta);
+float3 ray = delta / max(rayLength, .001);
+float3 halfSize = max(Extent, .01);
+float3 toCenter = Center - Camera;
+float3 invRay = rcp(sign(ray) * max(abs(ray), .00001) + 1.e-9);
+float3 t0 = (toCenter - halfSize) * invRay;
+float3 t1 = (toCenter + halfSize) * invRay;
+float3 entry = min(t0,t1), exitD = max(t0,t1);
+float nearD = max(0.,max(entry.x,max(entry.y,entry.z)));
+float farD = min(min(exitD.x,min(exitD.y,exitD.z)), OpaqueDepth * rayLength / max(FragmentDepth,.01));
+if (farD <= nearD) return 0.0;
+float span = (farD - nearD)/12.;
+float optical = 0.;
+[unroll] for(int i=0; i<12; ++i)
+{
+    float3 pos = Camera + ray*(nearD + (i+.5)*span);
+    float3 p = (pos-Center)/halfSize;
+    float edge = saturate(1.-dot(p,p));
+    float3 advect = (pos - float3(T*2.6, T*.54, T*.38)) * Frequency;
+    float2 a = (advect.xz + float2(.46,.08)*advect.y)*float2(.0037,.0077);
+    float2 b = (advect.yz + float2(.48,-.16)*advect.x)*float2(.0041,.0109);
+    float3 field = Texture2DSampleLevel(NoiseTex,NoiseTexSampler,a,0).rgb;
+    float curl = Texture2DSampleLevel(NoiseTex,NoiseTexSampler,b+field.rg*.105,0).g;
+    float density = smoothstep(.30,.67,.55*field.r+.23*field.b+.22*curl);
+    if (ForestBed > .5)
+    {
+        float2 g = pos.xy*float2(.01,-.01);
+        float ground = -.5 + 100.*saturate((length(g)-2.2)/5.) *
+            (.26*sin(dot(g,float2(.53,.27)))+.21*cos(dot(g,float2(-.17,.48)))
+             +.09*sin(dot(g,float2(1.13,-.32))));
+        float h = pos.z-ground;
+        float fall = 1.-smoothstep(6.,37.+16.*curl,h);
+        float2 tc = (pos.xy - float2(4.5,1.7)*T)*.00083;
+        float pockets = Texture2DSampleLevel(NoiseTex,NoiseTexSampler,tc,0).r;
+        float floorDensity = (.12+.88*density)*(.30+.70*smoothstep(.25,.7,pockets));
+        float2 pond = (pos.xy-float2(70.,-495.))/float2(428.,251.);
+        float az = atan2(pond.y,pond.x);
+        float coast = length(pond)/(1.+.074*sin(3.*az+.4)+.041*cos(5.*az-.9)+.027*sin(7.*az+1.1));
+        floorDensity *= lerp(.18,1.,smoothstep(.80,1.20,coast));
+        optical += span * fall * smoothstep(-6.,1.5,h) * floorDensity
+                   * (1.-smoothstep(.82,1.,max(abs(p.x),abs(p.y))));
+        continue;
+    }
+    optical += edge*edge * density * span;
+}
+float opacity = min(MaximumOpacity, 1.-exp(-Extinction*optical));
+// Keep the high-radiance red iris visible through the veil. Using the opaque
+// scene sample preserves the actual animated eye shape and the closing lids.
+float3 opaqueHit = Camera + ray * (OpaqueDepth * rayLength / max(FragmentDepth,.01));
+float eyeZone = (1.-smoothstep(18.,29.,abs(opaqueHit.x)))
+              * (1.-smoothstep(12.,24.,abs(opaqueHit.z-144.)))
+              * (1.-smoothstep(27.,40.,abs(opaqueHit.y-5.)));
+float redRatio = Behind.r / max(.003,max(Behind.g,Behind.b));
+float redLight = smoothstep(2.3,5.4,redRatio) * smoothstep(.13,.63,Behind.r);
+return opacity * (1.-.88*eyeZone*redLight);

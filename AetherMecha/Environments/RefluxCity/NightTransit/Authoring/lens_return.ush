@@ -1,0 +1,19 @@
+// The bulletin grazes the two small, swept lenses. Coordinates are the
+// mesh's bind-pose centimetres, so the reflected tube stays on the glasses.
+float t=saturate((Sec-22.69)/1.95);
+float fade=smoothstep(0.,.17,t)*(1.-smoothstep(.77,1.,t));
+float x=Rest.x;
+float z=Rest.z-160.72;
+float along=x-lerp(-13.8,13.8,t);
+float h=z-.048*x+.006*x*x;
+float dx=max(.12,fwidth(along));
+float dy=max(.06,fwidth(h));
+float soft=exp(-.5*(along*along/10.8+h*h/.85));
+float cell=(1.-smoothstep(2.15,3.8+dx,abs(along)))*
+           (1.-smoothstep(.47,.78+dy,abs(h)));
+float2 uv=float2(.58-along*.061,.65-h*.38);
+float3 print=Texture2DSampleLevel(Bulletin,BulletinSampler,clamp(uv,.01,.99),2.).rgb;
+float ink=dot(print,float3(.25,.65,.1));
+float stripes=1.-.15*saturate(1.-dy*1.6)*(.5+.5*cos(h*11.));
+float intensity=(soft*.085+cell*(.10+.65*sqrt(ink)))*stripes;
+return float3(.21,1.,.37)*intensity*fade*2.0;

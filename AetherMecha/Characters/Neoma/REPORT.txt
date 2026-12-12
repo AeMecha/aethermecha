@@ -1,0 +1,23 @@
+NEOMA  /  AETHERMECHA CHARACTER HANDOFF
+
+Open Neoma.blend for the editable character. In the AetherMecha Unreal Content Browser, open /Game/AetherMecha/Characters/Neoma/SK_Neoma. Neoma has her own mesh, skeleton, texture assets and material instances.
+
+Renders/Neoma_Character_Sheet.jpg contains the front, side and back views plus face, dress and sandal details. Renders/Neoma_Performance.jpg shows the reopened VRM in the pose and lighting checks. Renders/Unreal_Portrait.png is a capture of the native skeletal mesh.
+
+Sources and design
+The build starts with the Lhaeira Blender master and its existing humanoid, finger and secondary-motion bones. The original HairSample_Female VRM from the VRoid Project supplies the intact face, human ears, teeth and feet. That source identifies itself as CC0. The Neoma handoff supplies the character design. The photograph informed the broader cheek and chin shapes, the illustrated board informed the hair and the garment photograph informed the dress construction.
+
+The face has a shorter, softer jaw, blue irises, lighter brows and a neutral closed-mouth rest pose. Body shaping adds up to 10.47 mm of depth locally at the bust. The original human ear topology retains its helix and lobe. The skin and eyes have no emission. Anatomical UV maps are derived from the clean source.
+
+The half-up twist, golden-blonde shade, simple back band, discreet sandal fastenings, ordinary teeth and bare neck are design choices from the handoff. Both cups have opaque lining. The skirt, scallops, straps, footwear and hair are independently editable. The loose skirt has fitted lining shorts for seated shots. The original toes and short nails remain visible. The master keeps the underlying torso behind a reversible clothing mask.
+
+Rig and runtime checks
+Blender 5.3.0, VRM Add-on 4.10.5, VRM 0.0 and Unreal Engine 5.8.4 were used. The production exports are Exports/Neoma.vrm and Exports/SK_Neoma.fbx. Textures/ contains 14 mapped image files and the material manifest. The .blend packs the same 14 images. The VRM embeds those maps and a portrait thumbnail. The FBX uses the accompanying textures and material assignments. Scripts/rebuild.sh reproduces the build using the adjacent Lhaeira source directory.
+
+The reopened VRM has 111,728 triangles, 18 materials, 143 bones, 54 mapped humanoid bones, 56 face morphs and 15 expression groups. Checks exercised paired and independent blinking, gaze, all five vowel shapes and three emotional expressions. The blink displaced the lids by up to 32.0 mm. The five vowels produced distinct maximum displacements from 10.3 to 21.7 mm. Both sandal soles meet the ground plane. The maximum gap over 43 shared face and neck seam vertices was 0.0006 mm.
+
+Visual tests covered the standing silhouette, a head turn and nod, torso bend, raised arms and reaching, a walking stride, an approximately 80-degree seated hip bend, normal light and dim light. The VRM includes five custom hair spring groups, two skirt groups and twelve collider groups. Long hair and skirt motion in a VRM viewer depends on its spring solver. The Unreal FBX uses skinned deformation. Continuous garment collision and Unreal cloth simulation have not been configured or tested. Fast choreography and deep asymmetric poses may need shot-specific corrections.
+
+Unreal verification reloaded the saved skeletal mesh, assigned it to a temporary skeletal mesh actor and checked its skeleton, 18 material sections, texture bindings and morph values. The mesh measures 164.16 cm in Unreal. It has 67,864 LOD0 render vertices and 55 imported morphs. Fcl_EYE_Natural is the one VRM shape absent from the native morph list. The tested blink and A/I/U/E/O controls are present. The native portrait used a temporary studio. Character placement in a story level remains a creative choice.
+
+Renders/Master_checks.json, VRM_checks.json and Unreal_checks.json record the measurements and native morph list. The editable source is Blender. The supplied reference archive contained artwork and a brief, with no editable VRoid Studio project.

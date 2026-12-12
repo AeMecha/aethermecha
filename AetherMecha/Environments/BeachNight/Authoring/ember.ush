@@ -1,0 +1,27 @@
+// Domain-warped convection mapped to the sphere normal. Every view sees the same moving surface.
+struct FireField {
+ float h(float3 i) {
+   i=frac(i*.1031);i+=dot(i,i.yzx+31.32);return frac((i.x+i.y)*i.z);
+ }
+ float n(float3 p) {
+   float3 i=floor(p),v=frac(p);v=v*v*(3.-2.*v);
+   return lerp(lerp(lerp(h(i),h(i+float3(1,0,0)),v.x),lerp(h(i+float3(0,1,0)),h(i+float3(1,1,0)),v.x),v.y),
+               lerp(lerp(h(i+float3(0,0,1)),h(i+float3(1,0,1)),v.x),lerp(h(i+float3(0,1,1)),h(i+1),v.x),v.y),v.z);
+ }
+ float fb(float3 p) {return .58*n(p)+.28*n(2.12*p+21.)+.14*n(4.32*p+5.);}
+};
+FireField F;
+float3 n=normalize(N);
+float t=Clock*.31;
+float3 p=n*2.9;
+float2 swirl=float2(F.fb(p*.82+float3(3,0,-t*.48)),F.fb(p*.86+float3(0,7,-t*.39)))-.5;
+p.xy+=2.5*swirl;
+p.z-=t*.80;
+float lava=F.fb(p+float3(2,3,0));
+float seam=abs(lava-.50 + .06*sin(n.z*11.+4.3*swirl.x-t));
+float fissure=1-smoothstep(.014,.082,seam);
+float beds=smoothstep(.34,.64,lava);
+float view=saturate(abs(dot(n,normalize(Eye))));
+float3 coal=lerp(float3(.18,.012,.0006),float3(.91,.155,.005),beds);
+float3 molten=lerp(coal,float3(2.05,.63,.047),fissure*.94);
+return Gain*(molten*(.76+.24*view)+float3(.37,.042,.001)*pow(1.-view,2.5));

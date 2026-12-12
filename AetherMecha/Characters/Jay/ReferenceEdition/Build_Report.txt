@@ -1,0 +1,47 @@
+JAY  /  AETHERMECHA
+Reference edition character handoff
+
+Open Jay_Reference.blend to edit the character. Renders/Jay_Character_Sheet.jpg shows the front, back, both profiles and detail views. Renders/Jay_Scene01_Screen_Test.mp4 shows the reopened VRM speaking to the existing 13-second Jay recording. Renders/Jay_Movement_Checks.jpg shows the tested body poses. Renders/Jay_Scarf_Fit.jpg shows the folded scarf at rest and during the tightest tested turn.
+
+SOURCE AND ART DIRECTION
+
+The five original images in References guided this edition. The face close-up determined the angular jaw, dark brows, blue eyes, parted brown-black hair and the charcoal and taupe scarf. The front established the jacket hem and scarf lengths. The back and profiles guided the dropped hood, pouch suspension and calf boots. Left and right in the render names describe the direction Jay faces on the page. The studio board served as a secondary guide.
+
+The reference archive supplied images. The rigged source was Jay's existing HairSample_Male.vrm from pixiv's VRoid Project. Its unmodified copy, source attribution and original base license are in Base. The working Jay face and trouser UV maps from the project are preserved in Base/JayUV. This edition has an editable Blender master. A .vroid source was unavailable.
+
+The facial fitting was applied across the original shape-key topology. The neutral nose, lids, brows, chin and jaw were adjusted together. The master preserves the male base body proportions and bind pose. The charcoal wool folds forward in a low U over the jacket. A broken taupe check follows the fold, and two separately weighted fringed ends sit over the zipper and lapels. The inward return gives the wrap a continuous edge in profile. The scarf bands and small hardware placements interpret details that vary across the five drawings. The likeness is a 3D interpretation of the illustrations.
+
+The shell, sleeve folds, pocket flaps, zippers, lapels, doubled knit cuff, bias-folded scarf and fringed ends, dropped hood and lining, shoulder plates, gloves, waist belt, pouches, knee lames, laced boots, shaft buckles and soles are named mesh parts. The master arranges them into seven garment and anatomy collections. The base and fingerless glove retain finger weights. The plates, pouches, kneecaps and closures follow their respective bones. Fabric, leather, hair and metal use portable non-emissive PBR materials. Texture maps are packed in the master and also supplied separately.
+
+FILES AND RUNTIME
+
+Jay_Reference.blend             Editable character, 380 mesh parts, 71,398 mesh vertices and 32 packed material images.
+Exports/Jay_Reference.vrm       VRM 0.0 humanoid with 91 bones, 54 mapped humanoid bones, 54 facial shape keys and 14 expression groups. The export has 123,692 triangles, 92,337 position vertices, 25 materials and 33 embedded images including the portrait thumbnail.
+Exports/SK_Jay_Reference.fbx    Centimetre-compatible Unreal skeletal mesh interchange. Use the supplied textures and material setup.
+Exports/A_Jay_Reference_Scene01.fbx and Scene01_faces.json
+                               Body motion and sampled facial controls for the dialogue proof.
+Textures                       Base colors, seven tangent-space normal maps, and the PBR material manifest.
+Scripts                        Source for fitting, wardrobe, runtime materials, exports, poses, checks and rendering.
+Renders                        Individual front, rear, both profiles, face, glove and boot studies, native-engine portrait and verification results.
+
+The native Unreal content path is /Game/AetherMecha/Characters/Jay/ReferenceEdition. SK_Jay_Reference has 93,376 LOD0 vertices, 25 material sections and a 178.95 cm bind height including the cap. A_Jay_Reference_Scene01 plays on its matching skeleton. Pair it with /Game/AetherMecha/Audio/Jay/SW_Jay_Scene01 for dialogue. This handoff is a separate cast option. Existing Ruby and Sixth Alarm sequences still use their previously cast Jay.
+
+VERIFICATION
+
+• Opened the Blender master in a fresh process. Verified every mesh has skin weights and a modifier pointing at the same armature. Verified all material images are packed.
+• Reopened the finished VRM in a fresh Blender scene. Validated the humanoid mapping, embedded maps, material parameters, UV coverage for each of the 25 drawing sections, and scale. Colored details, weave and cutouts were inspected in the reopened pose renders.
+• Exercised left, right and bilateral blinks, five vowel shapes, joy, anger, sorrow and eye rotation. The dialogue screen test uses the project's recorded Scene 01, its mouth cues and five deliberate blinks.
+• Reopened the VRM and tested the lower face and scarf triangles in 50 combinations of head turn, nod and open or closed mouth. The smallest sampled gap was 12.69 mm, at 30 degrees of head turn, 12 degrees of nod and 75% of the A vowel. The surfaces cleared one another in all 50 poses.
+• Checked all 318 evaluated poses of the dialogue take, including the recorded vowel and blink animation. The closest sampled jaw-to-scarf distance was 28.63 mm on frame 182. The triangle intersection count was zero.
+• Rendered raised-arm and forward reach, stride, bent knees, seated posture and a closed grip. In the rigidly bound samples, the hat, hood shell, shoulder plates, pouch and knee guard followed their assigned bones to within 0.001 mm. The fingerless glove moved 22.57 mm at the sampled knuckle and finger region during closure. The sole touched the bind-pose ground plane.
+• Loaded the delivered VRM with pixiv's three-vrm 3.6.0 and advanced 180 simulated frames at 60 Hz with a moving root, spine and head. Its 10 spring groups populated 22 simulated joints. The test recorded up to 6.45 degrees of hair response and 1.76 degrees on the scarf tails. The Unreal FBX uses the stable skinned attachments. Live secondary motion in Unreal would require a spring or physics setup on that skeleton.
+• Reloaded the native Unreal mesh, checked its materials, normal-map assignments and facial morph values, and captured an engine portrait. The native animation reproduced the six dialogue/blink curves. Head, hand and foot poses were sampled at six times to verify the relaxed posture, head movement and centimetre scale.
+• The mesh is supplied at one cinematic LOD. The pose tests cover the listed motions. A close camera on a new extreme pose may call for garment adjustments.
+
+REBUILD
+
+Blender 5.3.0, VRM Add-on for Blender 4.10.5, Unreal Engine 5.8.4, Python with NumPy and Pillow, and FFmpeg were used. Rendering used Blender Cycles with OptiX and Unreal Vulkan. The sources include the original VRM, input maps and Scene 01 audio and mouth cues. No external character pack was downloaded.
+
+Run Scripts/rebuild.sh in this project environment to reconstruct the master, exports, review images, native Unreal packages and screen test. BLENDER_BIN, TEXTURE_PYTHON, UE_EDITOR_CMD, AETHERMECHA_PROJECT, JAY_WORK and JAY_AUDIO_DIR can override the local paths. To repeat the independent spring check, run Scripts/check_springs.mjs with Node from a directory containing three 0.187.0 and @pixiv/three-vrm 3.6.0. Pass the exported VRM path and a JSON output path as the two arguments.
+
+The archive includes the Unreal packages under Content/AetherMecha/Characters/Jay/ReferenceEdition, alongside the complete source handoff in Jay_ReferenceEdition.

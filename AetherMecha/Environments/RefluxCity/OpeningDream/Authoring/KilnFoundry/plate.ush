@@ -1,0 +1,24 @@
+// Millimetre-scale scuffs are fixed to the moving car. The broad plane follows the panel normal.
+float3 n=abs(N);
+float2 uv=n.z>.69 ? P.xy*.0082 : n.y>n.x ? P.xz*.0082 : P.yz*.0082;
+float3 w=Texture2DSample(Wear,WearSampler,uv*1.48).rgb;
+float3 w2=Texture2DSample(Wear,WearSampler,uv*.44+float2(.23,.67)).rgb;
+float scratches=0.;
+[unroll] for(int k=0;k<2;++k) {
+    float2 st=uv*(k==0 ? float2(5.3,14.2):float2(9.4,17.1))+float(k)*9.57;
+    float2 id=floor(st),f=frac(st)-.5;
+    float h=frac(sin(dot(id,float2(34.23,57.92)))*14752.44);
+    float shape=f.y-(h-.52)*f.x*1.74-.024*sin(f.x*9.+h*6.);
+    float aa=clamp(fwidth(shape),.004,.34);
+    float scratchMask=1.-smoothstep(.010,.010+aa,abs(shape));
+    scratches=max(scratches,scratchMask*smoothstep(.43,.82,h)*smoothstep(.015,.16,.48-abs(f.x))*.015/(.015+aa*.36));
+}
+float wear=saturate(.68*w.r+.40*w.g+.32*w2.g+.90*scratches);
+float3 base=Paint*(.76+.40*w2.b+.10*w.g);
+if(Stripe>.5) {
+    float a=uv.x*8.35+uv.y*8.1; float aa=clamp(fwidth(a),.001,.45);
+    float band=smoothstep(.256-aa,.256+aa,abs(frac(a)-.5));
+    base=lerp(float3(.020,.023,.022),float3(.65,.34,.039),band)*(.83+.19*w2.g);
+}
+float3 col=lerp(base,float3(.35,.36,.35)*(.78+.2*w2.b),wear);
+return float4(col,clamp(Rough+.12*w.b-.17*wear+.028*w2.g,.22,.78));

@@ -1,0 +1,4 @@
+Weathered AKM Rifle by LonesomeDucky
+Source: https://opengameart.org/content/weathered-akm-rifle
+License: CC0 1.0 Universal
+Used for the Lock Nine watchmen's screen prop. Adaptations include socket alignment, texture channel packing and the Unreal surface material.

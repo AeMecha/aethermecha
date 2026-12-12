@@ -1,0 +1,16 @@
+// Helical pitch is deliberately absent: rows stay horizontal as the display rotates.
+float3 n=normalize(N);
+float contour=pow(1.-saturate(abs(dot(n,normalize(View)))),1.90);
+float key=saturate(dot(n,normalize(float3(-.39,-.74,.54))));
+float top=saturate(n.z*.65+.35);
+float row=(P.z-Sec*4.2)/15.6;
+float footprint=max(fwidth(row),.001);
+float carrier=.5+.5*cos(6.2831853*row);
+float dark=1.-smoothstep(.17,.60,carrier);
+float resolved=1.-smoothstep(.30,.92,footprint);
+float raster=lerp(.76,1.-.76*dark,resolved);
+float phosphorPeak=pow(saturate(carrier),12.)*resolved;
+float refresh=exp(-pow((frac(P.z/928.-Sec*.172+.31)-.52)/.029,2.));
+float intensity=(.056+.83*key+.16*top+1.62*contour)*raster;
+float3 light=Tint*(intensity+.065*phosphorPeak+.12*refresh);
+return (light+float3(.069,.16,.18)*refresh*(.37+contour))*GAIN;

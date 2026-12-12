@@ -1,0 +1,48 @@
+float3 d=normalize(-Ray);
+float lon=atan2(d.y,d.x),el=asin(clamp(d.z,-1.,1.));
+float3 col=lerp(float3(.040,.066,.101),float3(.005,.009,.024),smoothstep(-.032,.52,d.z));
+float2 stars=float2(sin(lon)*1.3+.42*cos(lon),el+.4*cos(lon))*84.;
+col+=float3(.48,.61,.86)*F.star(stars,.12,Screen.y)*.53*smoothstep(.04,.23,el);
+float oceanAngle=atan2(-d.y,-d.x);
+float2 st=float2(.5+oceanAngle/2.45,.923-el/.78);
+st+=float2(.0048*sin(T*.015)+.0032*sin(el*13+T*.022),.0024*sin(oceanAngle*3.3+T*.036));
+float4 shelf=Texture2DSample(Cloud,CloudSampler,clamp(st,.002,.998));
+float cloudMask=(1.-smoothstep(.83,1.19,abs(oceanAngle)))*smoothstep(-.005,.018,el)*(1.-smoothstep(.64,.78,el));
+float l=dot(shelf.rgb,float3(.24,.54,.22));
+float3 plate=.004+float3(.39,.49,.73)*shelf.rgb+.063*sqrt(l)*float3(.51,.61,1.);
+col=lerp(col,plate,cloudMask);
+float storm=0.;
+[unroll] for(int i=0;i<5;i++){
+ float time=i==0?223.75:i==1?236.82:i==2?247.22:i==3?267.10:282.9601;
+ float az=i==0?-.19:i==1?.38:i==2?.072:i==3?-.30:.47;
+ float tau=T-time;float before=exp(-pow((tau+.18)/.23,2));
+ float pulse=exp(-abs(tau)*10.)+.63*exp(-abs(tau-.145)*13.)+.21*exp(-abs(tau-.34)*13.);
+ float broad=exp(-pow((oceanAngle-az)/.31,2)-pow((el-.128)/.196,2));
+ storm+=broad*(.070*before+.32*pulse);
+ float2 q=float2(.5+(oceanAngle-az)/.48,.974-el/.249);
+ float3 channels=Texture2DSample(Bolts,BoltsSampler,clamp(q,.0001,.9999)).rgb;
+ float filament=(i%3==0?channels.r:i%3==1?channels.g:channels.b);
+ col+=float3(1.13,1.29,1.72)*filament*pulse*float(all(q>0)&&all(q<1))*cloudMask;
+}
+col+=cloudMask*storm*(.14+min(1.6,sqrt(l)*3.6))*float3(.55,.50,.96);
+// Water and sky share the low marine layer. Its colour follows the bearing
+// of the rain curtain, flattening distant contrast without a bright horizon band.
+float2 bankUV=float2(clamp(.5+oceanAngle/2.45,.003,.997),.889);
+float3 bankRGB=Texture2DSampleLevel(Cloud,CloudSampler,bankUV,2).rgb;
+float seaBearing=1.-smoothstep(.83,1.19,abs(oceanAngle));
+float3 marineAir=lerp(float3(.029,.031,.046),
+    float3(.019,.0188,.0295)+bankRGB*float3(.15,.148,.183),seaBearing);
+float horizonLayer=exp(-pow(max(el,0.)/.041,1.45))*(.91+.055*cos(5.*oceanAngle+.018*T));
+col=lerp(col,marineAir,horizonLayer);
+float3 pole=normalize(float3(.86,.51,.32)),right=normalize(cross(float3(0,0,1),pole)),up=cross(pole,right);
+float scale=.656;float2 uv=float2(.5+dot(d,right)/scale,.5-dot(d,up)/scale);
+float4 lunar=Texture2DSample(Moon,MoonSampler,saturate(uv));float hit=float(all(uv>0)&&all(uv<1)&&dot(d,pole)>.80);
+float air=exp(-pow(length((uv-float2(.454,.444))/.24),2)*1.65)*smoothstep(.80,.99,dot(d,pole));
+col+=float3(.032,.045,.084)*air;
+// Scatter the bright rim locally into the damp sky; the fractured face remains crisp.
+float2 polar=(uv-float2(.4541,.4429))/.2334;
+float radial=length(polar);
+float feather=exp(-pow(max(0.,radial-.985)/.145,1.46));
+float litRim=smoothstep(-.33,.66,dot(polar,float2(.77,-.64)))*smoothstep(-.22,.27,-polar.y+.35);
+col+=float3(.083,.109,.164)*feather*litRim*hit;
+return lerp(col,lunar.rgb*float3(1.64,1.74,1.94)+float3(.012,.016,.025),lunar.a*hit);

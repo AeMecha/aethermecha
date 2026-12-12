@@ -1,0 +1,11 @@
+HairSample_Male was created by the VRoid Project at pixiv. The VRM stored beside this note is the original export from the HairSample_Male archive. Its embedded licenseName is CC0. The embedded permissions allow modification, redistribution and commercial use.
+
+Author's license listing
+https://vroid.pixiv.help/hc/en-us/articles/4402614652569-Do-VRoid-Studio-s-sample-models-come-with-conditions-of-use
+
+Download for the VRoid Studio 0.14.0 export
+https://opengameart.org/content/vroid-studio-cc0-models
+https://opengameart.org/sites/default/files/hairsample_male.zip
+
+SHA-256 of the original VRM
+4af2194f90ba846f3b13c00b50b14262419062d2171d17de922bcce2f89979c7

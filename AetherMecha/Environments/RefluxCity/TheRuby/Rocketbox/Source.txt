@@ -1,0 +1,5 @@
+Microsoft Rocketbox Avatar Library
+https://github.com/microsoft/Microsoft-Rocketbox/tree/0943055db6ec570bcef9f2c8b41c9e5467c808f9
+Source avatars: Female_Party_02, Male_Adult_10, Female_Adult_13, Male_Adult_20
+Source performances: f_dancing_cool, m_dancing_aggressive, f_dancing_affective, m_dancing_cool
+Textures resized and converted to PNG for the Unreal project.

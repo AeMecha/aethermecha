@@ -1,0 +1,124 @@
+AETHERMECHA   /   THE RUBY
+Sensual Prime
+Production handoff
+
+THE FILM
+
+The review master is The_Ruby_Sensual_Prime.mp4 under
+/mnt/MECHA/AetherMecha/Renders/RefluxCity/TheRuby/SensualPrime.
+Running time is 4 minutes 58 seconds. The cut contains 47 shots at 24 fps,
+in 1920 × 1080 with AV1 picture and 48 kHz stereo AAC.
+
+Open L_TheRuby_SensualPrime in the existing AetherMecha Unreal project,
+then open Edit/LS_SensualPrime. Both live under
+/Game/AetherMecha/Cinematics/RefluxCity/SensualPrime.
+The same directory contains Booth, Light, Cast, Audio and Edit. The production
+preset is Edit/MRQ_SensualPrime1080. The film uses a copy of the playable Ruby
+level. The master and its camera cuts, editable actor animation, crowd responses,
+five kick-light buses, five audio tracks, projector visibility and fade are in Sequencer.
+
+CHUCK
+
+The editable character is /mnt/MECHA/AetherMecha/Characters/Chuck/Chuck.blend.
+Exports/Chuck.vrm is the portable humanoid. Exports/SK_Chuck.fbx and
+Exports/A_Chuck_OnMic.fbx contain the skin and body performance for Unreal.
+The editable face performance lives in the Unreal A_Chuck_OnMic animation.
+The Unreal mesh is /Game/AetherMecha/Characters/Chuck/SK_Chuck.
+
+The master derives from the project's stock HairSample_Male.vrm, credited to
+VRoid Project. Jay's finished avatar served as a height reference. Chuck stands
+about 176 cm in the native rest pose. The supplied portrait guided his fuller neck and waist, shirt layers and brown
+field jacket. Chuck wears a short gray Norwood III crop with a retained forelock
+and recessed temples. His close salt-and-pepper beard follows the cheeks, chin
+and upper lip. Its fibers share the face's expression shapes.
+The eyes are provisionally blue-gray. The jacket back, short wrist covering,
+dark trousers and black work shoes complete areas outside the crop. The back and
+opposite sleeve are plain so the collar and forearms can move freely. The face
+retains the stylization of the VRoid base.
+
+Character production used Blender 5.3.0, VRM Add-on 4.10.5 and Unreal Engine
+5.8.4. The editable source is a Blender project. The source handoff supplied a
+portrait and brief, and the project base was an exported VRM. The reopened
+shipping VRM has 113,732 triangles, 24 materials, 26 embedded images, 91 bones,
+54 VRM humanoid assignments and 54 facial morphs beyond the basis. Cyan and
+amber hardware carry the two emissive slots.
+
+Chuck/Renders contains the front, profile, back, three-quarter and facial studio
+renders. Chuck/Textures contains the UV-mapped images. Chuck/Scripts contains
+the modeling, baking, performance, studio, export, import and validation scripts.
+The build reuses the atelier and wardrobe helpers in Jay/ReferenceEdition/Scripts.
+The VRM was reimported into an empty Blender file. Blink, two vowels and smile
+were evaluated on the deformed mesh and beard. Seated hip and knee flexion, an upper-body
+bend and twist, and a raised bent arm were exercised, then returned to rest.
+Exports/Chuck_validation.json contains the measured deformation results.
+
+PERFORMANCES AND SOUND
+
+SensualPrime_DJ.mp3 supplies Chuck's whole recorded take. The voice is carried
+at constant gain. His blink, brow, eyes, smile, five vowel shapes, and voiced jaw
+accents are editable. Word alignment sets the crowd responses. Rhubarb Lip Sync 1.14.0 supplies
+lip closures and mouth shapes. A separate band-limited analysis of the PA
+recording gives syllables different strengths. The mic grip follows the forearm through the wrist and middle knuckle. Finger joints hold the handle. The free hand, gaze, shoulders, breath, and shifts of weight have separate
+timing. The camera stays on Chuck throughout the announcement. A translucent stage scrim, house dimmers and a red special ease together over 106 frames from his first word. On “Sensual” at frame 1040, six red washes reveal the turbine and hall over 148 frames. The crowd reactions remain audible. After the last word the camera rises through the low fog toward the first couple, carrying the same shot across the music entrance. The floor gradually picks up tempo across the downbeat. Four slow moves show the room between portraits. The balcony sweep begins at 1:24.75, the stage crane at 2:22.04, the reverse view from the far wall at 2:58.25 and the overhead drift at 4:10.17. These takes run 14 to 19 seconds each.
+
+The cue sheet uses MM:SS:FF at 24 fps. The original PA enters at 00:06:12.
+The song enters at 01:04:06 after the complete announcement. The transformation
+into Lhaeira lands at 04:48:06, corresponding to the late kick entrance 3 minutes
+44 seconds into SensualPrime.mp3. Jay turns from the terminal to the projection. His frightened close-up occupies frames 6997 through 7063.
+Mains power and music cut at 04:56:12. A fuse cracks, the room returns two short reflections, and the inverter winds down over the first second of the 36-frame black hold.
+The song plays continuously from its start until the dramatic outage. Jay’s console first appears at 1:57.46. At 3:47.25 the cut returns to him for the full 20.677-second jay_troubleshoot.ogg recording. The house music eases underneath his voice and returns to level as the overhead shot begins. His six mouth curves follow the recorded vowels and consonants. The display switches from house-bus activity to an external source as he hears the unexpected stream.
+
+Source/Sensual_Prime_Cues.csv carries the master frame, source time, type and
+strength. There are 261 musical kick accents and 432 beat cues in the used
+excerpt. HDemucs isolated percussion for analysis. The editorial climax was
+chosen at the sustained kick return after the late breakdown. Playback sounds
+come from the stereo originals. Source contains the independent room, voice, song and
+power-down tracks, the reference mix Review_Mix.wav, the dialogue release mix Review_Mix_JayTrace.wav, the source timing data and camera_edit.json.
+
+Source/Sensual_Prime_Cues.csv is regenerated by Authoring/cue_sheet.py.
+
+The actor animation and the event tracks use the same master clock. RubyEyelidCue samples independent blink schedules for 156 floor dancers, four holograms, fourteen gallery regulars and the resident. Performance mesh copies carry the recovered blink shapes. Five women’s meshes use the original Mindfront biker-boot pattern with rigid soles, calf-bound shafts and a flexible ankle. The native
+light intensity keys in Sequencer determine the size, duration and placement
+of each red pulse. Authoring/stage.py contains the pre-bake envelope for rebuilding them.
+The floor has 78 couples, including 68 male/female partnerships and ten female/female partnerships. Couples gather at varied distances and angles across the slab and surrounding aisles, with clearance around the projectors, steps and repair station. Each couple shares a sixteen-beat phrase. The five dances are a hip figure eight, a spine-led body wave, a side rock, an overhead arm weave and a call and response. Each has a variation for the answering partner. The pairs keep at least 30 cm of clearance along their shared eyeline. Dancers in neighbouring pairs have space for their widest hand and foot movements. Twenty-nine performers have upper-body accents drawn from the project’s recorded choreography. Two-beat windows place the raised hand on the detected kick and return to the underlying dance phase. Gallery patrons retain the recorded reaction cues.
+The room-bounded fog material integrates knee-high crimson banks and a thinner layer above them. It terminates at scene depth so nearby faces stay clear.
+The three LED walls rotate the house booth, Reflux City After Hours and
+Sensual Prime artwork through a continuous-resolution material with filtered horizontal scanlines. The original Unit 04 drops out
+at the same projector where the red Lhaeira material and her dance resolve.
+Jay uses the Reflux-era mesh and a level head turn with both eyes in their
+neutral local axes. Five close cutaways watch Lhaeira through a Nightwood bonfire. Her hips, arms, wrists and hands follow Unit 03’s actual eight-second club choreography, retargeted to her native skeleton.
+The red-lit clearing uses a ray-marched flame and translucent smoke density,
+screen-space refraction for rising hot air, charred wood and drifting embers.
+The last two forest shots pull focus from the embers to her eyes and lower the lens through the smoke.
+
+VERIFICATION AND REBUILDS
+
+Source/Sequence_validation.json reports the reopened master sequence, contiguous
+camera cuts, audio ranges, facial animation keys, held visibility states, and
+measured mic and goggle positions across poses. It also verifies the active dance of every floor performer, the clearance between couples, the duration and travel of each of the four wide shots, and the continuity of all 48 new animation loops at 24 fps. The final movie check decodes
+sound against the mix across the film, including the laugh and the reveal. It checks
+a frame from every shot and every frame of the final blackout, then scans the
+entire picture for any earlier unintended blackout. The measurements
+are in Source/Movie_validation.json.
+
+For a clean render of the saved Unreal assets, run Authoring/render.sh 1080.
+It renders the frame sequence, checks every frame, then runs encode_review.sh. Source/ApprovedBookends contains the approved Chuck opening and handoff, and the closing hologram, Jay reaction and outage. Their original timing and the original blocking are preserved. Source/ApprovedFire contains the five locked forest takes. The conform verifies the decoded SHA-256 for all 2,065 bookend frames, all 521 forest frames and the 67-frame Jay close-up within the ending before replacing the master. Source/ApprovedFloor preserves every crowd shot outside the two replacement intervals. The conform compares these pictures with the approved packed-floor edit frame by frame and checks the new audio against JayTrace/audio.sha256. The finished audio is in JayTrace/Review_Audio.m4a.
+Run Authoring/verify_movie.py with numpy, scipy, OpenCV and ffmpeg installed
+to check the exported picture and audio. The working project interpreter is
+/home/jasonr/development/ComfyUI/.venv/bin/python.
+
+For changes to the motion, Authoring/assets.py imports the performance and sets
+the baseline mouth and blink curves. Run jaw_dynamics.py with the project Python
+interpreter and apply_jaw.py with Unreal to apply the syllable dynamics.
+Authoring/rebuild_stage.sh restages the dedicated cinematic level and sequence
+from the Ruby map, archiving the previous generated pair under the project's
+Saved directory. The steps used to produce the existing meshes, materials and
+light cues are retained under Authoring. The finished character, movie and
+Unreal assets can all be opened directly.
+
+To rebuild Jay’s insert, run troubleshoot_audio.py using the project Python, then packet_display.py. Run troubleshoot_assets.py inside Unreal before staging. The viewer uses a fictional projector capture drawn on the existing screen mesh. The mouth, body animation, dialogue track, display frames, lighting, camera moves and house-music duck are editable in Sequencer.
+
+The scene-specific motion and signal art live in Source. Rebuild motion with
+native_motion.py, partner_motion.py and bar_performance.py. Run partner_motion.py --variations with the project Python to bake the four additional sixteen-beat dances on each native rig for both partners. Export Unit 03 with hologram_source.py in Unreal and run retarget_hologram.py with the project Python for Lhaeira. Rebuild the ember bed
+with Blender and ember_bed.py and its turbulence texture with turbulence.py.
+Build the project module for RubyEyelidCue. Run assets.py, apply_jaw.py, additional_assets.py, kick_throws.py, floor_atmosphere.py, ruby_print.py and blink_assets.py in Unreal before restaging. Use import_duets.py in Unreal to import the four new dance families, then measure_dance_reach.py to sample the other clips. When the stage is rebuilt, plan_floor.py spaces the couples from their assigned dances’ measured reach. blink_assets.py fits the boot pattern from VRoidCast/ClubWardrobe and the facial shapes from the credited VRM sources.

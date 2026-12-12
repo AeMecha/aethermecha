@@ -1,0 +1,22 @@
+// Approximate the fixture and sign reflections in the bore, including off-screen lights.
+float2 p=P.xy*.01;
+float r=length(frac(p*float2(.53,.45))-.5);
+float ring=sin(r*65.-T*5.)*exp(-5.*r)*pow(.5+.5*sin(T*1.7+floor(p.y*.45)*17.),6.);
+float2 bend=float2(.011*sin(11.*p.y+T)+.009*sin(17.*p.x+T*1.4),.015*sin(p.x*7.+p.y*4.-T*1.6))+.016*ring;
+float3 ray=reflect(-normalize(V),normalize(float3(bend,1.)));
+float dist=min(46.,6.08/max(.09,ray.z));
+float2 ceiling=p+ray.xy*dist;
+float bay=floor(ceiling.y/5.2);float side=fmod(abs(bay),2.)>.5?-1.:1.;
+float dx=abs(ceiling.x-2.3*side),dy=abs(frac(ceiling.y/5.2)*5.2-2.6);
+float3 cyan=float3(.035,.80,.91),hot=float3(.95,.27,.055),blue=float3(.27,.53,.71);
+float3 lamp=bay<6?(fmod(abs(bay),3.)<.5?hot:cyan):(fmod(abs(bay),3.)<.5?hot:blue);
+float strip=exp(-dx*dx*10.-pow(max(0.,dy-.65),2.)*3.);
+float wallx=ray.x>=0?4.85:-4.85;
+float d2=clamp((wallx-p.x)/(sign(ray.x)*max(abs(ray.x),.001)),0.,48.);
+float2 wall=float2(p.y+ray.y*d2,ray.z*d2);
+float ws=abs(frac(wall.x/5.2)-.5)*5.2;
+float3 signcol=fmod(abs(floor(wall.x/5.2)+step(0.,ray.x)),3.)<1.?float3(.9,.068,.32):cyan;
+float signGlow=exp(-pow((wall.y-2.8)*1.8,2.)-pow(max(0.,ws-1.25)*2.,2.))*(1.-smoothstep(26.,34.,wall.x));
+float fres=.12+.75*pow(1.-saturate(V.z),2.2);
+float3 ret=(lamp*strip*1.8+signcol*signGlow*.84)*fres;
+return ret+float3(.009,.017,.023)*(.55+fres*2.)+.013*ring;

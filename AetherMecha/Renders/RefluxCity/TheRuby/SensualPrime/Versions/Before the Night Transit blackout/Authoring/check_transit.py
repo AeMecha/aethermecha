@@ -1,0 +1,68 @@
+from pathlib import Path
+import unreal as u
+B='/Game/AetherMecha/Cinematics/RefluxCity/NightTransit'
+l=u.get_editor_subsystem(u.LevelEditorSubsystem);worlds=u.get_editor_subsystem(u.UnrealEditorSubsystem);actors=u.get_editor_subsystem(u.EditorActorSubsystem)
+assert l.load_level(B+'/L_NightTransit')
+seq=u.load_asset(B+'/LS_Jay_NightTransit');world=worlds.get_editor_world()
+cuts=next(t for t in seq.get_tracks() if isinstance(t,u.MovieSceneCameraCutTrack)).get_sections()
+ranges=[(s.get_start_frame(),s.get_end_frame()) for s in cuts]
+assert ranges[0][0]==0 and ranges[-1][1]==720 and all(a[1]==b[0] for a,b in zip(ranges,ranges[1:])),ranges
+missing=[b.get_display_name() for b in seq.get_bindings() if not seq.locate_bound_objects(b,world)];assert not missing,missing
+waves=[s.get_sound() for t in seq.get_tracks() if isinstance(t,u.MovieSceneAudioTrack) for s in t.get_sections()]
+assert len(waves)==1 and waves[0].get_name()=='SW_X999_NightTransit' and waves[0].duration==30.
+cast=[a for a in actors.get_all_level_actors() if isinstance(a,u.SkeletalMeshActor)]
+assert len(cast)==6
+for a in cast:
+    b=next(b for b in seq.get_bindings() if a in seq.locate_bound_objects(b,world))
+    clip=next(t for t in b.get_tracks() if isinstance(t,u.MovieSceneSkeletalAnimationTrack)).get_sections()[0].params.animation
+    assert clip.sequence_length>0
+    print('RIDER',a.get_actor_label(),clip.get_name())
+for a in actors.get_all_level_actors():
+    if a.get_actor_label().startswith('Neoma / by'):
+        sk=a.skeletal_mesh_component
+        for name in ('Linen','Crochet','Ivory'):
+            i=sk.get_material_index('NM_'+name);assert i>=0 and sk.get_material(i).get_name()=='MI_Transit_'+name
+    if isinstance(a,u.StaticMeshActor):
+        asset=a.static_mesh_component.static_mesh
+        assert not any(n in asset.get_name() for n in ('Canary','LineOrrery'))
+        if asset.get_name()=='SM_EX47E_DealerPrint':advert=a
+hair=next(a for a in actors.get_all_level_actors() if a.get_actor_label().startswith('Neoma / vent-combed'))
+comp=hair.get_component_by_class(u.GroomComponent);assert comp.get_editor_property('groom_asset').get_name()=='GR_Neoma_Transit'
+assert comp.get_editor_property('groom_cache').get_name()=='Neoma_RailBreeze_strands_cache'
+assert advert
+by={a.get_actor_label():a for a in actors.get_all_level_actors()}
+lead=by['Azure Gate lead / Body'].static_mesh_component
+assert lead.get_material(lead.get_material_index('Windshield')).get_name()=='M_Windshield'
+assert by['Azure Gate lead / sealed visor helmet'].get_attach_parent_actor()==by['Night local / cab operator']
+assert by['Azure Gate lead / instruments'].static_mesh_component.static_mesh.get_name()=='SM_KG_Instruments'
+
+assert lead.get_material(lead.get_material_index('HeadlampLens')).get_name()=='M_NightHalogenLens'
+for name in ('port headlamp','starboard headlamp'):
+    lamp=by['Azure Gate lead / '+name].light_component
+    color=lamp.get_light_color();assert color.r>color.g>color.b and lamp.volumetric_scattering_intensity>0
+assert sum('WardOutage' in map(str,a.tags) for a in by.values())>=8
+# Sample the cooked animation along the entire take in the same component space as the pole.
+neoma=by['Neoma / by the vestibule rail'];rod=by['Vestibule / brushed grab rail']
+center=neoma.get_actor_transform().inverse_transform_location(rod.get_actor_location())
+grip=u.load_asset(B+'/A_Neoma_Local');opt=u.AnimPoseEvaluationOptions()
+import math
+radii=[];span=[]
+for frame in range(0,720,8):
+    pose=u.AnimPoseExtensions.get_anim_pose_at_time(grip,frame/24.,opt)
+    for digit in ('Index','Middle','Ring','Little','Thumb'):
+        chain=['J_Bip_R_'+digit+k for k in ('1','2','3','3_end')]
+        pts=[u.AnimPoseExtensions.get_bone_pose(pose,b,u.AnimPoseSpaces.WORLD).translation-center for b in chain]
+        for first,second in zip(pts,pts[1:]):
+            dx,dy=second.x-first.x,second.y-first.y
+            alpha=max(0.,min(1.,-(first.x*dx+first.y*dy)/max(.00001,dx*dx+dy*dy)))
+            radii.append(math.hypot(first.x+alpha*dx,first.y+alpha*dy))
+        if digit=='Middle':span.append((pts[0].x,pts[-1].x))
+assert min(radii)>1.39 and max(radii)<4.3 and all(a<-.7 and b>.7 for a,b in span),(center,min(radii),max(radii),span[:1])
+print('VERIFIED POLE',center,min(radii),max(radii),len(span),'poses')
+
+assert l.load_level(B+'/L_RCN_NightDesk');news=u.load_asset(B+'/LS_RCN_NightDesk')
+r=next(a for a in actors.get_all_level_actors() if isinstance(a,u.SkeletalMeshActor));clip=u.load_asset(B+'/A_RCN_LowerWardReport')
+curves=[str(n) for n in r.skeletal_mesh_component.skeletal_mesh_asset.get_all_morph_target_names() if '_MTH_' in str(n) and u.AnimationLibrary.does_curve_exist(clip,n,u.RawCurveTrackTypes.RCT_FLOAT)]
+assert len(curves)>=5 and not any(isinstance(t,u.MovieSceneAudioTrack) for t in news.get_tracks())
+print('VERIFIED NIGHT LOCAL',ranges,curves)
+

@@ -1,0 +1,73 @@
+// Soft contact and damp compression in the sand itself. Receives the photographed heel/toe positions.
+float shade=0.;
+float4 pads[4]={LeftPad,RightPad,LastLeft,LastRight};
+[unroll]for(int i=0;i<4;i++){
+ float4 v=pads[i];float2 p=P.xy-v.xy;float a=radians(v.z);
+ float2 b=float2(cos(a)*p.x+sin(a)*p.y,-sin(a)*p.x+cos(a)*p.y);
+ float mark=exp(-dot(b/float2(4.0,7.2),b/float2(4.0,7.2)));
+ shade=max(shade,v.w*mark*(i<2?.64:.42));
+}
+float3 col=Surface*(1.-shade);
+float2 p=(P.xy-float2(625,3100))/float2(1115.,760.);
+float metric=pow(pow(abs(p.x),2.6)+pow(abs(p.y),2.6),1./2.6);
+float a=atan2(p.y,p.x);float shelf=.932+.043*cos(a*5)+.021*sin(a*11+.4);
+float dist=(metric-shelf)*790.;
+float n=F.fb(P.xy*.025+float2(T*.055,-T*.036));
+float swell=sin(T*.71-a*3.7+.39*sin(a*11.));
+float lace=F.fb(P.xy*.105+float2(.28*T,.14*T));
+float wash=exp(-pow((dist-21.-25*swell-31.*n)/34.,2.));
+float foam=wash*smoothstep(.34,.68,lace+.19*sin(dist*.17-T*.67)+.12*n);
+col=lerp(col,float3(.30,.45,.57),.80*foam*smoothstep(.04,.46,-p.x));
+// The offshore shoals have a longer swell than the capillary ripples on the wet strand.
+float yy=-P.y;float shore=-395.+.145*yy+85.*sin(yy*.0011)+440.*(1.-cos(yy*.00086))+38.*sin(yy*.00041);
+float sea=smoothstep(-18.,82.,shore-P.x);
+float cliffTime=smoothstep(215.,217.,T)*(1.-smoothstep(292.,294.,T));
+// The same water is visible from shore, in the swell and under the headland.
+float depth=shore-P.x;
+float swellA=.0093*P.x+.005*P.y-.43*T;float swellB=.017*P.x-.0103*P.y-.61*T;
+float broad=F.fb(P.xy*.0012+float2(-.029*T,.017*T));
+float detail=F.fb(P.xy*float2(.007,.028)+float2(.05*T,-.09*T));
+float crest=smoothstep(.58,.98,.694*sin(swellA+1.4*broad)+.306*sin(swellB+.8*detail));
+float glint=crest*(.35+.65*detail)*smoothstep(.21,.64,broad);
+// Separate the neutral silver of a wave face from the cyan spectrum of the
+// suspended colonies. Their reflected light is strongest near the living bed.
+float luma=dot(Surface,float3(.2126,.7152,.0722));
+float organic=max(0.,min(Surface.g-1.34*Surface.r,Surface.b-1.53*Surface.r)-.012);
+float crestLight=max(0.,luma-.70*organic);
+float3 bodyColour=lerp(float3(.0057,.0067,.0140),float3(.013,.0135,.0255),.57*broad+.34*detail);
+float3 waterLook=bodyColour+crestLight*float3(.52,.55,.68)
+    +organic*float3(.035,.86,1.09)
+    +glint*float3(.024,.025,.043);
+float3 saltFoam=float3(.21,.23,.28);
+float channel=abs(P.x-(-204.+.215*(P.y-3100.)));
+float archWash=(1.-smoothstep(155,315,channel))*(1.-smoothstep(390,980,abs(P.y-3100.)));
+waterLook+=cliffTime*(.50*foam*saltFoam+archWash*.12*smoothstep(.47,.73,detail+.11*sin(swellA))*saltFoam);
+col=lerp(col,waterLook,sea);
+// Reflect the same offshore cloud photograph that lights the sky. Broad
+// swell carries the reflection; short capillary glints fade with pixel footprint.
+float3 look=normalize(P-Cam);float rangeSea=length(P.xy-Cam.xy);
+float wave1=.0093*P.x+.005*P.y-.43*T+1.4*broad;
+float wave2=.017*P.x-.0103*P.y-.61*T+.8*detail;
+float fineFilter=1.-smoothstep(.3,1.8,length(fwidth(wave2)));
+float2 slope=float2(.044*cos(wave1)+.023*cos(wave2)*fineFilter,
+                    .022*cos(wave1)-.015*cos(wave2)*fineFilter);
+float3 ray=reflect(look,normalize(float3(-slope,1.)));
+float az=atan2(-ray.y,-ray.x),elev=asin(clamp(ray.z,0.,1.));
+float stormSide=1.-smoothstep(.83,1.19,abs(az));
+float2 uvSky=float2(.5+az/2.45,.923-elev/.78);
+float3 cloud=Texture2DSampleLevel(Cloud,CloudSampler,clamp(uvSky,.002,.998),2.2+2.*smoothstep(1700.,24000.,rangeSea)).rgb;
+float skyLuma=dot(cloud,float3(.24,.54,.22));
+float3 skyPlate=.004+float3(.39,.49,.73)*cloud+.063*sqrt(skyLuma)*float3(.51,.61,1.);
+float3 reflectedSky=lerp(float3(.024,.027,.043),skyPlate,stormSide);
+float grazing=pow(1.-saturate(-look.z),4.0);
+float wetEdge=1.-smoothstep(22.,93.,P.x-shore);
+float3 moonRay=normalize(float3(.86,.51,.32));
+float moonLane=exp(-min(60.,pow((ray.x-moonRay.x)*8.,2.)+pow((ray.y-moonRay.y)*8.,2.)+pow((ray.z-moonRay.z)*20.,2.)));
+col=lerp(col,col*(.96-.28*grazing)+reflectedSky*(.14+.78*grazing),wetEdge);
+col+=wetEdge*moonLane*float3(.124,.126,.167)*(.18+.82*detail);
+float bearing=atan2(-look.y,-look.x);
+float3 rain=Texture2DSampleLevel(Cloud,CloudSampler,float2(clamp(.5+bearing/2.45,.003,.997),.889),2).rgb;
+float3 marineAir=lerp(float3(.029,.031,.046),float3(.019,.0188,.0295)+rain*float3(.15,.148,.183),1.-smoothstep(.83,1.19,abs(bearing)));
+float veil=1.-exp(-rangeSea/(10800.+7000.*(1.-grazing)));
+col=lerp(col,marineAir,wetEdge*veil);
+return col;

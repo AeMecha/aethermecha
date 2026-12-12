@@ -1,0 +1,11 @@
+// The linen is fitted to the seated profile in the beach portrait mesh.
+if (Fiber<.5) return 0.;
+float2 p=float2(P.x,-P.y);
+float coast=-395.+.145*p.y+85.*sin(p.y*.0011)+440.*(1.-cos(p.y*.00086))+38.*sin(p.y*.00041);
+float2 mound=(p+float2(41.,11.))/float2(53.,36.);
+float ground=.028*(p.x-coast)+1.1*sin(p.x*.009+p.y*.008)+7.2*exp(-dot(mound,mound))+.10;
+if (Fiber>.5) {
+ float deficit=max(0.,ground+2.7-P.z);
+ return float3(.23*deficit*sin(Rest.x*.45),.96*deficit,max(0.,ground+.20-P.z));
+}
+return 0.;

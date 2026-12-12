@@ -1,0 +1,37 @@
+// A facade bay has a lintel, mullion, curtains and independently irregular occupancy.
+float2 uv = float2(abs(N.x)>.55?P.y:P.x,P.z);
+float2 cell=uv/(Style<.5?float2(168,292):(Style<1.5?float2(305,416):float2(240,325)));
+float2 id=floor(cell), a=frac(cell);
+float seed=frac(sin(dot(floor(C.xy/79.),float2(.177,.763)))*3145.47);
+float h=frac(sin(dot(id+seed*18.,float2(41.37,23.71)))*4571.397);
+float band=frac(sin(dot(float2(floor(id.x/4),id.y)+seed,float2(8.97,19.45)))*3861.7);
+float2 fw=clamp(fwidth(cell)*.65,.005,.18);
+float2 lo=smoothstep(float2(.14,.27)-fw,float2(.14,.27)+fw,a);
+float2 hi=1.-smoothstep(float2(.84,.79)-fw,float2(.84,.79)+fw,a);
+float pane=lo.x*hi.x*lo.y*hi.y*(1.-smoothstep(.55,.75,abs(N.z)));
+float post=.24+.76*smoothstep(.012,.04+fw.x,abs(a.x-.53));
+float slat=.49+.51*smoothstep(.009,.032+fw.y,abs(a.y-.67));
+float3 glass=lerp(float3(.32,.105,.026),float3(1.0,.51,.19),h);
+if(band<.14+Style*.035)glass=lerp(float3(.033,.13,.18),float3(.34,.82,.98),h);
+if(band>.92) glass=lerp(float3(.23,.048,.066),float3(.62,.23,.16),h);
+float occ=smoothstep(.27+.08*Style,.48+.08*Style,h)*(.35+1.25*h);
+float dirt=.5+.5*sin(uv.x*.027+sin(uv.y*.011))*cos(uv.y*.013);
+float seams=smoothstep(.01,.045,min(abs(a.y-.94),abs(a.x-.98)));
+float3 unlit=float3(.0027,.0050,.0085)*(.35+.75*seed+.29*dirt)*(.57+.43*seams);
+float ward=frac(sin(dot(floor(P.xy/3800.),float2(19.41,7.81)))*1672.3);
+float floorUse=frac(sin(dot(float2(floor(id.x/5.),floor(id.y/2.))+seed*5.,float2(31.28,27.13)))*2487.);
+float louvre=lerp(.56,1.,smoothstep(.24,.76,frac(a.y*9.+h)))*(1.-saturate(fw.y*6.))+saturate(fw.y*6.)*.82;
+occ*=lerp(.17,1.08,smoothstep(.12,.64,floorUse))*(.54+.50*ward);
+if(Style>.5 && Style<1.5){pane*=lerp(.10,1.,step(1.,fmod(abs(id.y),3.)))*smoothstep(.34,.44,a.y);glass=lerp(glass,float3(.66,.27,.086),.28);occ*=.81;}
+if(h<.58){post*=lerp(.4,1.,smoothstep(.18,.52,abs(a.x-h*.55)));}
+// Groups of rooms change shift independently; the kiln wards breathe as boilers cycle.
+float district=frac(sin(dot(floor(P.xy/2740.),float2(5.71,8.46)))*1846.71);
+float timed=smoothstep(.27,.69,.5+.5*sin(T*(.21+.28*district)+district*30.+floor(id.y/3.)*.83));
+float occupied=lerp(1.,.22+1.56*timed,smoothstep(.49,.74,floorUse));
+occ*=occupied;
+if(Style>.5 && Style<1.5)glass+=float3(.40,.078,.010)*pow(.5+.5*cos(T*.36+district*20.+P.z*.00018),5.);
+float side = (abs(N.x)>.55?View.y:View.x);
+float2 room=a+clamp(float2(side,View.z)/max(.28,abs(dot(View,N))),-2.,2.)*.077;
+float insideEdge=.55+.45*smoothstep(.12,.36,min(room.x,1.-room.x)+.16);
+float ceiling=.85+.24*smoothstep(.61,.75,room.y);
+return unlit+pane*louvre*insideEdge*ceiling*(float3(.014,.034,.041)+glass*occ*post*slat*(.62+.38*a.y));

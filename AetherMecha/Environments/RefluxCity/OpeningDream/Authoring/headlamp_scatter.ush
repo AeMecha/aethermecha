@@ -1,0 +1,51 @@
+// Integrate two finite, feathered lamp lobes through the station air. All distances are metres.
+// Intersect each cone first so even a grazing pixel samples the narrow beam near the lens.
+struct RailScatter {
+float3 lamp(float3 o,float3 d,float3 axis,float limit,float clock){
+    float z=dot(o,axis), k=dot(d,axis);
+    float nearT=0.0, farT=limit;
+    if(abs(k)>.0001){
+        float2 cap=(float2(0.,27.6)-z)/k;
+        nearT=max(nearT,min(cap.x,cap.y));farT=min(farT,max(cap.x,cap.y));
+    }else if(z<0. || z>27.6){return 0.;}
+    if(farT<=nearT)return 0.;
+    float slope=.208, radius=.15+slope*z;
+    float3 v=d-k*axis, h=o-z*axis;
+    float aq=dot(v,v)-slope*slope*k*k, bq=dot(v,h)-radius*slope*k, cq=dot(h,h)-radius*radius;
+    float disc=bq*bq-aq*cq;
+    if(disc<0.){if(aq>0.)return 0.;}
+    else if(abs(aq)>.000001){
+        float2 roots=(-bq+float2(-1.,1.)*sqrt(disc))/aq;
+        float lo=min(roots.x,roots.y),hi=max(roots.x,roots.y);
+        if(aq>0.){nearT=max(nearT,lo);farT=min(farT,hi);}
+        else if(nearT>=lo){nearT=max(nearT,hi);}else{farT=min(farT,lo);}
+    }else if(abs(bq)>.000001){
+        float crossing=-cq/(2.*bq);
+        if(bq>0.)farT=min(farT,crossing);else nearT=max(nearT,crossing);
+    }
+    if(farT<=nearT)return 0.;
+    float width=(farT-nearT)/24., sum=0.;
+    [loop]for(int j=0;j<24;j++){
+        float3 p=o+d*(nearT+(j+.5)*width);
+        float x=dot(p,axis);float3 side=p-axis*x;
+        float radius2=dot(side,side)/pow(.15+slope*x,2.);
+        float profile=exp(-2.5*radius2)*(1.-smoothstep(.31,1.,radius2));
+        float texture=.86+.08*sin(p.y*1.31+p.x*.52-clock*.41+sin(p.z*.71))+.06*sin(p.z*1.18-p.x*.63+clock*.23);
+        sum+=width*profile*texture*(1.-smoothstep(15.,27.6,x))/(1.+.35*x+.021*x*x);
+    }
+    float forward=.64+.75*pow(saturate(-k),3.);
+    return float3(.39,.62,.78)*sum*.152*forward;
+}
+};
+RailScatter F;
+float3 viewRay=normalize(P-Cam);
+float3 center=float3(LocalX+2979.13,5650.,-4474.);
+float3 cameraOffset=(Cam-center)*.01;
+if(Face>0.)return 0.;
+float limit=Depth*.01/max(.02,dot(viewRay,ResolvedView.ViewForward));
+float3 bulb=float3(-14.0,0.,.90);
+float3 a=F.lamp(cameraOffset-bulb-float3(0.,-1.43,0.),viewRay,normalize(float3(1.,-.020,-.040)),limit,T);
+float3 b=F.lamp(cameraOffset-bulb-float3(0.,1.43,0.),viewRay,normalize(float3(1.,.020,-.040)),limit,T);
+float passing=smoothstep(49.05,49.45,T)*(1.-smoothstep(52.85,53.48,T));
+float traction=smoothstep(50.23,50.67,T);
+return (a+b)*lerp(1.,lerp(.69,1.35,traction),passing);

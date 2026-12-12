@@ -1,0 +1,24 @@
+struct Field {
+ float hash(float2 p) {
+  float3 p3=frac(p.xyx*float3(.1031,.1030,.0973));
+  p3+=dot(p3,p3.yzx+33.33);return frac((p3.x+p3.y)*p3.z);
+ }
+ float noise(float2 p) {
+  float2 i=floor(p),f=frac(p);f=f*f*(3-2*f);
+  return lerp(lerp(hash(i),hash(i+float2(1,0)),f.x),lerp(hash(i+float2(0,1)),hash(i+1),f.x),f.y);
+ }
+ float fb(float2 p){return .54*noise(p)+.29*noise(2.07*p+17)+.17*noise(4.33*p+8);}
+ float star(float2 uv,float density,float viewHeight) {
+   float2 id=floor(uv),d=frac(uv)-lerp(.17,.83,float2(hash(id+1.32),hash(id+83.1)));
+   float h=hash(id+14.7),b=pow(hash(id+29.3),5.);
+   float2 dx=ddx(uv),dy=ddy(uv);
+   float determinant=dx.x*dy.y-dx.y*dy.x;
+   float2 pixelDelta=float2(d.x*dy.y-d.y*dy.x,dx.x*d.y-dx.y*d.x)/max(abs(determinant),1.e-10);
+   float scale=viewHeight/1080.;
+   float angular=(.013+.020*b)*rsqrt(max(abs(determinant),1.e-10));
+   float radius=clamp(angular,.39*scale,(.61+.28*b)*scale);
+   float variance=radius*radius+.17;
+   return step(1.-density,h)*(.13+2.15*b)*radius*radius/variance*exp(-dot(pixelDelta,pixelDelta)/variance);
+ }
+};
+Field F;

@@ -1,0 +1,5 @@
+float2 p=float2(P.x,-P.y);
+float d=p.x-(-395+.145*p.y+85*sin(p.y*.0011)+440*(1-cos(p.y*.00086))+38*sin(p.y*.00041));
+float depth=smoothstep(43,210,-d);
+float ph=.043*d-.86*Clock+.9*sin(.006*p.y+Clock*.12);
+return float3(0,0,depth*(5.5*sin(ph)+2.9*sin(.027*d-.65*Clock+.01*p.y)+1.15*sin(.094*d+.019*p.y-1.24*Clock))*(1-smoothstep(7000,15500,-d)));

@@ -1,0 +1,17 @@
+// Optical depth through displaced strands of bay mist, in duct-local centimetres.
+float3 p=P, d=-normalize(V); float opacity=0.;
+[unroll] for(int i=0;i<26;i++) {
+    float z=p.z; float h=saturate(z/134.);
+    float2 drift=float2(4.1*sin(5.4*h-1.7*T+Phase),2.6*sin(7.8*h-2.3*T+Phase*.77))*h;
+    float2 q=p.xy-drift;
+    float radius=8.+15.*h;
+    float angle=6.3*h-2.8*T+Phase;
+    float2 axis=float2(cos(angle),sin(angle));
+    float2 split=axis*(2.+4.*h);
+    float crossA=exp(-2.7*dot(q-split,q-split)/(radius*radius));
+    float crossB=exp(-4.1*dot(q+split,q+split)/(radius*radius));
+    float eddy=.63+.18*sin(z*.182-5.9*T+q.x*.095+Phase)+.13*sin(z*.31-8.8*T+q.y*.13);
+    float density=(crossA+.53*crossB)*eddy*smoothstep(0.,10.,z)*(1.-smoothstep(55.,131.,z))*smoothstep(-.001,.02,h);
+    opacity+=density*.037; p+=d*5.8;
+}
+return (1.-exp(-opacity))*Load;

@@ -1,0 +1,24 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "AetherMecha Development Editor (LLDB)",
+            "type": "lldb",
+            "request": "launch",
+            "program": "${workspaceFolder:UE5}/Engine/Binaries/Linux/UnrealEditor",
+            "args": [
+                "${workspaceFolder:AetherMecha}/AetherMecha.uproject",
+                "-ZenDataPath=/mnt/MECHA/UnrealCache/AetherMecha/Zen"
+            ],
+            "cwd": "${workspaceFolder:AetherMecha}",
+            "env": {"SDL_VIDEODRIVER": "x11"},
+            "initCommands": [
+                "settings set target.preload-symbols false",
+                "settings set symbols.load-on-demand true",
+                "settings set target.inline-breakpoint-strategy always",
+                "command script import '${workspaceFolder:UE5}/Engine/Extras/LLDBDataFormatters/UEDataFormatters_2ByteChars.py'"
+            ],
+            "preLaunchTask": "AetherMechaEditor Linux Development Build"
+        }
+    ]
+}

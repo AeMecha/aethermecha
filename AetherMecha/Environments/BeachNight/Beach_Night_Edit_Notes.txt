@@ -1,0 +1,18 @@
+THE LIGHT BEYOND THE STRAND · SHORELINE REVEAL
+
+Open L_Beach_Night in /Game/AetherMecha/Environments/BeachNight. Play in Editor starts the film. Open Edit/LS_Beach_OrangeLight with the map loaded to edit the 24 fps sequence.
+
+Jay and Neoma sit shoulder to shoulder along the same line, about 60 cm apart at the center of their seats. The camera sees Jay on the left from the front and on the right from behind. Neoma leans back on two planted palms with both legs extended down the slope. Her knees have a slight soft bend. The linen skirt and its rolled hem are fitted over the seated thighs and settle onto the sand at either side. Each sandal rests on its heel, with the toes relaxed upward. The ankle straps follow the skin as her ankles bend. Both beach portrait meshes use their original facial controls and seated performances.
+
+The 1:28 sequence has three camera cuts. At 0:00 the camera travels out through the sea oats and clears the lip of the foredune. At 0:06.75 a low tracking shot runs above the breaking waves. At 0:13.25 the third camera approaches Jay and Neoma from the front, moves around their seaward side as their gaze changes, and reveals the orb over their shoulders. This is one continuous take through the end of the film. Authoring/shore_camera.py defines the camera route, lens, aperture and focus changes.
+
+At 12 seconds the light appears about 97 m down the coast. It completes its rise at 34 seconds and hovers for ten seconds. At 44 seconds the opening of strangeWorld enters and the orb flies seaward, climbing through 47.5 degrees of elevation. It disappears at 53.5 seconds. The final shot continues traveling forward through three depths of procedural stars. From 53.5 to 83.5 seconds there are 30 seconds of uninterrupted travel after the light vanishes. The last 4.5 seconds fade picture and music together. The sequence ends at frame 2112 (1:28).
+
+Select “Silent orange light | position and physical radius” to edit the orb. OrbRadiance in the material parameter collection controls emission. The attached Amber corona mesh sets the size of its halo. Authoring/flight.py defines the flight and Authoring/ember.ush defines the moving fiery surface. Select “03 | Faces to the horizon” for the final camera and lens. The fade track is on the master sequence.
+
+Source/BeachNight_Master.wav is the stereo print. Authoring/mix.py generates it and the separate surf and music tracks. The shoreline uses the shell sand photographs identified in Source/CoastSand.source.txt. Authoring/drift.py builds the shells, wrack and spray. The seeded sea oats and low heather give way to inland sea grape and buttonwood. These plants can be moved in Foliage Mode.
+
+Authoring/portrait_mesh.py produces both beach-specific meshes from the Blender masters. Authoring/strand_color.py generates the blonde strand maps. The materials and all expression curves are saved in the beach scene’s own content folder.
+The salt haze uses a second height-fog layer by the water and a thin band of air near the horizon. Authoring/sky.ush carries the camera into a dark starfield with a faint blue veil. The star shader filters each point in screen space to control its apparent size as the lens zooms in.
+
+Run Authoring/render.sh UHD for the 2160p and 1080p movies. Files are named Beach_Night_Shoreline_Reveal_2160p.mp4 and Beach_Night_Shoreline_Reveal_1080p.mp4 under /mnt/MECHA/AetherMecha/Renders/BeachNight.

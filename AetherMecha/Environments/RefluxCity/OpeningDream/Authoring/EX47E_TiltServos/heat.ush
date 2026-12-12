@@ -1,0 +1,22 @@
+// Integrate the refractive gradient along the sightline through the air leaving the duct.
+// World position and sight direction are in fan-local coordinates. Distances are centimetres.
+float3 p = P;
+float3 stepDir = -normalize(V) * 5.5;
+float2 bend = 0;
+[unroll] for (int i=0; i<26; ++i)
+{
+    float z = p.z;
+    float h = saturate(z/138.);
+    float envelope = smoothstep(3.,16.,z) * (1.-smoothstep(73.,138.,z));
+    float2 drift = h * float2(5.8*sin(5.1*h-1.65*T+Phase),4.8*cos(7.1*h-1.85*T+Phase));
+    float2 q = p.xy-drift;
+    float r = 8.+17.*h;
+    float w = envelope * exp(-1.85*dot(q,q)/(r*r));
+    // Interleaved warm/cool cells advect out of the cowl. Use the same smooth field on both faces.
+    float a = z*.133 - T*3.45 + Phase + q.x*.079 + .72*sin(q.y*.14-z*.045+T*1.1);
+    float b = z*.207 - T*5.55 - Phase*.64 + q.y*.116 + .62*sin(q.x*.11+z*.08-T*2.);
+    bend += w*float2(sin(a)+.44*cos(b), .68*cos(a*.89+.63)+.46*sin(b));
+    p += stepDir;
+}
+float distanceGain = min(1., 380./max(Depth,1.));
+return bend * (.0019*Strength*Load*distanceGain) * (2250./max(Size.x,1.));

@@ -1,0 +1,17 @@
+* text=auto
+*.sh text eol=lf
+
+# Production media and source art stay in the workstation's LFS store.
+AetherMecha/** filter=lfs diff=lfs merge=lfs -text
+[attr]source-text !filter !diff !merge text=auto
+AetherMecha/**/*.py source-text
+AetherMecha/**/*.sh source-text eol=lf
+AetherMecha/**/*.cpp source-text
+AetherMecha/**/*.h source-text
+AetherMecha/**/*.ush source-text
+AetherMecha/**/*.frag source-text
+AetherMecha/**/*.mjs source-text
+AetherMecha/**/*.md source-text
+AetherMecha/**/*.txt source-text
+AetherMecha/**/*.sha256 source-text
+AetherMecha/**/SHA256SUMS source-text

@@ -1,0 +1,38 @@
+The Ruby — crowd head sources
+
+Original sample heads and hair by the VRoid Project, pixiv Inc. The artist lists these specific versions under CC0. The Ruby uses adapted geometry, new character proportions, expressions and material palettes. The eye artwork also incorporates the existing Jay performance textures.
+
+HairSample_Male
+https://vroid.pixiv.help/hc/en-us/articles/4402614652569
+https://opengameart.org/sites/default/files/hairsample_male.zip
+Mako, Flint, Rook, Vale
+
+HairSample_Female
+https://vroid.pixiv.help/hc/en-us/articles/4402614652569
+https://opengameart.org/sites/default/files/hairsample_female.zip
+Sable, Aster
+
+Beta AvatarSample 1
+https://vroid.pixiv.help/hc/en-us/articles/360012381793
+https://opengameart.org/sites/default/files/avatarsample_d_0.zip
+Rue, Sol
+
+Beta AvatarSample 2
+https://vroid.pixiv.help/hc/en-us/articles/360014900273
+https://opengameart.org/sites/default/files/avatarsample_e.zip
+Nia
+
+Beta AvatarSample 3
+https://vroid.pixiv.help/hc/en-us/articles/360014900113
+https://opengameart.org/sites/default/files/avatarsample_f.zip
+Vega
+
+Beta AvatarSample 4
+https://vroid.pixiv.help/hc/en-us/articles/360014900233
+https://opengameart.org/sites/default/files/avatarsample_g.zip
+Inez, Lune
+
+Sakurada Fumiriya
+https://vroid.pixiv.help/hc/en-us/articles/360014788554
+https://opengameart.org/sites/default/files/sakurada_fumiriya.zip
+Orin, Calder, Bram, Kestrel

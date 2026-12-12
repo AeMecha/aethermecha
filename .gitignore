@@ -1,0 +1,23 @@
+# Only the two production trees on this workstation belong to the repository.
+/*
+!/.gitignore
+!/.gitattributes
+!/.lfsconfig
+!/CHECKPOINTS.md
+!/UnrealProjects/
+/UnrealProjects/*
+!/UnrealProjects/AetherMecha/
+!/AetherMecha/
+/AetherMecha/*
+!/AetherMecha/Audio/
+!/AetherMecha/Characters/
+!/AetherMecha/Environments/
+!/AetherMecha/References/
+!/AetherMecha/Renders/
+
+__pycache__/
+*.py[cod]
+.DS_Store
+*~
+.env
+.env.local

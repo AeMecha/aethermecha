@@ -1,0 +1,7 @@
+float2 corner=(UV*2.-1.)*float2(1,-1);
+float r=max(.003,Data.y),s=Data.x;
+float3 centre=P-float3(corner.x,0,corner.y)*r;
+float driftScale=clamp(r*14.,1.8,95.);
+float phase=s*173.13;
+float3 drift=float3(sin(T*.19+phase)+.31*sin(T*.47+phase*1.17),.7*cos(T*.145+phase),.56*sin(T*.23+phase*1.27)+.25*cos(T*.12+phase));
+return drift*driftScale+(ResolvedView.ViewRight*corner.x+ResolvedView.ViewUp*corner.y-float3(corner.x,0,corner.y))*r;

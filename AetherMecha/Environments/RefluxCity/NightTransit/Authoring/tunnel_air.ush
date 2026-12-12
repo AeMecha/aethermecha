@@ -1,0 +1,17 @@
+// Light suspended moisture in world space so a passing train parts the same bank on every take.
+float3 world=C+q*s;
+float travel=340.*T+37.*sin(.13*T);
+float2 broad=world.xy*float2(.00076,.00054);
+float whorl=F.N(float3(broad+float2(-T*.021,T*.008),world.z*.0011));
+float filament=.50+.74*n;
+float blue=exp(-abs(world.x-3480.)/900.)+.60*exp(-abs(world.x-8050.)/1160.);
+float amber=exp(-abs(world.x-1250.)/1080.)+.52*exp(-abs(world.x-6540.)/860.);
+float depth=smoothstep(450.,4200.,world.y);
+col=filament*(float3(.012,.034,.091)+blue*float3(.008,.052,.182)+amber*float3(.039,.029,.033));
+col+=depth*float3(.004,.016,.049)+float3(.005,.008,.014)*n*n;
+float reach=world.x-(travel+1477.);
+float coneSize=32.+max(0.,reach)*.15;
+float lamp=min(length(float2(world.y-143.,world.z-126.+reach*.04)),length(float2(world.y+143.,world.z-126.+reach*.04)));
+float scatter=exp(-2.2*pow(lamp/coneSize,2.))*smoothstep(0.,125.,reach)*(1.-smoothstep(300.,2190.,reach));
+col+=float3(.32,.19,.065)*scatter*(.70+.65*whorl);
+

@@ -1,0 +1,4 @@
+EMT Uniform Jacket by Elvaerwyn and punkduck, MakeHuman Community. CC BY 4.0.
+https://creativecommons.org/licenses/by/4.0/
+https://files.makehumancommunity.org/sites/default/files/clothes/2512/804169274/rescueteam_jacket_male.obj
+Adaptation for AetherMecha: refit and skinned to Jay, shortened body, new surface palette, Reflux patch, ribbed trim and attached diagnostic equipment.

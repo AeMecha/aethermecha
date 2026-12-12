@@ -1,0 +1,7 @@
+UprightSequence, Carnegie Mellon Graphics Lab Motion Capture Database, subject 85, trial 03.
+Catalog https://mocap.cs.cmu.edu/search.php?subjectnumber=85
+Original capture https://mocap.cs.cmu.edu/subjects/85/85_03.c3d
+Source SHA-256 913125874cf2aef2e04e14a4454e9a0e9fbfaeb31799de038b34c4dd52dd42c5
+Usage information https://mocap.cs.cmu.edu/
+The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.
+The Ruby uses an excerpt from the upright dance, solved in place for the club rigs and blended into the Unit 04 choreography. Source frame selection is saved in upright_kick.json.

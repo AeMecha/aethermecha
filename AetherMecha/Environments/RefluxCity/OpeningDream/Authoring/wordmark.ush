@@ -1,0 +1,6 @@
+// Remap only the side bearings of the eleven original glyphs.
+float x=(UV.x-.5)*1672./.665+839.5+140.;
+float from=x;
+float cuts[10]={293.,392.,517.5,645.5,757.,870.5,1033.5,1138.5,1268.,1387.5};
+[unroll]for(int i=0;i<10;i++){from-=28.*step(cuts[i]+28.*i+14.,x);}
+return float2(from/1672.,(UV.y-.5)/.894+457./941.);

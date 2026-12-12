@@ -1,0 +1,23 @@
+LOCK NINE • VERSION BEFORE THE VISUAL REFINEMENTS
+
+Play Lock_Nine.mp4 in this folder to see the saved cut.
+
+To restore the delivered movie, run “Restore previous MP4.sh” in this folder.
+It verifies the saved files and replaces the film in SensualPrime. It keeps the displaced revision under Versions/Before restore followed
+by its checksum, so either movie can be played immediately.
+
+To preview the previous edit in Unreal, open L_Reflux_PumpExchange and then
+open LS_LockNine_BeforeVisualRefinements in Sequencer. Find the map under
+/Game/AetherMecha/Cinematics/RefluxCity/SpyderEscape and the sequence in its
+Edit/Versions folder.
+
+For individual changes, open Edit/LS_LockNine_Standalone in the same map.
+Right-click the section in the named row and toggle Active, then save.
+The full-length rows are Throw and flooded rail, Exchange shutter and haze,
+Stalker water contact, Plasma seam and reactor pressure, Emergency light on
+Sera and Wren, Inspection grille and gaze, Spyder at the crossing, Blood and
+impact aftermath, and Orange nanobot veins. Render the edited master to update the MP4.
+
+Unreal sequence and map.tar holds the original map and four original master
+and performance assets. SHA256SUMS records both backup checksums.
+
