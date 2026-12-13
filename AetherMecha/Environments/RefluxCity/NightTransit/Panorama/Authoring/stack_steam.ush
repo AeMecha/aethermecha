@@ -1,0 +1,36 @@
+// Fixed vent mouth, rising vapor transported sideways by the prevailing draft.
+float3 rd=normalize(P-Cam);
+float3 bounds=max(B,1.), ro=(Cam-C)/bounds, v=rd/bounds;
+float3 inv=rcp(sign(v)*max(abs(v),1.e-8)+1.e-12);
+float3 p0=(-1.-ro)*inv, p1=(1.-ro)*inv;
+float3 nearBox=min(p0,p1), farBox=max(p0,p1);
+float start=max(0.,max(nearBox.x,max(nearBox.y,nearBox.z)));
+float end=min(min(farBox.x,min(farBox.y,farBox.z)),OpaqueDepth/max(.1,dot(rd,ResolvedView.ViewForward)));
+if (end<=start || (all(abs(ro)<1.) ? Face>0.:Face<0.)) return 0;
+struct Steam {
+ float hash(float3 p){p=frac(p*.1031);p+=dot(p,p.yzx+33.33);return frac((p.x+p.y)*p.z);}
+ float noise(float3 p){
+    float3 i=floor(p),f=frac(p);f=f*f*(3.-2.*f);
+    return lerp(lerp(lerp(hash(i),hash(i+float3(1,0,0)),f.x),lerp(hash(i+float3(0,1,0)),hash(i+float3(1,1,0)),f.x),f.y),
+    lerp(lerp(hash(i+float3(0,0,1)),hash(i+float3(1,0,1)),f.x),lerp(hash(i+float3(0,1,1)),hash(i+1),f.x),f.y),f.z);
+ }
+}; Steam noise;
+float3 source=(C.x<13330.)?float3(13000,4080,3475):float3(13750,4200,2875);
+float age=T-677./24.;
+float release=.36+.64*smoothstep(8.,13.,age)*(1.-smoothstep(16.5,21.,age));
+float stepLength=(end-start)/32.,alpha=0.;
+float3 weighted=0.;
+[loop] for (int j=0;j<32;j++){
+ float3 w=Cam+rd*(start+(j+.5)*stepLength);
+ float h=(w.z-source.z)/1190.;
+ float2 spine=source.xy+float2(530.*h*h,170.*h)+float2(90.,64.)*h*sin(h*5.-T*.72+source.x);
+ float2 xy=(w.xy-spine)/(92.+285.*saturate(h));
+ float3 uv=(w-source)*.0045+float3(-T*.19,0.,-T*.78);
+ float n=.59*noise.noise(uv)+.27*noise.noise(uv*2.07+3.)+.14*noise.noise(uv*4.3-7.);
+ float mass=saturate(1.-dot(xy,xy)+(n-.55)*2.1)*smoothstep(-.03,.07,h)*(1.-smoothstep(.48,1.,h));
+ float a=1.-exp(-mass*(.22+n)*release*stepLength*.0026);
+ float3 col=lerp(float3(.052,.083,.100),float3(.27,.51,.54),n*n*1.40);
+ col+=float3(.145,.066,.018)*(1.-saturate(h*2.4));
+ weighted+=(1.-alpha)*a*col;alpha+=(1.-alpha)*a;
+}
+return float4(weighted/max(alpha,.0001),alpha);

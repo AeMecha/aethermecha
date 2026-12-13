@@ -294,4 +294,6 @@ for name,step,width,samples in [('Proof',48,960,2),('Final',1,1920,6)]:
     dest.output_resolution=u.IntPoint(width,width*9//16);dest.output_frame_step=step;dest.use_custom_playback_range=False
     aa=cfg.find_setting_by_class(u.MoviePipelineAntiAliasingSetting);aa.temporal_sample_count=samples
     save(cfg)
+from panorama_lighting import install as light_panorama
+light_panorama()
 print('Panorama saved',len(moving),N)

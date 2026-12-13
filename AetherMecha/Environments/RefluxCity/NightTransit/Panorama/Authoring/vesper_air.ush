@@ -1,0 +1,42 @@
+// Homogeneous extinction along the ray, with localized scatter in physically situated light fields.
+// Integrating each Gaussian only in front of scene depth keeps foreground steel in silhouette.
+struct DistrictAir {
+    float scatter(float3 origin, float3 ray, float depth, float3 center, float3 scale) {
+        float3 o = (origin - center) / scale, v = ray / scale;
+        float vv = dot(v,v), closest = -dot(o,v) / vv;
+        float3 perp = o + v * closest;
+        float k = sqrt(vv)*1.23;
+        float integral = .5 * (tanh(k*(depth-closest)) - tanh(k*(-closest)));
+        return exp(-1.45*dot(perp,perp))*integral;
+    }
+}; DistrictAir air;
+float3 ray = -normalize(Ray);
+float d = min(100000.,Depth)/max(.60,dot(ray,ResolvedView.ViewForward));
+float3 mid = Cam + ray*min(d*.53,30000.);
+float bank = .84+.16*cos(mid.z*.00036+mid.y*.000085)*cos(mid.x*.00017);
+float transmission = exp(-max(0.,d-1500.)*.000034*bank);
+float3 ambient=float3(.010,.019,.025)*(.68+.50*exp(-abs(mid.z-2400.)/7200.));
+float sign=air.scatter(Cam,ray,d,float3(21680,6770,3840),float3(2010,1560,2200));
+float high=air.scatter(Cam,ray,d,float3(17400,22400,4300),float3(11200,5400,4500));
+float low=air.scatter(Cam,ray,d,float3(9900,9600,-3250),float3(7100,4100,3150));
+float furnace=air.scatter(Cam,ray,d,float3(28300,16100,1160),float3(4400,4800,2700));
+float frame=Sec*24.-677.;
+float fade=1.-.19*saturate((frame-487.)/7.)-.62*saturate((frame-494.)/6.)-.19*saturate((frame-500.)/3.);
+float3 scatter=ambient*(1.-transmission)+float3(.004,.056,.068)*sign+float3(.022,.035,.045)*high
+             +float3(.025,.051,.050)*low+float3(.074,.036,.014)*furnace;
+// Single scattering in the high-transfer inspection cone, clipped by opaque scene depth.
+float ramp=saturate((frame-74.)/365.); float sweep=ramp*ramp*ramp*(10.+ramp*(-15.+6.*ramp));
+float tPitch=saturate((frame-85.)/365.);
+float pitch=radians(10.+14.*tPitch*tPitch*tPitch*(10.+tPitch*(-15.+6.*tPitch)));
+float az=radians(24.+53.*sweep);
+float3 axis=float3(cos(az)*cos(pitch),sin(az)*cos(pitch),sin(pitch));
+float3 delta=Cam-float3(18100,4960,1200);
+float parallel=dot(ray,axis);
+float tc=(parallel*dot(delta,axis)-dot(delta,ray))/max(.02,1.-parallel*parallel);
+float along=dot(delta+tc*ray,axis), width=45.+max(0.,along)*.115;
+float lineDistance=length(delta+tc*ray-axis*along);
+float occlude=smoothstep(-width*1.2,width*1.2,d-tc);
+float beam=exp(-1.9*pow(lineDistance/width,2.))*smoothstep(20.,500.,along)
+    *(1.-smoothstep(2200.,8700.,along))*occlude*step(0.,tc);
+scatter+=float3(.071,.093,.101)*beam*(.40+.60*smoothstep(85.,275.,frame));
+return Scene.rgb*lerp(.30,1.,transmission)+scatter*saturate(fade);

@@ -32,25 +32,8 @@ def build(root,P,B,asset,import_file,load,save,u,M):
         mi=asset('MI_'+name,u.MaterialInstanceConstant,u.MaterialInstanceConstantFactoryNew())
         M.set_material_instance_parent(mi,glass);M.set_material_instance_scalar_parameter_value(mi,'Plan',kind)
         M.update_material_instance(mi);save(mi)
-    m=mat('M_VesperAirDisplay')
-    # Two independent layers keep the original character portrait and the print editable.
-    poster=import_file(root/'Source/T_VesperPrint.png','T_VesperPrint')
-    portrait=import_file(root.parents[3]/'Characters/Neoma/Renders/Unreal_Portrait.png','T_VesperPortrait')
-    m.set_editor_property('shading_model',u.MaterialShadingModel.MSM_UNLIT)
-    shader(m,"""
-float2 faceUV=float2((UV.x-.52)*.91+.48,(UV.y-.45)*1.34+.51);
-float3 face=Texture2DSample(Face,FaceSampler,saturate(faceUV)).rgb;
-float y=dot(face,float3(.26,.60,.14));
-float exposure=.89+.08*sin(Sec*.73);
-float3 image=lerp(float3(.008,.027,.044),float3(.33,1.35,1.65),smoothstep(.055,.72,y))*exposure;
-float4 print=Texture2DSample(Print,PrintSampler,UV);
-float3 ink=print.rgb*float3(.94,1.37,1.5);
-float scan=1.-.038*(.5+.5*cos(6.283*(UV.y*148.-Sec*.31)))*(1.-smoothstep(.1,.45,fwidth(UV.y)*148.));
-float sweep=.05*exp(-abs(frac(Sec*.068)-UV.y)*40.);
-return (lerp(image,ink,print.a)+sweep*float3(.08,.55,.64))*scan;
-""",dict(UV=node(m,u.MaterialExpressionTextureCoordinate),Face=node(m,u.MaterialExpressionTextureObject,texture=portrait),
-             Print=node(m,u.MaterialExpressionTextureObject,texture=poster),Sec=node(m,u.MaterialExpressionCollectionParameter,collection=load(B+'/MPC_NightBroadcast'),parameter_name='OnAirSeconds')))
-    end(m)
+    # Reserve the mesh slot before the imported model is staged. The media pass builds its graph.
+    asset('M_VesperAirDisplay',u.Material,u.MaterialFactoryNew())
     dial=mat('M_KilnPressure')
     dial.set_editor_property('shading_model',u.MaterialShadingModel.MSM_UNLIT)
     sheet=import_file(root/'Source/T_KilnPressure.png','T_KilnPressure')
