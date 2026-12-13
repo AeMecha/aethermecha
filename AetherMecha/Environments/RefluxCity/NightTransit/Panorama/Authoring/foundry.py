@@ -51,7 +51,7 @@ chamfer((0,2.4,.1),(37,21,1.3),'Concrete',.26)
 # Continuous deep clerestory, with its light source set well back behind an actual opening.
 for x in (-13.4,-4.6,4.2,13.0):
     chamfer((x,3.3,4.6),(8.7,10.3,8.4),'Brick')
-    box((x,-1.99,4.8),(7.8,.12,4.65),'Warm')
+    box((x,-1.99,4.8),(7.8,.12,4.65),'GalleryGlass')
     for end in (-1,1):
         chamfer((x+end*4.16,-4.8,4.6),(.59,5.8,8.5),'Concrete',.11)
     chamfer((x,-4.8,2.26),(8.7,5.8,1.85),'Concrete')
@@ -91,21 +91,85 @@ for x,y,r,h in [(-13,11.4,2.58,22),(-5.5,12.6,2.15,16)]:
     cable([(x-r,y,22),(x-r-1,y-1,21),(x-r-1,y-1,7),(x-r-1,y-4,6),(x-r-1,-5,6)],.35,'Oxide',16)
 for j,r in enumerate((.58,.34,.22)):
     z=-1.9-j*1.02
-    tube((-17.8,-8.7,z),(17.8,-8.7,z),r,'Oxide',20)
+    tube((-17.8,-10.14,z),(17.8,-10.14,z),r,'Oxide',20)
     for x in range(-16,18,4):
-        tube((x-.075,-8.7,z),(x+.075,-8.7,z),r+.12,'Edge',20)
-for x in (3.7,9.3):
-    # Fan wells. Separate rotors spin around their central bearings in Sequencer.
-    tube((x,-7.95,-5.75),(x,-8.54,-5.75),2.67,'Paint',48)
-    tube((x,-8.54,-5.75),(x,-8.59,-5.75),2.37,'Dark',48)
-    for i in range(-3,4):
-        dx=i*.55
-        dz=math.sqrt(2.24**2-dx**2)
-        tube((x+dx,-9.06,-5.75-dz),(x+dx,-9.06,-5.75+dz),.045,'Edge',8)
-# Balancing access hatch and its identification plate are bolted to the same web as the impellers.
-chamfer((-.4,-8.09,-2.75),(10.5,.25,1.45),'Paint')
-for x in (-5.48,4.7):
-    for z in (-3.29,-2.21): tube((x,-8.23,z),(x,-8.29,z),.07,'Edge')
+        tube((x-.075,-10.14,z),(x+.075,-10.14,z),r+.12,'Edge',20)
+    for x in (-17,-10,-3,4,11,17):
+        box((x,-9.68,z-r-.13),(.25,1.23,.20),'Paint')
+        tube((x,-9.29,z-r-.61),(x,-10.19,z-r-.22),.075,'Oxide',8)
+def inlet(x,z):
+    # The scroll tapers into the return plenum. The bore is completely open to the back wall.
+    profile=[(-6.52,2.36),(-8.40,2.40),(-9.28,2.43),(-9.46,2.50),
+             (-9.46,2.64),(-9.32,2.70),(-8.98,2.63),(-6.52,2.64)]
+    for i in range(56):
+        a=2*pi*i/56;b=2*pi*(i+1)/56
+        for j,(y,r) in enumerate(profile):
+            yy,rr=profile[(j+1)%len(profile)]
+            pts=[(x+rrr*cos(ang),dep,z+rrr*sin(ang)) for dep,rrr,ang in [(y,r,a),(yy,rr,a),(yy,rr,b),(y,r,b)]]
+            g.face(pts,'Edge' if j in (2,3,4) else 'Paint')
+    for j in range(4):
+        angle=pi*(.25+j*.5)
+        dx,dz=cos(angle),sin(angle)
+        xx=x+dx*2.63;zz=z+dz*2.63
+        chamfer((xx,-7.50,zz),(.52,1.99,.46),'Oxide')
+        tube((xx,-8.51,zz),(xx,-8.61,zz),.12,'Edge',6)
+    for j in range(-5,6):
+        dx=j*.41;dz=math.sqrt(2.46**2-dx**2)
+        tube((x+dx,-9.48,z-dz),(x+dx,-9.48,z+dz),.032,'Paint',6)
+    for j in (-1,1):
+        tube((x-2.31,-9.51,z+j*.80),(x+2.31,-9.51,z+j*.80),.051,'Edge',8)
+for x in (.5,7.5):inlet(x,-7.25)
+# Maintenance stair from the valve gallery to the upper catwalk, with continuous stringers.
+gallery(-10.4,-9.55,-.88,6.5)
+for j in range(17):
+    x=-7.30+j*.29;z=-.80+j*.176
+    box((x,-9.44,z),(.32,1.27,.10),'Shell')
+for y in (-10.04,-8.84):
+    tube((-7.6,y,-1.04),(-2.60,y,1.92),.085,'Oxide')
+    tube((-7.6,y,.22),(-2.60,y,3.18),.046,'Edge')
+    for j in (0,4,8,12,16):
+        x=-7.3+j*.29;z=-.80+j*.176
+        tube((x,y,z),(x,y,z+1.01),.046,'Edge')
+for z in (-9,-13,-17,-21):
+    for j in range(6):
+        y=-5.65+j*2.9
+        chamfer((-18.12,y,z),(.29,2.85,3.90),'Concrete' if (j+int(z))%7 else 'Paint',.055)
+for y in (1.9,2.35,2.8):
+    cable([(-18.42,y,-17),(-18.42,y,-1.2),(-18.42,y-.5,-.5),(-18.42,-6.2,-.5)],.13,'Oxide',12)
+for x in (-13.8,12.8):
+    chamfer((x,-7.94,3.31),(1.17,.13,2.21),'Paint')
+    box((x,-8.022,3.71),(.64,.04,.50),'Smoke')
+    box((x+.36,-8.08,3.27),(.14,.08,.043),'Edge')
+# Inspection plate and isolator cabinet fit the blind bay beside the fan drives.
+chamfer((-6.5,-6.74,-6.7),(4.6,.46,2.35),'Paint')
+for x in (-8.61,-4.39):
+    for z in (-7.67,-5.72):tube((x,-6.98,z),(x,-7.07,z),.067,'Edge',8)
+for x in (-11.8,6.2,15.5):
+    for z in (1.79,7.88):
+        box((x,-7.89,z),(.75,.38,.18),'Panel')
+        box((x,-8.1,z),(.53,.07,.063),'Lamp')
+for x in (-13.5,-4.5,4.4,13.3):
+    # Replaceable glazed ceramic infill on the face of the gallery sill.
+    for j in range(8):
+        xx=x+(j-3.5)*.87
+        chamfer((xx,-7.73,2.48),(.85,.095,.56),'Ceramic',.022)
+# Compressor service end. Depth changes from brick behind the damper to its projecting access deck.
+for y in (-5.2,-3.35):
+    chamfer((-17.91,y,4.94),(.20,1.58,2.42),'Dark',.09)
+    for j in range(9):
+        box((-18.035,y,3.94+j*.25),(.23,1.42,.105),'Paint')
+chamfer((-18.36,-4.34,3.36),(1.14,4.30,.18),'Shell',.06)
+for y in (-6.38,-5.01,-3.64,-2.27):
+    tube((-18.83,y,3.39),(-18.83,y,4.48),.046,'Paint')
+for z in (3.97,4.48):
+    tube((-18.83,-6.39,z),(-18.83,-2.24,z),.04,'Edge')
+for y in (-6.1,-2.5):
+    tube((-17.84,y,2.47),(-18.79,y,3.23),.10,'Oxide',8)
+for y in (-5.15,-4.72):
+    tube((-18.09,y,-.03),(-18.09,y,3.53),.045,'Paint',8)
+for j in range(11):
+    z=.17+j*.29
+    tube((-18.10,-5.22,z),(-18.10,-4.65,z),.029,'Edge',8)
 g.save('SM_UpperCondenser')
 g=Batch()
 tube((0,.08,0),(0,-.18,0),.43,'Oxide',28)
@@ -146,3 +210,5 @@ for i in range(9):
     x=(i-4)*5
     tube((x-.09,-1.05,-.2),(x+.09,-1.05,-.2),.65,'Edge',18)
 g.save('SM_PenstockArcade')
+
+exec(compile((base/'Authoring/ward.py').read_text(),'ward.py','exec'))

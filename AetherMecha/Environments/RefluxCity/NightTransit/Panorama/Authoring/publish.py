@@ -59,11 +59,20 @@ if __name__=='__main__':
         marks=film.chapters(dest);start=cut
         if j:
             assert marks[-1][1]=='Jay | Night Transit';start+=marks[-1][0]
-        audio=splice_audio(dest,start,('UpperLine.wav','EpisodeUpperLine.wav')[j])
+        prior_length=film.frames(dest)
+        if prior_length==start+n:
+            audio=work/(dest.stem+'-approved.m4a')
+            film.ff('-i',dest,'-map','0:a:0','-c:a','copy','-movie_timescale',48000,audio)
+        else:
+            audio=splice_audio(dest,start,('UpperLine.wav','EpisodeUpperLine.wav')[j])
         output=film.mux(work,dest.name,[(dest,0,start),(picture,0,n)],audio,marks)
         assert film.frames(output)==start+n and film.chapters(output)==marks
         assert_prefix(dest,output,'video',start)
-        assert_prefix(dest,output,'audio',(start*film.SPF)//1024-1)
+        if prior_length==start+n:
+            for old,new in itertools.zip_longest(film.payloads(dest,'audio'),film.payloads(output,'audio')):
+                assert old and new and old.pts==new.pts and old.duration==new.duration and bytes(old)==bytes(new)
+        else:
+            assert_prefix(dest,output,'audio',(start*film.SPF)//1024-1)
         film.ff('-xerror','-ss',max(0,start/24-2),'-i',output,'-f','null','-')
         editions.append((output,dest))
         print('Verified packet continuity',dest.name,start,'frames and',round(start/24,3),'seconds before exterior',flush=True)

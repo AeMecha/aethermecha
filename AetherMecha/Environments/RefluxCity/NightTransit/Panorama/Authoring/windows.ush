@@ -1,0 +1,23 @@
+// Room coordinates are in centimetres. Use the same metre scale on every facade.
+float2 plane=float2(abs(N.x)>abs(N.y)?Pos.y:Pos.x,Pos.z);
+float2 pitch=lerp(float2(129.,305.),float2(158.,305.),Type);
+float2 uv=plane/pitch+float2(Type*17.31,.13);
+float2 cell=floor(uv), tile=frac(uv), fw=min(fwidth(uv),.37);
+float3 ph=frac(float3(cell.xyx+Type*7.8)*float3(.1031,.1030,.0973));
+ph+=dot(ph,ph.yzx+33.33);
+float noise=frac((ph.x+ph.y)*ph.z);
+float group=frac(sin(dot(floor(cell/float2(4.,1.)),float2(.731,1.247)))*341.437);
+float on=smoothstep(.21,.52,noise+.20*group);
+float2 lower=float2(.15,.31+.13*group), upper=float2(.79,.76);
+float2 aperture=smoothstep(lower-fw,lower+fw+.004,tile)*(1.-smoothstep(upper-fw,upper+fw+.004,tile));
+float mullion=smoothstep(.013,.026+fw.x,abs(tile.x-.53));
+float shade=lerp(.37,1.,smoothstep(.34+noise*.25-fw.y,.34+noise*.25+fw.y+.01,tile.y));
+float light=aperture.x*aperture.y*lerp(.52,1.,mullion)*shade;
+float3 room=lerp(float3(.19,.51,.69),float3(.70,.88,.89),noise*noise);
+room=lerp(room,float3(.84,.42,.17),smoothstep(.81,.97,group)*(.61+.28*noise));
+float lumen=(.16+3.5*pow(noise,3.7))*(.72+group*.39);
+// Tenants share circuits by floor and wing. Dark bands separate the service floors.
+float district=frac(sin(dot(floor(cell/float2(10.,3.)),float2(17.13,59.7)))*1437.239);
+float portal=light*on*lerp(.12,1.,smoothstep(.18,.60,district));
+float3 glass=float3(.009,.024,.035)*(1.+.32*group);
+return glass+(room*lumen)*portal;
