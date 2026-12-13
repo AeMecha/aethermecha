@@ -1,0 +1,50 @@
+// Local version of Ethereal B. Path integrals cut off at the nearest opaque surface.
+// The source is the drive below the passenger deck, seen in reflection in the mist.
+float3 atmosphere=float3(.00006,.00028,.001);
+atmosphere+=float3(.001,.067,.121)*path.through(Cam,ray,d,float3(18120,3740,440),float3(2480,2600,2400));
+atmosphere+=float3(.061,.0011,.002)*path.through(Cam,ray,d,float3(15660,1000,1890),float3(920,870,550));
+atmosphere+=float3(.0007,.009,.033)*path.through(Cam,ray,d,float3(16800,2700,2220),float3(2000,2450,2280));
+atmosphere+=float3(.0007,.013,.048)*path.through(Cam,ray,d,float3(17780,0,-1120),float3(5150,1950,890));
+atmosphere+=float3(.0006,.012,.069)*path.through(Cam,ray,d,float3(19670,-530,-5960),float3(3570,2800,2720));
+atmosphere+=float3(.0009,.010,.042)*path.through(Cam,ray,d,float3(14670,-870,-7520),float3(2590,3530,4700));
+atmosphere+=float3(.0006,.027,.104)*path.through(Cam,ray,d,float3(18100,-2490,-16500),float3(3250,2250,7000));
+atmosphere+=float3(.001,.008,.034)*path.through(Cam,ray,d,float3(21100,-4420,-12200),float3(2900,5100,3900));
+atmosphere+=float3(.0007,.005,.017)*(1.-exp(-max(0.,d-5200.)*.000050));
+// Broken columns of light in the undercroft. Sample the mist along the
+// visible part of the eye ray, with a draft along the line of the galleries.
+struct Vapor {
+ float hash(float3 p){p=frac(p*.1031);p+=dot(p,p.yzx+33.33);return frac((p.x+p.y)*p.z);}
+ float noise(float3 p){
+    float3 i=floor(p),f=frac(p);f=f*f*(3.-2.*f);
+    return lerp(lerp(lerp(hash(i),hash(i+float3(1,0,0)),f.x),lerp(hash(i+float3(0,1,0)),hash(i+float3(1,1,0)),f.x),f.y),
+    lerp(lerp(hash(i+float3(0,0,1)),hash(i+float3(1,0,1)),f.x),lerp(hash(i+float3(0,1,1)),hash(i+1),f.x),f.y),f.z);
+ }
+}; Vapor vap;
+float3 steam=0.;
+[loop] for(int k=0;k<32;++k){
+    float travel=5100.+k*465.;
+    if (travel>d) break;
+    float3 p=Cam+travel*ray;
+    float3 n=p*float3(.00095,.00122,.00114);
+    n.z+=n.y*.68;
+    float lift=vap.noise(n)*.59+vap.noise(n*2.07+1.31)*.25+vap.noise(n*4.22-3.7)*.11+vap.noise(n*8.76)*.05;
+    float3 re=(p-float3(18060,-2110,-10690))/float3(4990,1690,5110);
+    float3 bl=(p-float3(14910,-1140,-3960))/float3(2100,950,1520);
+    float3 crossbeam=(p-float3(20290,-555,-3950))/float3(2670,1550,2450);
+    re.x+=.47*re.z;
+    bl.z+=.36*bl.x;
+    float density=smoothstep(.33,.81,lift)*saturate((d-travel)/465.);
+    steam+=density*(float3(.00057,.0087,.033)*exp(-dot(re,re))+
+        float3(.00037,.012,.039)*exp(-dot(bl,bl))+float3(.00017,.011,.036)*exp(-dot(crossbeam,crossbeam)));
+}
+atmosphere+=1.74*steam;
+atmosphere+=float3(.001,.027,.055)*path.through(Cam,ray,d,float3(18140,2710,490),float3(1650,1520,1100));
+atmosphere+=float3(.001,.031,.080)*path.through(Cam,ray,d,float3(20400,830,-9150),float3(1920,2510,4020));
+atmosphere+=float3(.002,.011,.024)*path.through(Cam,ray,d,float3(16820,-120,135),float3(610,770,350));
+atmosphere+=float3(.001,.046,.085)*path.through(Cam,ray,d,float3(20480,-1380,-4800),float3(1520,1770,1840));
+atmosphere+=float3(.001,.056,.097)*path.through(Cam,ray,d,float3(15610,-3230,-15720),float3(1770,2830,1950));
+atmosphere+=float3(.001,.015,.035)*path.through(Cam,ray,d,float3(16280,-720,450),float3(1000,1260,300));
+float trans=exp(-max(0.,d-5700.)*.00004);
+float3 color=Scene.rgb;
+float lum=dot(color,float3(.2126,.7152,.0722));
+return atmosphere+color*lerp(.69,1.,smoothstep(.009,.16,lum))*trans;
