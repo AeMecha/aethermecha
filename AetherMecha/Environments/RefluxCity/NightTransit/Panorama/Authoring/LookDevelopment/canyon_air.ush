@@ -1,0 +1,35 @@
+// Add up optical paths in world space. Clip each integral at the first opaque surface.
+// All radiance coefficients below are display-referred. Working lights and bloom remain scene-referred.
+struct AirPath {
+    float through(float3 eye, float3 ray, float distance, float3 center, float3 radius) {
+        float3 p=(eye-center)/radius, v=ray/radius;
+        float vv=dot(v,v), nearT=-dot(p,v)/vv;
+        float3 offset=p+v*nearT;
+        float k=sqrt(vv)*1.32;
+        return exp(-1.65*dot(offset,offset))*.5*(tanh(k*(distance-nearT))+tanh(k*nearT));
+    }
+};
+AirPath path;
+float3 ray=-normalize(Ray);
+float d=min(105000.,Depth)/max(.58,dot(ray,ResolvedView.ViewForward));
+float vesper=path.through(Cam,ray,d,float3(20700,5900,3550),float3(2680,2200,2940));
+float trench=path.through(Cam,ray,d,float3(18150,14300,-2300),float3(10900,5600,3100));
+float upper=path.through(Cam,ray,d,float3(16100,18200,4850),float3(5700,5700,2700));
+float distant=path.through(Cam,ray,d,float3(28500,22000,2700),float3(5400,8000,5800));
+float below=path.through(Cam,ray,d,float3(21000,4500,-3600),float3(5500,4100,1900));
+float kiln=path.through(Cam,ray,d,float3(12700,8450,3700),float3(2150,2500,1550));
+float haze=1.-exp(-max(0.,d-13000.)*.000017);
+float frame=Sec*24.-677.;
+float fade=1.-.19*saturate((frame-487.)/7.)-.62*saturate((frame-494.)/6.)-.19*saturate((frame-500.)/3.);
+float3 colored=float3(.0004,.034,.052)*vesper*VESPER_AIR + 
+               float3(.0012,.0085,.058)*trench*CANYON_AIR + float3(.001,.017,.052)*upper*CANYON_AIR +
+               float3(.0022,.006,.023)*distant*CANYON_AIR + float3(.0008,.032,.042)*below*CANYON_AIR +
+               float3(.015,.0014,.0008)*kiln + float3(.0008,.002,.0046)*haze;
+float3 color=Scene.rgb;
+float Y=dot(color,float3(.2126,.7152,.0722));
+float toe=lerp(SHADOW_TRANS,1.,smoothstep(.009,.19,Y));
+float transmission=1.-haze*.16;
+// Preserve low-luminance planes under the deck. Distant ambient is slightly cooler than near steel.
+float low=1.-smoothstep(.010,.090,Y);
+float3 floorLight=lerp(float3(.00050,.00084,.00148),float3(.0014,.0024,.0042),haze)*low;
+return color*toe*transmission+(colored+floorLight)*saturate(fade);
