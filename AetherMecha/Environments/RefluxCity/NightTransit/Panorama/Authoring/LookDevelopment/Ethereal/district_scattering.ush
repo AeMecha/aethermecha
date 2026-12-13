@@ -1,0 +1,45 @@
+// B's original depth integral and camera ray are available here.
+// Cut the return light off at the surfaces in front of each luminous district.
+float lowerDeck=path.through(Cam,ray,d,float3(19300,2300,-2900),float3(7800,4700,1500));
+float blueGap=path.through(Cam,ray,d,float3(10500,14100,2100),float3(4100,3650,2400));
+float highGallery=path.through(Cam,ray,d,float3(18600,21800,5100),float3(7100,4200,1700));
+float returnGallery=path.through(Cam,ray,d,float3(11700,7800,-2500),float3(4200,5100,1200));
+colored+=float3(.0010,.038,.062)*lowerDeck+float3(.0013,.019,.053)*blueGap+
+         float3(.0016,.016,.038)*highGallery+float3(.0009,.021,.045)*returnGallery;
+
+// Light leaks through the compressor gap at an angle. Shearing the path integral
+// keeps the band broad, soft and behind the foreground machinery.
+float3 carrierOrigin=float3(21150,7100,4060);
+float3 relative=Cam-carrierOrigin;
+float3 skewEye=float3(relative.x+.38*relative.z, relative.y, relative.z);
+float3 skewRay=float3(ray.x+.38*ray.z,ray.y,ray.z);
+float carrierGlint=path.through(skewEye,skewRay,d,float3(0,0,0),float3(2300,2600,3200));
+float rearArcade=path.through(Cam,ray,d,float3(24600,19000,2800),float3(5700,4500,2700));
+colored+=float3(.0012,.017,.023)*carrierGlint+float3(.0014,.008,.025)*rearArcade;
+
+// Restrict horizontal diffusion to bright sources near the two practical displays.
+// The acceptance regions are in world space, so a camera pan will not drag the effect.
+float3 toAd=float3(21600,6745,3890)-Cam;
+float3 toBoard=float3(12340,7510,3660)-Cam;
+float adOffset=length(toAd-ray*dot(toAd,ray));
+float boardOffset=length(toBoard-ray*dot(toBoard,ray));
+float adMask=1.-smoothstep(1350.,2900.,adOffset);
+float boardMask=1.-smoothstep(1100.,2350.,boardOffset);
+float3 streak=0.;
+if (max(adMask,boardMask)>.001) {
+    float2 uv=GetDefaultSceneTextureUV(Parameters,14);
+    float2 dx=float2(GetSceneTextureBufferSize(14).z*View.ViewSizeAndInvSize.x/1920.,0.);
+    [unroll] for(int i=1;i<=12;++i) {
+        float offset=1.35*i+.19*i*i;
+        float weight=exp2(-offset/11.)*.088;
+        [unroll] for(int signDir=-1;signDir<=1;signDir+=2) {
+            float3 s=SceneTextureLookup(ClampSceneTextureUV(uv+dx*offset*signDir,14),14,true).rgb;
+            float cyan=smoothstep(.23,.78,max(s.g,s.b))*smoothstep(.01,.23,max(s.g,s.b)-s.r);
+            float crimson=smoothstep(.21,.8,s.r)*smoothstep(.025,.19,s.r-s.g);
+            // White-hot type can diffuse too. Keep the sign's black counters intact.
+            float white=.35*smoothstep(.57,.96,min(s.r,min(s.g,s.b)));
+            streak+=s*weight*((cyan+white)*adMask+crimson*boardMask);
+        }
+    }
+}
+color+=min(float3(.026,.047,.055),streak*.15)*(1.-.75*saturate(max(color.r,max(color.g,color.b))));
