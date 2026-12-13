@@ -14,9 +14,13 @@ work=Path('/tmp/night-original-dialogue')
 local_name='Jay_Night_Transit.mp4'
 episode_name='AetherMecha_Continuous_Story.mp4'
 episode=source/episode_name
-marks=film.chapters(episode); boundary=marks[-1][0]
-assert marks[-1][1]=='Jay | Night Transit' and film.frames(episode)-boundary==744
+def original_chapters():
+    marks=film.chapters(episode)
+    boundary=marks[-1][0]
+    assert marks[-1][1]=='Jay | Night Transit' and film.frames(episode)-boundary==744
+    return marks,boundary
 def film_audio():
+    _,boundary=original_chapters()
     # Cut on the original AAC clock so all preceding episode audio packets are preserved.
     rate=film.RATE
     take=film.samples(root/'Source/EpisodeMix.wav')
@@ -46,6 +50,7 @@ def original_end(movie,first,n,tagname):
     assert film.frames(out)==n
     return tag(out),0,n
 def create_ends():
+    _,boundary=original_chapters()
     original_end(source/local_name,old[-2],43,'stand_end')
     original_end(episode,boundary+old[-2],67,'ep_end')
 def illuminate(im,x,y,rx,ry,bgr,level):
@@ -57,8 +62,10 @@ def illuminate(im,x,y,rx,ry,bgr,level):
     r=im[y0:y1,x0:x1]
     mask*=np.clip((np.max(r,axis=2).astype('float32')-5)/110,0,1)
     r[:]=np.uint8(np.clip(r+mask[:,:,None]*np.array(bgr)*level,0,255))
-def episode_pictures():
-    frames=root/'Frames';links=work/'episode_frames';links.mkdir(exist_ok=True)
+def episode_pictures(links=None,frames=None):
+    if frames is None: frames=root/'Frames'
+    if links is None: links=work/'episode_frames'
+    links.mkdir(exist_ok=True)
     for i in range(new[2],new[-2]):
         f=remap(i,new,old)
         src=frames/f'{i:06}.jpeg';target=links/src.name
@@ -79,6 +86,7 @@ def episode_pictures():
         else:target.symlink_to(src)
     return links
 def publish():
+    marks,boundary=original_chapters()
     a,b=new[2],new[-2]
     assert [p.stem for p in sorted((root/'Frames').glob('*.jpeg'))]==[f'{i:06}' for i in range(a,b)]
     pictures=[]

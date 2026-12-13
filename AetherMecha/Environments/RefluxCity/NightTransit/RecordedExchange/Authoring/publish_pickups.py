@@ -1,4 +1,4 @@
-"""Replace only Jay's AAC packets on each cut's original clock, without re-encoding picture."""
+"""Publish recorded dialogue on the original AAC clock, preserving the surrounding soundtrack."""
 import itertools
 from pathlib import Path
 import sys
@@ -12,7 +12,7 @@ sys.path.insert(0,str(root.parents[1]/'TheRuby/SpyderTunnel/Authoring'))
 import border_publish as film
 
 renders = root.parents[3]/'Renders/RefluxCity'
-def publish(movie, mix_name, chapter, work):
+def publish(movie, mix_name, chapter, work, *, full_exchange=False):
     mix = film.samples(root/'Source'/mix_name)
     voice_samples = len(film.samples(root/'Source/RecordedExchange.wav'))
     spans = []
@@ -20,6 +20,8 @@ def publish(movie, mix_name, chapter, work):
         a = round(film.RATE*speaker_starts[index])
         b = round(film.RATE*speaker_starts[index+1]) if index+1<len(speaker_starts) else voice_samples
         spans.append(((chapter+start)*film.SPF+a, (chapter+start)*film.SPF+b))
+    if full_exchange:
+        spans = [(spans[0][0], spans[-1][1])]
     # Include pre-roll on the original packet grid. Keep each neighbor's original
     # bytes in the long spaces between turns, including the rest of the episode.
     origin = max(0, (chapter*film.SPF//1024-6)*1024)
