@@ -50,7 +50,7 @@ sys.path.insert(0,str(root/'Authoring'))
 from ward_materials import build as ward_materials
 air=ward_materials(root,P,B,asset,import_file,load,save,u,M)
 finishes.update(GalleryGlass=P+'/MI_OfficeGlass',Lamp=materials+'M_Amber',Ceramic=Q+'GreyEnamel',Dial=P+'/M_KilnPressure',Panel=Q+'MachineLacquer',Arc=materials+'M_Ice',Warning=materials+'M_Signal',GlassA=P+'/MI_OfficeGlass',GlassB=P+'/MI_LeaseGlass',Vesper=P+'/M_VesperAirDisplay')
-for name in ('UpperCondenser','CondenserImpeller','PenstockArcade','VesperExchange','CisternLeases','TwinReturn','ReturnViaduct','LeaseSteps','PressureBoard'):
+for name in ('UpperCondenser','CondenserImpeller','PenstockArcade','VesperExchange','CisternLeases','TwinReturn','ReturnViaduct','LeaseSteps','PressureBoard','DraftSeparator','PressureCrossing','ReturnSaddle'):
     meshname='SM_'+name
     model=import_file(root/'Source'/(meshname+'.fbx'),meshname,opt)
     slots=list(model.static_materials)
@@ -118,6 +118,10 @@ for a in A.get_all_level_actors():
 # Substitute actual stepped production wings in the dominant sightline.
     if n.startswith(('Ward 1 / stack','Ward 2 / stack','Ward 3 / stack')) and -6000<a.get_actor_location().x<40200:
         a.set_actor_hidden_in_game(True)
+# The west air main climbs from below the transit deck into the geological crown.
+mesh('West lung / atmospheric separator',P+'/SM_DraftSeparator',(27900,5400,-3000))
+light('West lung / blue spill on pressure shell',(26280,3670,2750),(27900,5410,2550),(.23,.48,.69),6900,1480,2230,7300)
+light('West lung / furnace inspection',(28440,3560,640),(27980,5270,1150),(1,.38,.10),5300,1030,650,4800)
 # The roof holds an inhabited terrace above the retaining works. Printed marks and the fan grilles face the track.
 cx,cy,cz=14300,2940,475
 hero=mesh('Condenser 04 / old shell and roof leases',P+'/SM_UpperCondenser',(cx,cy,cz))
@@ -229,6 +233,12 @@ for i,(x,y,tier) in enumerate([(-3500,27600,12),(340,25800,18),(4900,28500,24),(
     mesh('Upper reservoir / ward '+str(i+1),P+'/SM_'+name,(x,y,-1900+tier*100),(1.03,1.06,1.21+(i%3)*.10),(-11,22,5,-26)[i%4])
 light('Vesper / sign on adjacent compressor',(21420,6070,2450),(19450,5100,1700),(.10,.52,.73),2050,1120,1970,6100)
 light('Upper leases / return from exchange',(22280,5600,2680),(23010,8600,1310),(.11,.55,.72),3250,1200,1600,5900)
+# The crossing lands on the setback of the exchange, then meets the magistrate lift.
+mesh('Transfer / enclosed upper crossing',P+'/SM_PressureCrossing',(23710,8880,1810),yaw=28)
+light('Transfer / warmed soffit',(23800,8860,1770),(24165,9080,1270),(.93,.42,.19),860,770,190,1670)
+light('VESPER / blue return at the carrier',(22260,6520,3480),(22540,7540,2920),(.08,.67,.86),4200,940,1520,2820)
+# A cavern service rib frames the extreme right. The tram travels behind the middle tier.
+mesh('South abutment / main return saddle',P+'/SM_ReturnSaddle',(7210,-3800,760),yaw=-6)
 # Lower tier glimpsed through the main line's viaduct. The rail follows a shallow service bend.
 mesh('Secondary line / curved collector',P+'/SM_ReturnViaduct',(15800,640,-2070),yaw=-6)
 for i,(x,y,z,yaw) in enumerate([(22350,1030,-4410,9),(16400,1900,-4900,-4),(10900,1250,-4100,-11),
