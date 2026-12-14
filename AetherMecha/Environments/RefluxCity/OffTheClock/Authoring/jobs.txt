@@ -1,0 +1,3 @@
+Layout TransferSix 4
+ProofPath TransferSix 4
+HomePath TransferSix 4
