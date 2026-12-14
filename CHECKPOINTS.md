@@ -117,6 +117,17 @@ To compare the cuts, keep their frame rates at 24 fps. Open the same frame in ea
 | [`640ff749`](https://github.com/AeMecha/aethermecha/commit/640ff7491894bd5154a3b7be86be8d77d4f40269) | [Separate Unreal map, camera matches, reach, circulation and shutter tests](AetherMecha/Environments/RefluxCity/OffTheClock/Residence/README.md) | `640ff749` |
 | [`0346c5bf`](https://github.com/AeMecha/aethermecha/commit/0346c5bfbd95acf3101f5543ae6f43acdc24391d) | [Path Tracer frames, EXRs and local comparison with 23f179cd](AetherMecha/Renders/RefluxCity/OffTheClock/Residence/Review.md) | `checkpoints/off-the-clock-residence` |
 
+### Off the Clock · Stage B for review
+
+The approved residence remains available at `checkpoints/off-the-clock-residence`. The new maps live alongside it.
+
+| Git revision | Improvement | Restore point |
+| --- | --- | --- |
+| [`504c7c9e`](https://github.com/AeMecha/aethermecha/commit/504c7c9ed85a7b51e5ecea0079f6133f069c11f3) | [Jay’s full groom and the original beanie on the coffee table](AetherMecha/Environments/RefluxCity/OffTheClock/Contacts/OffDuty.blend) | `504c7c9e` |
+| [`1ed243d6`](https://github.com/AeMecha/aethermecha/commit/1ed243d6b4dfdc51c367f9416c3cd2e5677668db) | [Blender courier, bent guard, carton and work surfaces](AetherMecha/Environments/RefluxCity/OffTheClock/Contacts/Delivery.blend) | `1ed243d6` |
+| [`0a40a5ea`](https://github.com/AeMecha/aethermecha/commit/0a40a5ea5712783e0e85bce833972062f76a399a) | [Sequencer impact, smoke, prop states and physical checks](AetherMecha/Environments/RefluxCity/OffTheClock/Contacts/README.md) | `0a40a5ea` |
+| [`1f0b80d7`](https://github.com/AeMecha/aethermecha/commit/1f0b80d7eae25b0205708a343e93ab8f137fc2ed) | [Crash preview, Stage A continuity and Stage B Path Tracer comparisons](AetherMecha/Renders/RefluxCity/OffTheClock/Contacts/Review.md) | `checkpoints/off-the-clock-contacts` |
+
 ### Recording future work
 
 Keep a separate commit for each independently reversible change. When a render passes review, record its tag here with the comparison, the review notes and any inherited limitations. Keep the previous tag available. Save new binary assets to the second-drive store before publishing their pointers.
