@@ -18,3 +18,18 @@ Quick rebuild in this directory on the original workstation, with Unreal closed 
     python printroom.py A
 
 For print development use Python with OpenEXR, NumPy, SciPy, OpenCV and Pillow. The fixed Warmth transform diffuses highlights before its display curve. The MRQ jobs produce EXR with the Unreal tone curve disabled. Each Path job enables path tracing for that process. The launcher checks the completion record and counts only new files. A Linux offscreen process sometimes hangs after completing its EXR write. The watchdog only intervenes after both the completion and engine shutdown markers. If Python faults at shutdown after a level save, independently verify the saved level with validate.py before rendering.
+
+## Stage B • At the return arches
+
+[Passenger pressings](Coachworks.blend) are grouped by fitting location. SM_RM_Pressings replaces the outer skin on each moving coach. SM_RM_Crown and SM_RM_Bogies attach at its origin. Roof louvers, fan guards and coupler bellows are fixed scenic parts. The bogies ride with the cars and have no separately driven axles in this excerpt. The Azure Gate driving unit keeps its shell, helmeted pilot, instrument panel, headlights and running animation. Its old SceneColor windshield has no background sample in the Path Tracer. Only L_Crossing overrides that material slot with the existing TransitLaminate from the Abyss study.
+
+[The break room](Transom.blend) hangs in the middle arch of the reused hall. Window blinds interrupt the Night Market returns. The one working pendant lights a little counter. The camera can see both the occupied recess and the empty opening next to it. The gallery light and its cooler reflection stay at fixed points along the track.
+
+    blender -b -P exterior.py
+    blender -b -P upper.py
+    bash run.sh crossing.py
+    bash run.sh validate.py
+    python3 mrq.py ClosePath MediumPath
+    python printroom.py B
+
+Both stills are at frame 826. Open L_Crossing with LS_Close or LS_Medium and the corresponding Path preset. LS_Crossing is the original cut timing on this map. The material overrides belong to this level. The close angle studies the shoulder of the carriage and the medium angle shows the whole approach.

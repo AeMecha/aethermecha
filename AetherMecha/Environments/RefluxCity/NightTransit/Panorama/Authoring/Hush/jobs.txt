@@ -4,8 +4,8 @@ Pane Coach 1
 PairPath Coach 1
 WidePath Coach 1
 PanePath Coach 1
-Close Coach 1
-ClosePath Coach 1
-Medium Coach 1
-MediumPath Coach 1
+Close Crossing 1
+ClosePath Crossing 1
+Medium Crossing 1
+MediumPath Crossing 1
 Lines Coach 206
