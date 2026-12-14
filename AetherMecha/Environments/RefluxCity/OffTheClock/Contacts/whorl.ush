@@ -1,0 +1,31 @@
+// Small motor smoke in cm. Back faces are excluded. Does not rely on a depth buffer.
+float3 rd=normalize(P-Cam),bounds=max(B,.01);
+float3 ro=(Cam-C)/bounds,v=rd/bounds;
+float3 inv=rcp(sign(v)*max(abs(v),1.e-8)+1.e-12);
+float3 p0=(-1.-ro)*inv,p1=(1.-ro)*inv;
+float3 nearBox=min(p0,p1),farBox=max(p0,p1);
+float start=max(0.,max(nearBox.x,max(nearBox.y,nearBox.z)));
+float end=min(farBox.x,min(farBox.y,farBox.z));
+if (end<=start || Face<0. || bounds.z<.5) return 0;
+__NOISE__
+float3 source=C-float3(0.,0.,bounds.z);
+float stepLength=(end-start)/56.,alpha=0.;
+float3 weighted=0.;
+[loop] for (int j=0;j<56;j++) {
+ float3 w=Cam+rd*(start+(j+.5)*stepLength)-source;
+ float z=w.z;
+ float age=T-z*.029;
+ float2 spine=float2(-.122*z+.047*z*sin(age*4.4),.074*z*cos(age*3.8+.81));
+ float3 uv=float3(w.xy-spine,z-T*34.)*.154;
+ float n0=noise.noise(uv*.48);
+ float n=.55*noise.noise(uv+n0)+.30*noise.noise(uv*1.95-n0)+.15*noise.noise(uv*3.9);
+ float r=1.78+.12*z;
+ float2 d=(w.xy-spine)/r+float2(.54*sin(age*6.)+.56*(n0-.5),.53*cos(age*5.))*saturate(z*.09);
+ float core=exp(-2.4*dot(d,d));
+ float mass=saturate(core+.87*(n-.54))*smoothstep(0.,.42,core)*(.38+1.8*n*n);
+ mass*=smoothstep(0.,2.,z)*(1.-smoothstep(.39,1.,z/(2.*bounds.z)));
+ float a=1.-exp(-mass*stepLength*.145);
+ weighted+=(1.-alpha)*a*lerp(float3(.16,.22,.26),float3(.63,.74,.78),n*n);
+ alpha+=(1.-alpha)*a;
+}
+return float4(weighted/max(.0001,alpha),alpha);
