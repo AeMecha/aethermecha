@@ -15,6 +15,17 @@ def optics(actors):
                 "Sclera",
             ):
                 print("PORTRAIT", label, old.get_name())
+            if who=="Ryder" and n=="Lens":
+                print("LENS_SOURCE",old.get_path_name())
+                glass=G+"/MI_ServiceAmber"
+                if not E.does_asset_exist(glass):
+                    amber=b.dup(old.get_path_name(),glass)
+                    for key,value in [("OpticalDensity",.244),("Specular",.225),("Roughness",.165)]:
+                        M.set_material_instance_scalar_parameter_value(amber,key,value)
+                    M.set_material_instance_vector_parameter_value(amber,"Tint",u.LinearColor(2.02,.55,.108,1))
+                    M.update_material_instance(amber)
+                    save(amber)
+                sk.set_material(j,load(glass))
             tone = (
                 {"Skin": (.89,.728,.712), "Iris": (0.88, 0.98, 1.11), "Catchlight": (0.81, 0.91, 1.0)}
                 if who == "Jay"
@@ -50,6 +61,16 @@ def optics(actors):
                     M.set_material_instance_scalar_parameter_value(
                         inst, "Specular", 0.098
                     )
+                M.update_material_instance(inst)
+                save(inst)
+            if n in ("Fade","CropFiber","Skin","Face"):
+                inst=load(target)
+                if n=="Skin":
+                    # Reconcile the exposed forearm with the cooler face texture.
+                    tone=(.819,.603,.56) if who=="Ryder" else (.87,.71,.687)
+                if n=="CropFiber":tone=(3.21,2.52,1.96)
+                if n=="Fade":tone=(2.77,2.25,1.77)
+                M.set_material_instance_vector_parameter_value(inst,"Tint",u.LinearColor(*tone,1))
                 M.update_material_instance(inst)
                 save(inst)
             sk.set_material(j, load(target))

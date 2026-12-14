@@ -205,6 +205,14 @@ def approach():
             clock=f if delivery else 444+f
             h=.91*min(1.,.046+.48*(clock-68)/24)
             row["Wisp"]=(hot[0]-.008,hot[1],hot[2]+.042+h/2,0,0,0,.79,.74,h)
+        if delivery:
+            # Supper lifts a box rolled 180 about X. Carry the same orientation
+            # through the roll about carrier Y, including its elastic rebound.
+            for item in ("Carton","Crease","Seven","Slice","Spill"):
+                x,y,z,_,pitch,_=row[item]
+                if item=="Crease": y-=.328
+                row[item]=(x,y,z,180,pitch-180,0)
+            for item in ("Stretch","Fold","Frill"):row[item]=row["Spill"]
         rows.append(row)
     obj = {k: np.array([row[k] for row in rows]) for k in rows[0]}
     for k, v in obj.items():

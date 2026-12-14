@@ -67,6 +67,28 @@ for i in range(6):
     a = i * pi / 3
     o = tray + 0.024 * (X * cos(a) + Y * sin(a))
     c(o + 0.003 * Z, o + 0.004 * Z, 0.002, "Frame", 8)
+# Oil witness, embossed pressure limits, replaceable inspection plate.
+band((3.181,-.305,.9501),X,Y,.185,.319,.021,.002,.003,"Cast")
+for y in (-.406,-.312,-.210):
+    o=V((3.052,y,.870))
+    hoop(o,Y,Z,.012,.0018,"Black")
+    spindle(o,-X,[(0,.011),(.003,.01),(.003,.008),(.005,.008)],"BrushedMetal",28)
+    c(o-.005*X,o-.0056*X,.005,"Cast",6)
+    b((3.046,y,.87),(.001,.010,.002),"Ochre")
+for j in range(6):
+    b((3.085,-.305,.827+.005*j),(.006,.262,.002),"Steel")
+for j,r in enumerate((.034,.038,.044)):hoop(cap+Z*.011,X,Y,r,.0011,"Zinc" if j==0 else "Steel")
+for h,r in ((.064,.028),(.066,.026),(.069,.013)):hoop(cap+Z*h,X,Y,r,.00085,"Frame")
+flat("RETURN",(cap.x,cap.y,1.020),.005,.032,"Black")
+plaque((3.213,-.37,.951),X,Y,.043,.119,.006,.002,"Frame")
+plaque((3.213,-.37,.952),X,Y,.037,.105,.004,.001,"Zinc")
+flat("V-04",(3.213,-.339,.953),.007,.028,"Black")
+flat("70 BAR",(3.213,-.352,.953),.006,.029,"Black")
+for j in range(8):
+    b((3.213,-.375-.004*j,.953),(.028 if j%3==0 else .019,.001,.00032),"Frame")
+for j in range(4):
+    q=tray+X*.038+Y*(.014-j*.012)
+    c(q,q+Z*.0009,.0019,"Teal" if j else "Ochre")
 part("ServiceRail", 0.00032)
 p = tray + Z * 0.003
 spindle(p, Z, [(0, 0.011), (0.002, 0.013), (0.012, 0.013), (0.014, 0.011)], "Steel", 6)

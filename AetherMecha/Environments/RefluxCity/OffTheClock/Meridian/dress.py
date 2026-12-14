@@ -126,10 +126,26 @@ items = json.loads((home / "Parts.json").read_text())
 items.update(json.loads((home/"Machine.json").read_text()))
 items.update(json.loads((home/"Corridor.json").read_text()))
 items.update(json.loads((home/"Spring.json").read_text()))
-for name in ["EntryKit","Nameplate","RailSofa","SwingTray"]:
+items.update(json.loads((home/"Details.json").read_text()))
+for name in ["EntryKit","Nameplate","RailSofa","SwingTray","Bedding"]:
   for slot in load(G0+"/Residence/SM_RM_"+name).static_materials:
     mats[str(slot.material_slot_name)]=slot.material_interface
 from deck import screens
+for key in ["Kraft","Pulp","Grease","Wool","Cloth","Twine","Welt","Berry"]:
+    path=G+"/MI_Local_"+key
+    if E.does_asset_exist(path):
+        mats[key]=load(path)
+        continue
+    inst=b.dup(mats[key].get_path_name(),path)
+    paper=key in ("Kraft","Pulp","Grease")
+    values={"Repeat": 8 if paper else 4.3, "Relief scale":.19 if paper else .57,
+            "Minimum roughness": .33 if key=="Grease" else .57 if paper else .68,
+            "Roughness spread": .22 if paper else .19}
+    for param,val in values.items(): M.set_material_instance_scalar_parameter_value(inst,param,val)
+    M.update_material_instance(inst)
+    save(inst)
+    mats[key]=inst
+
 rigging(b, u, G, mats, [n[6:] for n in items])
 
 
@@ -193,6 +209,12 @@ def dress(actors, part):
         actors["RailSofa"].static_mesh_component.set_static_mesh(load(G+"/SM_RM_Sprung"))
     for n, entry in items.items():
         link={"TestStand":"SwingTray","IndexRing":"IndexRing","TestButton":"TestButton","EntryKit":"EntryKit","Nameplate":"Nameplate"}.get(n[6:])
+        if n[6:] in ("Fleet","Bruised","Receipt","Carton","Crease","LeftCatch","RightCatch","Dispatch"):
+            link=n[6:]
+        if n[6:]=="Impeller":
+            for k in range(4): actors["Fan "+str(k)].static_mesh_component.set_static_mesh(load(G+"/"+n))
+            continue
+        if n[6:]=="Bound":link="Bedding"
         if link:
             actors[link].static_mesh_component.set_static_mesh(load(G+"/"+n))
             continue
@@ -222,7 +244,7 @@ def dress(actors, part):
         shelf.light_component.set_source_height(48)
         shelf.light_component.set_intensity(3.7)
         shelf.light_component.set_light_color(u.LinearColor(.59,.74,.85,1))
-    if part == "Supper":
+    if part in ("Delivery","Supper"):
         pizza = json.loads((home / "Bake.json").read_text())
         for k, albedo, r in [
             ("Crumb", (0.772, 0.297, 0.061), 0.52),
@@ -260,6 +282,7 @@ def dress(actors, part):
         ]:
             actors[n].static_mesh_component.set_static_mesh(load(G + "/SM_RM_" + mesh))
         for n in ["Bitten", "Stretch", "Fold", "Frill"]:
+            if n=="Bitten" and part=="Delivery":continue
             a = geo(n, G + "/SM_RM_" + n, (0, 480, 26.65), folder="Practical")
             a.tags = ["Practical"]
             actors[n] = a

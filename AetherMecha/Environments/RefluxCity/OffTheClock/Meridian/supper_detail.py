@@ -65,12 +65,19 @@ def bubbles(a, lo=0.016):
         )
 
 
+def toasted_edge(theta):
+    for k in range(17):
+        t=theta-.34+k*.041
+        q=pt(t,.143+.0014*sin(13*t),.020+.002*sin(37*t))
+        disk(q,.0028+.0006*cos(k),.002,.0014,"Toast" if k%4 else "Crumb",.14)
+        if k%3==1:wire([pt(t,.125,.0179),pt(t-.017,.13,.0205),pt(t+.012,.134,.0219)],.0012,"Melt",7)
 for j in range(8):
     if j == 5:
         continue
     a = (j + 0.5) * pi / 4
     wedge(a)
     bubbles(a)
+    toasted_edge(a)
     if 2 <= j <= 4:
         toppings(a, 0.0185)
 part("Stonebaked", 0)
@@ -81,6 +88,7 @@ for bite in [False, True]:
     first = len(fab.verts)
     wedge(a, 0.041 if bite else 0.004)
     bubbles(a, 0.055)
+    toasted_edge(a)
     toppings(a, 0.0185)
     # Identical blister and toasted cheese placement on either side of contact.
     # Keep the cut edge legible from above, including a little pulled mozzarella.
