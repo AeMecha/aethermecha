@@ -96,6 +96,8 @@ To compare the cuts, keep their frame rates at 24 fps. Open the same frame in ea
 | Git revision | Improvement | Restore point |
 | --- | --- | --- |
 | [`a19d9d76`](https://github.com/AeMecha/aethermecha/commit/a19d9d76c349a9f2ad844ce2255474ca77f4d68c) | Isolated stage, camera bindings, vent guards, practical lighting and MRQ presets | `a19d9d76` |
+| [`69ddc3e5`](https://github.com/AeMecha/aethermecha/commit/69ddc3e5e700f10aaf1986f292393a374b20c63a) | [Linear reel archive, print settings, resume and cut validation](AetherMecha/Environments/RefluxCity/TheRuby/SpyderEscape/Authoring/Nightglass/README.md) | `69ddc3e5` |
+| [`5e760c0a`](https://github.com/AeMecha/aethermecha/commit/5e760c0abc087c1870fa4deedb83812f43b1d7e1) | [All 1,705 scene-linear frames in 24 reels](AetherMecha/Renders/RefluxCity/TheRuby/SensualPrime/Nightglass/Linear/) | `5e760c0a` |
 | [Release](https://github.com/AeMecha/aethermecha/tree/checkpoints/lock-nine-nightglass) | [Full motion print, matched frames and playback checks](AetherMecha/Renders/RefluxCity/TheRuby/SensualPrime/Nightglass/Review.md) | `checkpoints/lock-nine-nightglass` |
 
 ### Recording future work
