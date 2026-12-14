@@ -162,7 +162,7 @@ def approach():
             age = (f - 67) / 24
             bank = 0 if age <= 0 else 2.18 * np.sin(23 * age) * np.exp(-5.1 * age)
             rise = (
-                0 if age <= 0 else 0.027 * np.sin(23 * age) ** 2 * np.exp(-7.5 * age)
+                4.905*max(0,age*(.137-age), (age-.137)*(.192-age)) if age>0 else 0
             )
             bounce = Rot.from_euler("y", np.deg2rad(bank))
             pivot = np.array(row["Bruised"][:3])
@@ -207,28 +207,19 @@ def approach():
             if k == "Fan 0" and part != "Workshop":
                 # One broken spindle. Preserve spin-down but replace canned kicks past contact.
                 clock = np.array(stamps) + (0 if delivery else 444)
-                if delivery:
-                    rest = np.searchsorted(clock, 68)
-                    held = np.array(mech.props(mech.N + 26)["Fan 0"][3:])
-                    v[rest:, 3:] = held + 360 * np.round((v[rest, 3:] - held) / 360)
-                else:
-                    ref = mech.props(mech.N + 26)["Fan 0"][3:]
-                    v[:, 3:] = ref
-                for tick, amount in [
-                    (77, 13),
-                    (100, 21),
-                    (141, 9),
-                    (183, 8),
-                    (315, 17),
-                    (340, 10),
-                    (372, 18),
-                    (400, 24),
-                    (444, 6),
-                ]:
-                    v[:, 5] += amount * (
-                        smooth((clock - tick + 1) / 3)
-                        - 0.82 * smooth((clock - tick - 2) / 6)
-                    )
+                # Freeze the spindle in mount space, not in world yaw. The
+                # housing rocks on impact and each failed start hits a stop.
+                d=np.zeros_like(clock,dtype=float)
+                for tick,amount in [(76,22),(82,8),(99,19),(141,9),(182,8),(314,17),(340,10),(372,18),(399,25),(404,8),(446,20),(451,12)]:
+                    d+=amount*(smooth((clock-tick+1)/3)-.96*smooth((clock-tick-2)/5))
+                age=np.maximum(0,(clock-67)/24)
+                bank=np.where(clock<99,2.18*np.sin(23*age)*np.exp(-5.1*age),0)
+                held = np.array(mech.props(mech.N + 26)["Fan 0"][3:])
+                rest=clock>=68
+                # Unreal pitch and roll have opposite sign to the solver.
+                rotation=Rot.from_euler("y",bank[:,None],degrees=True)*Rot.from_euler("xyz",held*[-1,-1,1],degrees=True)*Rot.from_euler("z",d[:,None],degrees=True)
+                applied=rotation.as_euler("xyz",degrees=True)*[-1,-1,1]
+                v[rest,3:]=applied[rest]+360*np.round((v[rest,3:]-applied[rest])/360)
     stroke = wave(12.86, 12.96, 13.04, 13.19) if delivery else t * 0
     xform("Release", xyz(-199.8, 279.7 + stroke * 0.87, 115))
     vis = {
@@ -951,7 +942,11 @@ def blocking(jay):
         lean+=weight*(pitch*.74-lean)
         nod-=7.1*beat(6.63,.31)
         look-=17*beat(6.83,.47)
-        tilt+=drive*donor.sway*.72
+        tilt+=drive*donor.sway*.55
+        lean+=4.85*drive+2.4*beat(7.33,.48)+1.42*beat(13.94,.45)-.98*beat(12.6,.45)
+        nod-=2.1*drive
+        # Change heading through the shoulders before the loaded boot pivots.
+        look += 0.36*(np.interp(t+.18,t,yaw)-yaw)
     elif not jay and part=="Supper":
         weight=wave(10,10.3,10.48,11.12)
         lean+=weight*(.92*pitch-lean)
@@ -1031,6 +1026,8 @@ def bake(jay):
     tracks[hips] = np.c_[p + fk("Root")[1].inv().apply(h) * 0.01, q.as_quat()]
     cache.clear()
     back = drive * (0.8 * donor.shoulder - 0.77 * donor.hip)
+    if part=="Delivery" and not jay:
+        back+=drive*(.18*donor.shoulder-.06*donor.hip)
     if part=="Workshop" and not jay:
         back+=-6.5*wave(10.52,11.38,11.89,12.55)+5*beat(14,.5)+3.3*beat(16.98,.31)
     for seg, f in [("Spine", 0.48), ("Chest", 0.32), ("UpperChest", 0.20)]:
@@ -1140,11 +1137,12 @@ def bake(jay):
                     palm += waveoff * 17
             if part == "Delivery":
                 free = wave(5.36 + .075*sg, 6.66 + .075*sg, 25, 26)
+                arm_lag = np.interp(t-.051,t,donor.arms[sidecode][:,1]-6)
                 pos = xyz(
                     sg * (24+1.5*beat(6.42,.35)) + drive * (donor.arms[sidecode][:, 0] - sg * 26) * 0.74,
-                    6.2 + 16.9*beat(6.54,.40) + drive * (donor.arms[sidecode][:, 1] - 6) * 0.84,
+                    6.2 + 19.3*beat(6.54,.40) + drive * (3.6+arm_lag * 1.12),
                     hipheight
-                    - 2.1
+                    + 1.1 + drive*(.82+.0019*arm_lag**2)
                     + drive * (donor.arms[sidecode][:, 2] - 2) * 0.78
                     + 3 * beat(6.48, 0.49),
                 )
@@ -1313,7 +1311,7 @@ def bake(jay):
         if not jay and part == "Delivery":
             loose = free * (1 - reach if not l else 1)
             # Back of hand faces out, thumb leading, wrist trails forearm.
-            pendulum = 0.46 * drive * donor.arms[sidecode][:, 1]
+            pendulum = 0.62 * drive * np.interp(t-.08,t,arm_lag)
             fall = (
                 rot("x", pendulum + 9 + 10 * beat(6.59, 0.49))
                 * rot("z", -sg * 7)
@@ -1346,6 +1344,8 @@ def bake(jay):
             if not l:
                 articulated.append(("release", reach))
             force = 0.28 * curl + (0.51*test if not l else 0.55*gaussian_filter1d(np.minimum(1,np.abs(np.gradient(ring))*0.6),1.4)) + (0.42*reach if not l else 0)
+        if not jay and part=="Delivery":
+            force+=loose*(.24*drive+.13*drive*np.tanh(arm_lag/11)+.31*beat(6.9,.45))
         tool=part=="Workshop" and not jay and not l
         if tool:
             working,fist=work.grasp(t,wave)
@@ -1629,6 +1629,7 @@ def bake(jay):
                 if not l:
                     pole=blend(pole,xyz(.93*sg,-.19,-1),step(24.38,25.15))
             if part=="Delivery":
+                pole=blend(pole,xyz(sg*.38,-1,-.3),loose)
                 pole=blend(pole,xyz(sg*1.17,-.76,-.25),wave(5.13,5.9,6.34,7.12))
         ik(n + "UpperArm", n + "LowerArm", n + "Hand", wrist, pole)
         replace(n + "Hand", rr)

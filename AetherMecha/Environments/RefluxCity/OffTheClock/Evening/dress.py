@@ -124,6 +124,7 @@ for n in b.E.list_assets(source_map, recursive=False):
             mats[str(slot.material_slot_name)] = slot.material_interface
 items = json.loads((home / "Parts.json").read_text())
 items.update(json.loads((home/"Machine.json").read_text()))
+items.update(json.loads((home/"Corridor.json").read_text()))
 from deck import screens
 rigging(b, u, G, mats, [n[6:] for n in items])
 
@@ -172,7 +173,7 @@ def dress(actors, part):
             actors[name].light_component.set_light_color(u.LinearColor(*col, 1))
     actors["DeskLife"].static_mesh_component.set_static_mesh(load(G + "/SM_RM_Writing"))
     for n, entry in items.items():
-        if n[6:] == "Writing":
+        if n[6:] == "Writing" or (n.endswith("PipeGallery") and part not in ("Delivery","Supper")):
             continue
         a = geo(
             n[6:], G + "/" + n, [100 * v for v in entry["pivot"]], folder="Practical"
@@ -266,6 +267,10 @@ def dress(actors, part):
             80,
             378,
         )
+        light("Return grating",(-524,503,167),(-365,579,126),(.23,.57,.65),16,29,11,330)
+        light("Gallery hood",(-391,639,249),(-284,566,84),(.46,.38,.27),13,51,9,284)
         for a in A.get_all_level_actors():
-            if a.get_actor_label() == "East return":
+            if a.get_actor_label() in ("Return grating","Gallery hood"):
+                a.light_component.set_volumetric_scattering_intensity(.87)
+            if a.get_actor_label() in ("East return","Return grating","Gallery hood"):
                 a.tags = ["Practical"]
