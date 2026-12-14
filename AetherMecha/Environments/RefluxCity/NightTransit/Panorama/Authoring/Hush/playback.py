@@ -81,10 +81,12 @@ def inspect(p, frames):
 def main():
     orig = E.parent / "KiKi/Performance.mp4"
     results = {"Source": inspect(orig, hi - lo)}
-    for film in ("Performance",):
-        short = False
+    for film in ("Performance","Comparison","Hush"):
+        short = film == "Hush"
         results[film] = inspect(E / (film + ".mp4"), 192 if short else hi - lo)
-        if not short:
+        if short:
+            assert results[film]["aac"] == inspect(E.parent / "KiKi/KiKi.mp4",192)["aac"]
+        else:
             assert results[film]["aac"] == results["Source"]["aac"]
     rec = audio(HERE.parents[2] / "RecordedExchange/Source/RecordedExchange.wav")
     x = audio(E / "Performance.mp4")[: 1000 * (hi - lo)]

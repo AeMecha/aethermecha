@@ -20,7 +20,7 @@ for job in "$@"; do
   read -r part count < <(awk -v job="$job" '$1 == job {print $2, $3}' "$here/jobs.txt")
   map=$folder/L_$part
   seq=$folder/LS_$part
-  case "$job" in Wide*|Pane*|Close*|Medium*) seq=$folder/LS_${job%Path} ;; esac
+  case "$job" in Lines) seq=$folder/LS_Wide ;; Wide*|Pane*|Close*|Medium*) seq=$folder/LS_${job%Path} ;; esac
   case "$job" in
     *Path) flags+=('-ini:Engine:[/Script/Engine.RendererSettings]:r.RayTracing=True' '-ini:Engine:[SystemSettings]:r.PathTracing=1' '-ini:Engine:[SystemSettings]:r.Shadow.Virtual.Enable=0' '-ini:Engine:[SystemSettings]:r.Lumen.DiffuseIndirect.Allow=0' '-ini:Engine:[SystemSettings]:r.Lumen.Reflections.Allow=0') ;;
   esac
