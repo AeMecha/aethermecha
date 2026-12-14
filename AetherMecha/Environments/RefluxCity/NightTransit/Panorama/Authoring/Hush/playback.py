@@ -81,11 +81,13 @@ def inspect(p, frames):
 def main():
     orig = E.parent / "KiKi/Performance.mp4"
     results = {"Source": inspect(orig, hi - lo)}
-    for film in ("Performance","Comparison","Hush"):
+    for film in ("Performance", "Comparison", "Hush"):
         short = film == "Hush"
         results[film] = inspect(E / (film + ".mp4"), 192 if short else hi - lo)
         if short:
-            assert results[film]["aac"] == inspect(E.parent / "KiKi/KiKi.mp4",192)["aac"]
+            assert (
+                results[film]["aac"] == inspect(E.parent / "KiKi/KiKi.mp4", 192)["aac"]
+            )
         else:
             assert results[film]["aac"] == results["Source"]["aac"]
     rec = audio(HERE.parents[2] / "RecordedExchange/Source/RecordedExchange.wav")
@@ -99,7 +101,9 @@ def main():
         lag = int(correlation_lags(len(a), len(b))[np.argmax(correlate(a, b))])
         results["lagSamplesAt24kHz"].append(lag)
     print(
-        results["lagSamplesAt24kHz"], results["Performance"]["streams"], results["Source"]["aac"]
+        results["lagSamplesAt24kHz"],
+        results["Performance"]["streams"],
+        results["Source"]["aac"],
     )
     assert max(map(abs, results["lagSamplesAt24kHz"])) <= 1
     bounds = y.reshape(-1, 1000)

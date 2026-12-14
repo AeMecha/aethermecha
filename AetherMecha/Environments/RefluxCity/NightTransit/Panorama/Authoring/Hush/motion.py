@@ -12,10 +12,27 @@ cv2.setNumThreads(1)
 B = RAW.parent / "Hush"
 E = OUT.parent / "Hush"
 lo, hi = 716, 922
+take = os.environ.get("HUSH_TAKE", "Return")
+assert take in ("Lines", "Return")
+
+
+def texture(image, frame):
+    """From Undercurrent. Stable emulsion with a weaker changing layer.
+    Confine the sub-code-value texture to the mid tones of the display print.
+    """
+    size = image.shape[:2]
+    base = np.random.default_rng(10408).standard_normal(size, dtype="f")
+    fine = np.random.default_rng(10408 + frame).standard_normal(size, dtype="f")
+    y = image.astype("f")
+    luma = (y @ np.array([0.2126, 0.7152, 0.0722], dtype="f")) / 255
+    strength = np.sqrt(np.clip(4 * luma * (1 - luma), 0, 1))
+    return np.clip(
+        y + ((base * 0.67 + fine * 0.41) * strength)[..., None] + 0.5, 0, 255
+    ).astype("uint8")
 
 
 def process(f):
-    c, h = read(B / "Lines" / f"{f:06}.exr")
+    c, h = read(B / take / f"{f:06}.exr")
     assert (
         c.shape == (900, 1600, 3)
         and np.isfinite(c).all()
@@ -25,6 +42,8 @@ def process(f):
         int(h["unreal/aa/" + s + "SampleCount"]) for s in ("spatial", "temporal")
     ] == [1, 5]
     a = print_frame(c, 0.8, c.shape[1] / 1920)
+    if take == "Return":
+        a = texture(a, f)
     assert cv2.imwrite(
         str(B / "Print" / f"{f:06}.png"),
         a[:, :, ::-1],
@@ -41,6 +60,7 @@ def develop():
     delta = np.abs(np.diff(contact, axis=0)).mean(axis=(1, 2, 3))
     assert delta.min() > 0
     review = {
+        "take": take,
         "rangeInclusive": [lo, hi - 1],
         "fps": 24,
         "dimensions": [1600, 900],
@@ -51,6 +71,9 @@ def develop():
             int(i) + lo + 1: float(delta[i]) for i in np.argsort(-delta)[:8]
         },
     }
+    # A first frame that combines two angles would split the jump across two frames.
+    assert set(np.argsort(-delta)[:2] + lo + 1) == {798, 882}
+    assert sorted(delta)[-3] < sorted(delta)[-2] * 0.20
     print(review, flush=True)
     (HERE / "Performance.json").write_text(json.dumps(review, indent=2))
 

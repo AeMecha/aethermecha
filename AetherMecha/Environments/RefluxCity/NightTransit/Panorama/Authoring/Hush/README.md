@@ -21,7 +21,7 @@ For print development use Python with OpenEXR, NumPy, SciPy, OpenCV and Pillow. 
 
 ## Stage B • At the return arches
 
-[Passenger pressings](Coachworks.blend) are grouped by fitting location. SM_RM_Pressings replaces the outer skin on each moving coach. SM_RM_Crown and SM_RM_Bogies attach at its origin. Roof louvers, fan guards and coupler bellows are fixed scenic parts. The bogies ride with the cars and have no separately driven axles in this excerpt. The Azure Gate driving unit keeps its shell, helmeted pilot, instrument panel, headlights and running animation. Its old SceneColor windshield has no background sample in the Path Tracer. Only L_Crossing overrides that material slot with the existing TransitLaminate from the Abyss study.
+[Passenger pressings](Coachworks.blend) are grouped by fitting location. SM_RM_Pressings replaces the outer skin on each moving coach. SM_RM_Crown and SM_RM_Bogies attach at its origin. Roof louvers, fan guards and coupler bellows are fixed scenic parts. The bogies ride with the cars and have no separately driven axles in this excerpt. The Azure Gate driving unit keeps its shell, helmeted pilot, instrument panel, headlights and running animation. Its old SceneColor windshield has no background sample in the Path Tracer. L_Crossing and its motion copy L_Return override that material slot with the existing TransitLaminate from the Abyss study.
 
 [The break room](Transom.blend) hangs in the middle arch of the reused hall. Window blinds interrupt the Night Market returns. The one working pendant lights a little counter. The camera can see both the occupied recess and the empty opening next to it. The gallery light and its cooler reflection stay at fixed points along the track.
 
@@ -33,3 +33,22 @@ For print development use Python with OpenEXR, NumPy, SciPy, OpenCV and Pillow. 
     python printroom.py B
 
 Both stills are at frame 826. Open L_Crossing with LS_Close or LS_Medium and the corresponding Path preset. LS_Crossing is the original cut timing on this map. The material overrides belong to this level. The close angle studies the shoulder of the carriage and the medium angle shows the whole approach.
+
+## Stage C • The last shift
+
+Open `/Game/AetherMecha/Cinematics/RefluxCity/NightTransit/Panorama/Hush/L_Return` and `LS_Return`. Play frames 716–921 inclusive at 24 fps. MRQ_Return renders the full excerpt. Start at 716, since rendering only the cut at 798 with centered temporal samples mixed both angles on that frame. Rendering the three shots together resolved it. MRQ_ReturnPath is the 31 mm comparison print at 826. See the [review](../../../../../../Renders/RefluxCity/NightTransit/UpperLine/Hush/Review.md).
+
+The middle angle uses a small inward move and an instance of the transom room in the sightline of the market. The adjacent gallery remains dark. The original entry and exit close-ups are preserved. The prior locked 26 mm take is saved at `f82912dc` with L_Coach, LS_Wide, MRQ_Lines and the Lines archives. The selected take uses all the exterior fittings from L_Crossing. The first and second studies remain independently available at `d5cca6fd` and `feabbc00`.
+
+    bash run.sh return_window.py
+    bash run.sh validate.py
+    python3 mrq.py Return ReturnPath
+    python printroom.py C
+    python motion.py
+    python deliver.py
+    python playback.py
+    python archive.py
+
+Each level is forked once. To carry a change to an earlier level forward after the fork, update its dependent level explicitly. Further runs load the existing levels. The import steps select the FBX modules for their stage only. The render jobs restore their process-specific settings on exit. The linear motion archives contain frame-numbered EXRs beneath Return/ or Lines/ in [Linear/Reel](../../../../../../Renders/RefluxCity/NightTransit/UpperLine/Hush/Linear/Reel/). Unpack the three Return archives to Saved/MovieRenders/Hush to redevelop without rendering. Run the final steps from motion.py through playback.py. The alternate uses HUSH_TAKE=Lines. Use a separate worktree to keep new exports independent.
+
+The finish reuses Warmth for both prints and motion. The final Return pair adds fine midtone grain after the display transform. Diffusion, warm halation and local contrast happen in linear space. There is no global exposure animation or sound remix. [Metadata](Print.json), [motion scan](Performance.json), [binding and mesh report](Validation.json) and [audio checks](Playback.json) are stored alongside these scripts.
