@@ -149,6 +149,7 @@ These build on `68a4a53f`. The original Stage C levels and reels remain in Perfo
 | [`0ff9d20c`](https://github.com/AeMecha/aethermecha/commit/0ff9d20cb0d0495ee86de5fcedc8b5ccd3ec0087) | [Impact, rise, foot plants, door and two new recordings](AetherMecha/Renders/RefluxCity/OffTheClock/Refinement/Delivery_compare.jpg) | `checkpoints/off-the-clock-refinement-b` |
 | [`18b412d5`](https://github.com/AeMecha/aethermecha/commit/18b412d5fc5c80b206f9d5f5600b9f98b3b536ff) | [Carton, lid, two-part cheese transfer and bite](AetherMecha/Renders/RefluxCity/OffTheClock/Refinement/Supper_compare.jpg) | `checkpoints/off-the-clock-refinement-c` |
 | [Pass D](https://github.com/AeMecha/aethermecha/tree/checkpoints/off-the-clock-refinement-d) | [Continuous 96.5-second film, switch grip, final balance and render checks](AetherMecha/Renders/RefluxCity/OffTheClock/Refinement/Review.md) | `checkpoints/off-the-clock-refinement-d` |
+| [Performance polish](https://github.com/AeMecha/aethermecha/tree/checkpoints/off-the-clock-polish-v1) | [Dark brown groom, contact poses, transferred stride, drone and dinner timing, twelve clips and matched comparisons](AetherMecha/Renders/RefluxCity/OffTheClock/Polish/Review.md) | `checkpoints/off-the-clock-polish-v1` |
 
 ### Recording future work
 

@@ -1,0 +1,249 @@
+from salvage import rigging
+
+F = G
+E = b.E
+L = u.MaterialEditingLibrary
+tools = b.TOOLS
+src = home / "Source"
+
+
+def asset(name, kind, factory):
+    path = F + "/" + name
+    return (
+        u.load_asset(path)
+        if E.does_asset_exist(path)
+        else tools.create_asset(name, F, kind, factory())
+    )
+
+
+def save(obj):
+    assert E.save_loaded_asset(obj, False), obj.get_path_name()
+
+
+def nested(struct, field, values):
+    part = struct.get_editor_property(field)
+    for k, v in values.items():
+        part.set_editor_property(k, v)
+    struct.set_editor_property(field, part)
+
+
+def materials():
+    name = "M_DarkWalnut"
+    m = asset(name, u.Material, u.MaterialFactoryNew)
+    L.delete_all_material_expressions(m)
+    m.set_editor_property("shading_model", u.MaterialShadingModel.MSM_HAIR)
+    m.set_editor_property("used_with_hair_strands", True)
+
+    def node(cls, x, y):
+        return L.create_material_expression(m, cls, x, y)
+
+    attr = node(u.MaterialExpressionHairAttributes, -620, 30)
+
+    def ramp(dark, light, y, property):
+        blend = node(u.MaterialExpressionLinearInterpolate, -190, y)
+        for j, (value, pin) in enumerate(((dark, "A"), (light, "B"))):
+            n = node(
+                u.MaterialExpressionConstant3Vector
+                if isinstance(value, tuple)
+                else u.MaterialExpressionConstant,
+                -500,
+                y + 80 * j,
+            )
+            if isinstance(value, tuple):
+                n.constant = u.LinearColor(*value, 1)
+            else:
+                n.r = value
+            assert L.connect_material_expressions(n, "", blend, pin)
+        assert L.connect_material_expressions(attr, "Seed", blend, "Alpha")
+        assert L.connect_material_property(blend, "", property)
+
+    ramp(
+        (0.027, 0.010, 0.005),
+        (0.115, 0.044, 0.017),
+        0,
+        u.MaterialProperty.MP_BASE_COLOR,
+    )
+    ramp(0.428, 0.584, 240, u.MaterialProperty.MP_ROUGHNESS)
+    n = node(u.MaterialExpressionConstant, -160, 470)
+    n.r = 0.021
+    assert L.connect_material_property(n, "", u.MaterialProperty.MP_SPECULAR)
+    L.recompile_material(m)
+    save(m)
+    hidden = asset("M_CloudCardMask", u.Material, u.MaterialFactoryNew)
+    L.delete_all_material_expressions(hidden)
+    hidden.set_editor_property("blend_mode", u.BlendMode.BLEND_MASKED)
+    hidden.set_editor_property("used_with_skeletal_mesh", True)
+    n = L.create_material_expression(hidden, u.MaterialExpressionConstant)
+    n.r = 0
+    assert L.connect_material_property(n, "", u.MaterialProperty.MP_OPACITY_MASK)
+    L.recompile_material(hidden)
+    save(hidden)
+    return m, hidden
+
+
+def load_groom(mesh, mat):
+    name = "GR_Jay_Collar"
+    if not E.does_asset_exist(F + "/" + name):
+        task = u.AssetImportTask()
+        task.filename = str(src / (name + ".abc"))
+        task.destination_path = F
+        task.destination_name = name
+        task.automated = True
+        task.save = True
+        task.factory = u.HairStrandsFactory()
+        task.options = u.GroomImportOptions()
+        cv = u.GroomConversionSettings()
+        cv.set_editor_property("rotation", u.Vector())
+        cv.set_editor_property("scale", u.Vector(1, 1, 1))
+        task.options.set_editor_property("conversion_settings", cv)
+        tools.import_asset_tasks([task])
+    groom = u.load_asset(F + "/" + name)
+    assert groom
+    slots = list(groom.get_editor_property("hair_groups_materials"))
+    slot = slots[0] if slots else u.HairGroupsMaterial()
+    slot.set_editor_property("material", mat)
+    groom.set_editor_property("hair_groups_materials", [slot])
+    save(groom)
+    return groom
+
+
+mat = (
+    load(G + "/M_DarkWalnut")
+    if E.does_asset_exist(G + "/M_DarkWalnut")
+    else materials()[0]
+)
+fresh = (
+    load(G + "/GR_Jay_Collar")
+    if E.does_asset_exist(G + "/GR_Jay_Collar")
+    else load_groom(None, mat)
+)
+mats = {}
+for n in b.E.list_assets(source_map, recursive=False):
+    if "SM_RM_" in n:
+        for slot in load(n).static_materials:
+            mats[str(slot.material_slot_name)] = slot.material_interface
+items = json.loads((home / "Parts.json").read_text())
+rigging(b, u, G, mats, [n[6:] for n in items])
+
+
+def dress(actors, part):
+    for k, a in list(actors.items()):
+        if a.actor_has_tag("Practical"):
+            A.destroy_actor(a)
+            del actors[k]
+    # Set-specific practical spill. Leave the cut, exposure and all house decorations alone.
+    for label, gain in [
+        ("Inspection harness", 0.71),
+        ("Bench task return", 0.77),
+        ("Probe", 0.68),
+        ("Door phone", 0.66),
+        ("Service landing", 0.86),
+        ("Lintel", 0.82),
+    ]:
+        if label in actors:
+            lamp = actors[label].light_component
+            lamp.set_intensity(lamp.get_editor_property("intensity") * gain)
+    if part == "Delivery":
+        for k, gain in [
+            ("Garage opening", 0.49),
+            ("Out of frame bulkhead", 0.65),
+            ("Door phone", 0.57),
+        ]:
+            if k in actors:
+                lamp = actors[k].light_component
+                lamp.set_intensity(gain * lamp.get_editor_property("intensity"))
+    hair = actors["Jay full hair"].get_component_by_class(u.GroomComponent)
+    hair.set_groom_asset(fresh)
+    hair.set_material(0, mat)
+    for name, col in [
+        ("Remote monitor", (0.52, 0.61, 0.88)),
+        ("Desk hood", (0.33, 0.51, 0.74)),
+    ]:
+        if name in actors:
+            actors[name].light_component.set_light_color(u.LinearColor(*col, 1))
+    actors["DeskLife"].static_mesh_component.set_static_mesh(load(G + "/SM_RM_Writing"))
+    for n, entry in items.items():
+        if n[6:] == "Writing":
+            continue
+        a = geo(
+            n[6:], G + "/" + n, [100 * v for v in entry["pivot"]], folder="Practical"
+        )
+        a.tags = ["Practical"]
+        actors[n[6:]] = a
+    if part == "Supper":
+        pizza = json.loads((home / "Bake.json").read_text())
+        for k, albedo, r in [
+            ("Crumb", (0.772, 0.297, 0.061), 0.52),
+            ("Toast", (0.50, 0.142, 0.035), 0.459),
+            ("Dough", (0.81, 0.417, 0.133), 0.6),
+            ("Char", (0.19, 0.041, 0.009), 0.56),
+            ("Salami", (0.475, 0.042, 0.012), 0.29),
+            ("Melt", (0.893, 0.508, 0.144), 0.346),
+            ("Mozza", (0.904, 0.533, 0.171), 0.337),
+            ("Butter", (0.951, 0.704, 0.329), 0.31),
+            ("AmberOil", (0.676, 0.273, 0.036), 0.167),
+        ]:
+            path = G + "/MI_Baked" + k
+            if not b.E.does_asset_exist(path):
+                m = b.dup(G0 + "/MI_Cloth", path)
+                M.set_material_instance_vector_parameter_value(
+                    m, "Albedo", b.COLOR(*albedo, 1)
+                )
+                for parameter, val in [
+                    ("Repeat", 12.5),
+                    ("Minimum roughness", r),
+                    ("Metal", 0.0),
+                    ("Roughness spread", 0.215),
+                    ("Relief scale", 0.248),
+                ]:
+                    M.set_material_instance_scalar_parameter_value(m, parameter, val)
+                M.update_material_instance(m)
+                b.save(m)
+            mats[k] = load(path)
+        rigging(b, u, G, mats, [n[6:] for n in pizza])
+        for n, mesh in [
+            ("Seven", "Stonebaked"),
+            ("Slice", "Eighth"),
+            ("Spill", "Peel"),
+        ]:
+            actors[n].static_mesh_component.set_static_mesh(load(G + "/SM_RM_" + mesh))
+        for n in ["Bitten", "Stretch"]:
+            a = geo(n, G + "/SM_RM_" + n, (0, 480, 26.65), folder="Practical")
+            a.tags = ["Practical"]
+            actors[n] = a
+    if part == "Workshop":
+        for k in ["Console", "Bench"]:
+            a = A.duplicate_actor(actors[k])
+            a.set_actor_label(k + "Idle")
+            a.tags = ["Practical"]
+            a.static_mesh_component.set_material(0, load(G0 + "/M_" + k))
+            actors[k + "Idle"] = a
+    if part == "Neutral":
+        for a in actors.values():
+            if isinstance(a, u.Light):
+                a.light_component.set_intensity(0)
+        for i, loc in enumerate([(-61, -105, 185), (72, -15, 187)]):
+            light(
+                "Check " + str(i),
+                loc,
+                (20, -53, 120),
+                (0.98, 0.98, 0.98),
+                19,
+                80,
+                80,
+                230,
+            )
+    if part in ("Delivery", "Supper"):
+        light(
+            "East return",
+            (109, 681, 224),
+            (-112, 579, 104),
+            (0.155, 0.36, 0.65),
+            24,
+            18,
+            80,
+            378,
+        )
+        for a in A.get_all_level_actors():
+            if a.get_actor_label() == "East return":
+                a.tags = ["Practical"]
