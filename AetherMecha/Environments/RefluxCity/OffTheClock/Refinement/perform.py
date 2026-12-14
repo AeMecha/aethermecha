@@ -29,6 +29,9 @@ def foot_plant(side):
                 mid = t[j]
         x, y, angle = (np.interp(mid, t, v) for v in (xy[:, 0], xy[:, 1], yaw))
         r = np.deg2rad(angle)
+        if part == "Delivery" and h in (-1, 0):
+            x, y, angle = (264, 13, -23) if sign == 1 else (262, 9, -24)
+            r = np.deg2rad(angle)
         anchors.append([x + sign * 11 * np.cos(r), y + sign * 11 * np.sin(r), angle])
     anchors = np.asarray(anchors)
     j = np.clip(np.searchsorted(strikes, steps, side="right") - 1, 0, len(anchors) - 2)
@@ -36,8 +39,8 @@ def foot_plant(side):
     w = blend(anchors[j], anchors[j + 1], smooth(swing))
     d = w[:, :2] - xy
     r = np.deg2rad(yaw)
-    dx = sign * np.clip(sign * (d[:, 0] * np.cos(r) + d[:, 1] * np.sin(r)), 6.8, 21)
-    dy = np.clip(-d[:, 0] * np.sin(r) + d[:, 1] * np.cos(r), -25, 26)
+    dx = d[:, 0] * np.cos(r) + d[:, 1] * np.sin(r)
+    dy = -d[:, 0] * np.sin(r) + d[:, 1] * np.cos(r)
     return np.c_[dx, dy], np.clip(w[:, 2] - yaw, -24, 24), np.sin(np.pi * swing) ** 1.4
 
 
@@ -95,18 +98,33 @@ def approach():
     delivery = part == "Delivery"
     # At most 1/8 frame per sample during the roll, including all four fan rotations.
     stamps = sorted(
-        set(range(N)) | ({42 + i / 8 for i in range(201)} if delivery else set())
+        set(range(N)) | ({33 + i / 8 for i in range(273)} if delivery else set())
     )
     rows = []
     for f in stamps:
         k = max(0, f - 42) if delivery else 0 if part == "Workshop" else 110 + f
         row = mech.props(mech.N + k)
+        if delivery and f < 42:
+            # Follow the same trajectory through the previous cut and into the bumper hit.
+            for n, z in row.items():
+                if n not in (
+                    "Space",
+                    "Trackball",
+                    "TestButton",
+                    "IndexRing",
+                    "Wisp",
+                ) and not n.startswith("Shutter"):
+                    row[n] = (
+                        z[0],
+                        z[1] + min(12, 42 - f) * 4.25 / 24,
+                        z[2] + min(12, 42 - f) * 0.34 / 24,
+                        *z[3:],
+                    )
+
         for j in range(mech.count):
             x, y, z, r = mech.shutter(
                 j,
-                mech.ease((f / 24 - 13.04) / 1.95)
-                if delivery
-                else float(part == "Supper"),
+                mech.ease((f - 326) / 39) if delivery else float(part == "Supper"),
             )
             row["Shutter %02d" % j] = (x, y, z, np.rad2deg(r), 0, 0)
         rows.append(row)
@@ -114,13 +132,33 @@ def approach():
     for k, v in obj.items():
         v[:, :3] *= 100
         if k.startswith("Fan "):
-            # Keep a dying motor kicking against the crumpled guard on the reveal.
+            v[:, 3:] = np.rad2deg(np.unwrap(np.deg2rad(v[:, 3:]), axis=0))
             if k == "Fan 0" and part != "Workshop":
-                for start in [351, 372, 405, 431] if delivery else [4, 33, 65, 134]:
-                    w = 19 * smooth((np.array(stamps) - start) / 4) - 14 * smooth(
-                        (np.array(stamps) - start - 4) / 5
+                # One broken spindle. Preserve spin-down but replace canned kicks past contact.
+                clock = np.array(stamps) + (0 if delivery else 444)
+                if delivery:
+                    rest = np.searchsorted(clock, 68)
+                    v[rest:, 3:] = v[rest, 3:]
+                else:
+                    ref = mech.props(mech.N + 26)["Fan 0"][3:]
+                    v[:, 3:] = ref
+                for tick, amount in [
+                    (77, 13),
+                    (100, 21),
+                    (141, 9),
+                    (183, 8),
+                    (315, 17),
+                    (340, 10),
+                    (372, 18),
+                    (400, 24),
+                    (444, 6),
+                ]:
+                    v[:, 5] += amount * (
+                        smooth((clock - tick + 1) / 3)
+                        - 0.82 * smooth((clock - tick - 2) / 6)
                     )
-                    v[:, 5] += w
+    stroke = wave(12.86, 12.96, 13.04, 13.19) if delivery else t * 0
+    xform("Release", xyz(-199.8, 279.7 + stroke * 0.87, 115))
     vis = {
         "Fleet": [(0, True), (55, False)],
         "Bruised": [(0, False), (55, True)],
@@ -510,12 +548,13 @@ def blocking(jay):
             [
                 (0, 257, -6, -44),
                 (6.22, 257, -6, -44),
-                (6.91, 253, 10, -8),
-                (7.53, 250, 47, 11),
+                (6.8, 264, 5, -36),
+                (7.2, 264, 16, -15),
+                (7.65, 250, 47, 26),
                 (8.14, 237, 85, 46),
                 (9.52, 107, 132, 63),
                 (11, -46, 193, 71),
-                (12.3, -170, 229, 22),
+                (12.14, -158, 225, 47),
                 (12.69, -188, 235, 0),
                 (13.27, -188, 235, 0),
                 (13.94, -149, 231, -68),
@@ -525,8 +564,8 @@ def blocking(jay):
                 (18.5, 0, 424, 0),
             ]
         )
-        stand = step(6.28, 7.1)
-        reach = wave(12.22, 12.94, 13.11, 13.49)
+        stand = step(6.47, 7.25)
+        reach = wave(12.27, 12.85, 13.19, 13.72)
         look = key(
             (0, 7),
             (2.28, 0),
@@ -550,7 +589,8 @@ def blocking(jay):
             - 11 * reach
             - 20 * step(15.09, 17.7)
         )
-        lean = 10 - 6 * stand + 16 * beat(6.58, 0.45) + 6 * step(17, 18)
+        look += 13 * beat(7.43, 0.39) - 18 * beat(11.91, 0.33) - 15 * beat(13.28, 0.27)
+        lean = 10 - 6 * stand + 22 * beat(6.54, 0.422) + 6 * step(17, 18)
         smile = 0.1 - 0.06 * step(2.3, 2.91)
         brow = 0.14 + 0.48 * wave(2.26, 2.74, 4.71, 6.3) + 0.21 * beat(7.8)
         blinks = [1.19, 2.39, 5.49, 6.69, 9.26, 12.29, 13.66, 16.8]
@@ -687,10 +727,12 @@ def blocking(jay):
     speed = np.where(speed > 300, 0, speed)
     gait = smooth(speed / 89) * stand
     entry = 0 * t + 1
+    if part == "Delivery":
+        speed = speed * step(6.74, 7.02)
     steps = (
         np.cumsum(
-            speed / 54
-            + np.minimum(4, abs(np.gradient(yaw)) * 24 / 63) * (1 - gait) * stand
+            speed / 39
+            + np.minimum(4, abs(np.gradient(yaw)) * 24 / 39) * (1 - gait) * stand
         )
         / 24
     )
@@ -704,8 +746,12 @@ def blocking(jay):
             )
         pace[stops[-1] :] = pace[stops[-1]]
         steps = pace
+        if part == "Delivery":
+            steps[t < 6.78] = 0
     bob = -gait * (1.66 + 1.42 * np.cos(steps * 2 * np.pi))
     hipheight = 58.83 + 38.6 * stand + bob
+    if part == "Delivery" and not jay:
+        hipheight -= 2.05 * stand + 1.32 * beat(16.86, 0.17) + 2.6 * beat(6.45, 0.2)
     if part == "Supper" and not jay:
         hipheight += 2.35 * (1 - stand) - 56 * wave(2.57, 3.66, 4.12, 5.79)
         dinner_props()
@@ -767,7 +813,19 @@ def bake(jay):
         turnboot = -sg * 5 + 0 * t
         if max(stand) > 0.1:
             anchor, angle, free = foot_plant(side)
-            foot = blend(foot, xyz(*anchor.T, 12.25 + 8 * free), stand)
+            foot = blend(foot, xyz(*anchor.T, 12.25 + 7 * free), stand)
+            if part == "Delivery":
+                # Move each boot back under the stool before lifting. The first stance
+                # anchors stay in the floor coordinate system as the pelvis rises.
+                draw = step(5.79 + 0.175 * sg, 6.34 + 0.175 * sg)
+                plant = world(xyz(*anchor.T, 12.25 + 7 * free))
+                first = np.searchsorted(t, 6.79)
+                plant[:first] = plant[first]
+                forefoot = blend(foot, rel(plant), draw)
+                forefoot[:, 2] += 2.3 * 4 * draw * (1 - draw)
+                foot = forefoot
+                turnboot += (-13 - yaw) * draw * (1 - step(6.7, 7.22))
+
             turnboot += angle * stand
             rollboot = -7 * free
             if part == "Supper":
@@ -823,20 +881,28 @@ def bake(jay):
                     curl += waveoff * 0.26
                     palm += waveoff * 17
             if part == "Delivery":
-                free = wave(5.75, 6.62, 25, 26)
+                free = wave(5.75, 6.53, 25, 26)
                 pos = xyz(
-                    sg * (22 + 1.5 * gait),
-                    9 + sg * 14.8 * gait * np.cos(phase),
-                    hipheight - 2 + 1.64 * gait * np.sin(phase),
+                    sg * (24 + 1.5 * gait),
+                    7 + sg * 17.8 * gait * np.cos(phase),
+                    hipheight - 3 + 2.34 * gait * np.sin(phase),
                 )
                 goal = blend(goal, world(pos), free)
                 palm -= free * (66 - sg * 15 * gait * np.cos(phase))
                 twist += sg * free * 68
                 curl += free * 0.85
                 if not l:
-                    goal = blend(goal, xyz(-199.8, 279.6, 115), reach)
-                    palm += reach * 71
-                    twist += reach * 51
+                    goal = blend(
+                        goal,
+                        xyz(
+                            -199.8,
+                            277.43 + 0.87 * wave(12.86, 12.96, 13.04, 13.19),
+                            115,
+                        ),
+                        reach,
+                    )
+                    palm += reach * 77
+                    twist += reach * 115
                     curl -= reach * 0.79
             if part == "Supper":
                 near = wave(2.82, 3.69, 259 / 24, 260 / 24)
@@ -1037,7 +1103,7 @@ def bake(jay):
                             * (
                                 (3 if fi == "Thumb" else -3) * active
                                 + curl * 16
-                                + (27 * reach if fi != "Thumb" else 0)
+                                + (34 * reach if fi != "Thumb" else 0)
                             ),
                             0,
                         )

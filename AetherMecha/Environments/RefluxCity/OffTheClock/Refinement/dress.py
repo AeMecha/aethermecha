@@ -104,8 +104,8 @@ def load_groom(mesh, mat):
     return groom
 
 
-mat, _ = materials()
-fresh = load_groom(None, mat)
+mat=load(G+"/M_Chestnut") if E.does_asset_exist(G+"/M_Chestnut") else materials()[0]
+fresh=load(G+"/GR_Jay_Collar") if E.does_asset_exist(G+"/GR_Jay_Collar") else load_groom(None, mat)
 mats = {}
 for n in b.E.list_assets(source_map, recursive=False):
     if "SM_RM_" in n:
@@ -160,3 +160,17 @@ def dress(actors, part):
                 80,
                 230,
             )
+    if part in ("Delivery", "Supper"):
+        light(
+            "East return",
+            (109, 681, 224),
+            (-112, 579, 104),
+            (0.155, 0.36, 0.65),
+            24,
+            18,
+            80,
+            378,
+        )
+        for a in A.get_all_level_actors():
+            if a.get_actor_label() == "East return":
+                a.tags = ["Practical"]
