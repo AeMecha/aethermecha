@@ -183,10 +183,20 @@ def dress(actors, part):
     if part=="Supper":
         # Soften the overhead bench practical across the forehead and temple.
         a=actors["Bench above sofa"]
-        pos=V(-196,-55,213)
+        pos=V(-236,-47,202)
         a.set_actor_location_and_rotation(pos,u.MathLibrary.find_look_at_rotation(pos,V(-178,-190,104)),False,True)
-        a.light_component.set_source_height(119)
-        a.light_component.set_intensity(18.5)
+        a.light_component.set_source_height(111)
+        a.light_component.set_source_width(138)
+        a.light_component.set_intensity(14.0)
+        # A spill card at the shelf used to point away from Ryder. Its razor
+        # cutoff traversed his forehead as his head passed under the shelf.
+        shelf=actors["Reflected shelf task light"]
+        pos=V(-224,-104,205)
+        shelf.set_actor_location_and_rotation(pos,u.MathLibrary.find_look_at_rotation(pos,V(-191,-112,61)),False,True)
+        shelf.light_component.set_source_width(78)
+        shelf.light_component.set_source_height(48)
+        shelf.light_component.set_intensity(3.7)
+        shelf.light_component.set_light_color(u.LinearColor(.59,.74,.85,1))
     if part == "Supper":
         pizza = json.loads((home / "Bake.json").read_text())
         for k, albedo, r in [

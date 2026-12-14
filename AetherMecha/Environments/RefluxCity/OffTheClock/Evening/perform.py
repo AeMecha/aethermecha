@@ -323,8 +323,8 @@ def dinner_props():
         world(
             xyz(
                 0.38 * drive * donor.pelvis[:, 0],
-                40.5 + 0.36 * drive * donor.sway,
-                102 + 0.49 * np.interp(t - 0.083, t, bob),
+                38.9 + 0.27 * drive * donor.sway - 1.15*beat(6.61,.32),
+                101.8 + 0.4 * np.interp(t - 0.091, t, bob) - 2.4*wave(6,6.9,9.45,10.23),
             )
         ),
         step(4.35, 5.92),
@@ -374,7 +374,7 @@ def dinner_props():
         )
 
         # Uneven tension, shear and bunching on landing. Origin at the tear.
-        obj[label]=np.c_[obj[label],1-.086*pull+.031*settle,1+.112*pull-.053*settle,1-.11*pull+.10*settle]
+        obj[label]=np.c_[obj[label],1-.091*pull+.036*settle,1+(.137 if sign>0 else .174)*pull-.053*settle,1-.146*pull+.10*settle]
     for name in ["Carton", "Seven", "Slice"]:
         xform(name, box, 0, pitch, yawBox)
     xform("Crease", hinge, lid, pitch, yawBox)
@@ -895,8 +895,8 @@ def blocking(jay):
         hipheight += (
             2.35 * (1 - stand)
             - 2.4 * stand
-            - 1.48 * beat(11.59, 0.149)
-            + 0.41 * beat(11.96, 0.23)
+            - 1.87 * beat(11.37, 0.161)
+            + 0.39 * beat(11.69, 0.19)
             - 54 * wave(2.57, 3.66, 4.12, 5.79)
         )
         dinner_props()
@@ -950,6 +950,12 @@ def blocking(jay):
     elif not jay and part=="Supper":
         weight=wave(10,10.3,10.48,11.12)
         lean+=weight*(.92*pitch-lean)
+        lean+=3.35*drive+2.31*beat(6.75,.43)-1.45*beat(9.64,.24)
+        lean+=2.02*beat(11.38,.19)-1.6*beat(11.83,.21)
+        tilt+=drive*donor.sway*.33
+        look+=26*beat(6.36,.34) -6.3*beat(7.18,.4)+2*beat(11.43,.19)
+        nod-=2.7*beat(11.51,.22)+6*beat(32.7,.53)+7.4*beat(36.87,.51)
+        look+=17*beat(32.79,.61)+11*beat(36.9,.46)
         # Let the box leave the line of sight. Close toward the food.
         nod-=14.8*wave(25.04,25.52,25.86,26.91)
         lean+=13.6*wave(25.03,25.59,25.93,26.94)-4.1*wave(27.12,28.1,30.5,31.41)
@@ -1023,6 +1029,8 @@ def bake(jay):
     if not jay and part=="Supper":
         h[:,0]+=1.06*beat(6.05,.18)-1.22*beat(6.44,.21)
         h[:,1]-=1.88*wave(6.23,6.85,9.61,9.94)
+        h[:,1]-=2.1*wave(10.84,11.25,11.53,12.0)+4.2*wave(26.68,28.21,30.77,31.64)+3*wave(33.06,34.2,37,38.61)
+        h[:,0]-=1.1*beat(11.27,.31)+1.66*beat(34.45,1.56)
     tracks[hips] = np.c_[p + fk("Root")[1].inv().apply(h) * 0.01, q.as_quat()]
     cache.clear()
     back = drive * (0.8 * donor.shoulder - 0.77 * donor.hip)
@@ -1236,13 +1244,15 @@ def bake(jay):
                     pinch = wave(25.42, 25.72, 25.83, 26.18)
                     # The crust dips, then turns a little to separate the mouthful.
                     pitchSlice = (
-                        -8.7 * wave(24.57, 25.22, 25.71, 26.16)
+                        -5.7 * wave(24.57, 25.22, 25.71, 26.16)
                         + 6.6 * beat(25.99, 0.148)-2.6*beat(26.26,.18)+2*beat(31.25,.42)
-                        + 2 * step(26.09, 26.56)
+                        + 2 * step(26.09, 26.56) -6*beat(28,.83)+5*beat(35.7,.69)
                     )
                     turnSlice = (
-                        -113 * up - 3.4 * beat(25.95, 0.121) + 2.2 * beat(27.24, 0.41)
+                        -108 * up - 3.4 * beat(25.95, 0.121) + 2.2 * beat(27.24, 0.41)
                     )
+                    lap=wave(27.24,29.09,30.11,31.2)+wave(32.11,33.98,36.8,38.24)
+                    turnSlice+=7.8*lap+4.6*beat(31.19,.63)
                     snack = blend(
                         mouth
                         + xyz(
@@ -1251,19 +1261,22 @@ def bake(jay):
                             -0.94 + 0.26 * pinch,
                         ),
                         xyz(
-                            -17 + 2.61 * smile + 5.2*beat(31.39,.79) - 2.8*beat(34.63,.65),
-                            29 + 2.61 * smile + 7*beat(31.21,.71) + 2.9*beat(37.6,.87),
-                            80 + 2.36 * smile + 11*wave(25.9,26.7,27.6,29.71)+8.2*beat(31.04,.78)+4.6*beat(38.1,.81),
+                            -17 -3.6*lap + 2.61 * smile + 5.2*beat(31.39,.79) - 2.8*beat(34.63,.65),
+                            29 -2.4*lap + 2.61 * smile + 7*beat(31.21,.71) + 2.9*beat(37.6,.87),
+                            80 -8.5*lap + 2.36 * smile + 11*wave(25.9,26.7,27.6,29.71)+8.2*beat(31.04,.78)+4.6*beat(38.1,.81),
                         ),
                         step(25.85, 26.98),
                     )
                     pick = blend(rel(box), snack, up)
                     pick[:, 2] += 9 * wave(24.39, 24.64, 24.77, 25.25)
+                    # Arc the crust up to the lips, a small roll reveals the
+                    # toppings. Ease the held edge back as his jaw closes.
+                    plate_tilt=8.7*wave(24.61,25.17,25.62,26.38)+3.2*beat(26.71,.28)-3.8*lap
                     xform(
                         "Slice",
                         world(pick),
                         pitchSlice,
-                        180 * (1 - step(5.04, 5.95)),
+                        180 * (1 - step(5.04, 5.95))+plate_tilt,
                         yaw + turnSlice,
                     )
                     # A soft compression as the lips close, slight recoil on release.
@@ -1275,7 +1288,7 @@ def bake(jay):
                     # Roll the palm under the crust after the wedge clears the tray.
                     cradle = step(24.53, 25.29)
                     # Keep the pads registered in the slice coordinate system.
-                    foodrot = rot("z", turnSlice) * rot("x", -pitchSlice)
+                    foodrot = rot("z", turnSlice) * rot("y",-plate_tilt) * rot("x", -pitchSlice)
                     grip = pick + foodrot.apply(
                         blend(
                             xyz(-5.6, -13.36, 4.61), xyz(-5.03, -11.19, -0.39), cradle
@@ -1287,7 +1300,7 @@ def bake(jay):
                     palm += taking * (-9 + 20 * cradle)
                     angle += taking * (-9 - 42 * cradle + turnSlice + 113 * up)
                     curl += taking * 0.41
-                    twist += taking * (-11 + 148 * cradle)
+                    twist += taking * (-11 + 148 * cradle - .6*plate_tilt)
         if not jay and part=="Workshop" and l:
             torque=wave(9.06,9.50,9.83,10.39)
             twist-=14*torque+3.6*beat(9.91,.14)

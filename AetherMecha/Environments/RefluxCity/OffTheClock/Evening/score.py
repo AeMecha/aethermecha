@@ -155,8 +155,8 @@ def face(part, jay, t, smile, brow, blinks):
     )
     if part == "Supper" and not jay:
         take = pulse(t, 25.19, 25.55, 25.68, 25.835)
-        chew = 0.126 * bell(t, 26.04, 0.093) + 0.092 * bell(t, 26.384, 0.091) + .049*bell(t,26.74,.098)
-        a += 0.592 * take + chew
+        chew = 0.143 * bell(t, 26.039, 0.114) + 0.097 * bell(t, 26.406, 0.104) + .049*bell(t,26.819,.112)
+        a += 0.624 * take + chew
         o += 0.095 * take
         shut *= 1 - pulse(t, 25.19, 25.52, 25.69, 25.805)
         pinch = bell(t, 25.82, 0.078)
@@ -194,6 +194,7 @@ def face(part, jay, t, smile, brow, blinks):
     )
     if part == "Supper" and not jay:
         curves["Act_CheekR"] += 1.48 * chew + 0.109 * pinch
+        curves["Act_CheekL"] += .56*np.interp(t-.069,t,chew)
         curves["Act_CornerR"] += 0.11 * bell(t, 26.84, 0.41)
         curves["Act_Press"] += 0.17 * pinch
     return {k: v.clip(0, 1).round(5).tolist() for k, v in curves.items()}

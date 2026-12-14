@@ -82,7 +82,19 @@ for bite in [False, True]:
     wedge(a, 0.041 if bite else 0.004)
     bubbles(a, 0.055)
     toppings(a, 0.0185)
+    # Identical blister and toasted cheese placement on either side of contact.
+    # Keep the cut edge legible from above, including a little pulled mozzarella.
+    for s in (-1,1):
+        for j in range(9):
+            v=.058+j*.0078
+            a1=pt(a+s*.36,v,.0168)
+            a2=pt(a+s*.361,v+.0078,.0172)
+            wire([a1,(a1+a2)*.503-Z*(.0015+.00075*cos(5*j+s)),a2],.0012,"Butter" if j%3 else "Melt")
     if bite:
+        for j in range(5):
+            q = a - .23 + j*.115
+            tip=pt(q,.047+.002*cos(j),.016)
+            wire([tip,tip+pt(q,-.003,.00025),tip+pt(q,-.005-.002*cos(j),-.004-.0025*sin(4*j))],.00115,"Mozza")
         for j in range(22):
             ang = j * pi / 21
             disk(
@@ -96,7 +108,7 @@ for bite in [False, True]:
     # edges where he pinches the base help the tip stay together.
     def sag(x,y,z):
         u=max(0,1-math.hypot(x,y)/.124)
-        return x,y,z-.007*u*u+.0016*((x*sin(a)-y*cos(a))/.05)**2
+        return x,y,z-.00355*u*u+.0022*((x*sin(a)-y*cos(a))/.05)**2 + .00044*sin(133*x+47*y)
     remap(first,sag)
     part("Bitten" if bite else "Eighth", 0)
 for side in (-1,1):
@@ -128,7 +140,7 @@ for side in (-1,1):
             u=.05+j*.107
             a,d=point(u,.91)
             b,_=point(u+.055,.95)
-            c=(a+b)*.61-Z*.0016
+            c=(a+b)*(.555+.037*cos(4*j+side+sector)) - Z*(.0017+.002*sin(2*j+sector))
             wire([a-Z*.002,(a+c)*.5-Z*.002,c,(c+b)*.5+Z*.0006,b-Z*.001],rng.uniform(.00062,.0016),rng.choice(["Mozza","Butter","Melt"]))
         toppings(side*(sector+.5)*pi/4,.021)
         # The lid-facing underside is in view from the couch. Vary bite, density and oil.
