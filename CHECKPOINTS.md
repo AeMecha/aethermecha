@@ -128,6 +128,17 @@ The approved residence remains available at `checkpoints/off-the-clock-residence
 | [`0a40a5ea`](https://github.com/AeMecha/aethermecha/commit/0a40a5ea5712783e0e85bce833972062f76a399a) | [Sequencer impact, smoke, prop states and physical checks](AetherMecha/Environments/RefluxCity/OffTheClock/Contacts/README.md) | `0a40a5ea` |
 | [`1f0b80d7`](https://github.com/AeMecha/aethermecha/commit/1f0b80d7eae25b0205708a343e93ab8f137fc2ed) | [Crash preview, Stage A continuity and Stage B Path Tracer comparisons](AetherMecha/Renders/RefluxCity/OffTheClock/Contacts/Review.md) | `checkpoints/off-the-clock-contacts` |
 
+### Off the Clock · Stage C performance review
+
+The three independent rehearsals continue from `cc73124f`. Stage D remains separate.
+
+| Git revision | Improvement | Restore point |
+| --- | --- | --- |
+| [`d8945e2d`](https://github.com/AeMecha/aethermecha/commit/d8945e2db2d9343a319e9e4086e5bce37df77334) | [Incoming propeller recording and dialogue phonetics](AetherMecha/Environments/RefluxCity/OffTheClock/Performance/audio.py) | `d8945e2d` |
+| [`f25665d3`](https://github.com/AeMecha/aethermecha/commit/f25665d3d6feb625e861dd31ed46b3d8688b9c54) | [Timed dialogue, delivery impact, room beds and shot list](AetherMecha/Environments/RefluxCity/OffTheClock/Performance/blocking.py) | `f25665d3` |
+| [`b05dc39e`](https://github.com/AeMecha/aethermecha/commit/b05dc39e3b193dc8ebce3d89e599256a0b9f4c01) | [Jay, Ryder and prop animation with three editable Unreal sequences](AetherMecha/Environments/RefluxCity/OffTheClock/Performance/README.md) | `b05dc39e` |
+| [`5310fa4a`](https://github.com/AeMecha/aethermecha/commit/5310fa4aa2c37a2a79fd6db296a2af29a777a7db) | [Review reels, six linear frames, Path Tracer comparison and sync checks](AetherMecha/Renders/RefluxCity/OffTheClock/Performance/Review.md) | `checkpoints/off-the-clock-performance` |
+
 ### Recording future work
 
 Keep a separate commit for each independently reversible change. When a render passes review, record its tag here with the comparison, the review notes and any inherited limitations. Keep the previous tag available. Save new binary assets to the second-drive store before publishing their pointers.
