@@ -44,17 +44,17 @@ poses = {
     ],
     "switch": [
         (12, 28, 14, 3, 0),
-        (26, 53, 26, -2, 0),
-        (32, 62, 32, -1, 0),
-        (39, 66, 36, -2, 0),
-        (17, 24, 19, -14, 35),
+        (34, 72, 38, -2, 0),
+        (41, 78, 43, -1, 0),
+        (46, 81, 47, -2, 0),
+        (27, 34, 21, -25, 41),
     ],
     "release": [
         (5, 17, 10, 1, 0),
         (22, 65, 41, 0, 0),
         (30, 72, 40, 0, 0),
         (31, 75, 41, -1, 0),
-        (24, 32, 22, -23, 16),
+        (33, 39, 21, -29, 37),
     ],
     "dial": [
         (12, 52, 29, 4, 0),
@@ -100,7 +100,9 @@ def articulate(orient, n, sg, t, changes, pressure=0):
         joint += (poses[label] - joint) * np.asarray(k).reshape(-1, 1, 1)
     for idx, fi in enumerate(digits):
         a, b, c, s, op = joint[:, idx, :].T
-        force = np.interp(t - idx * 0.023, t, pressure + t * 0)
+        force = np.interp(t - idx * 0.036, t, pressure + t * 0)
+        if changes[-1][0]=="release":
+            force += .26*np.sin(3.1*t-idx*.39)+.13*np.sin(4.57*t+.26*idx)
         orient(
             n + fi + "1",
             op if idx == 4 else 0,

@@ -7,7 +7,7 @@ import gzip
 from scipy.spatial.transform import Rotation as Rot
 from scipy.interpolate import PchipInterpolator
 import states as mech
-import work, deck
+import work, deck, mechanics
 from stride_fit import Transfer, transfer_chair
 from proportions import digit_length
 from hands import articulate, digits, poses
@@ -1023,7 +1023,7 @@ def blocking(jay):
 
 
 def bake(jay):
-    global ref, tracks, cache, lean
+    global ref, tracks, cache, lean, look, nod
     name = "Jay" if jay else "Ryder"
     if jay:
         ref = json.loads((city / "DreamsTunnel/Source/joints.json").read_text())["ref"]
@@ -1072,6 +1072,22 @@ def bake(jay):
         back+=drive*(.18*donor.shoulder-.06*donor.hip)
     if part=="Workshop" and not jay:
         back+=-7*wave(10.45,11.23,11.85,12.49)+5*wave(12.64,13.32,13.39,14.32)-4.2*wave(13.42,14.2,14.44,15.48)-3.3*beat(17,.36)
+    load = beat(13.73,.46)+.78*beat(16.64,.42)
+    recover = beat(14.74,.48)+.44*beat(17.33,.21)
+    begin = beat(13.13,.19)+.73*beat(15.85,.22)
+    settle = beat(12.57,.26)+.76*beat(17.28,.34)
+    release = beat(13.19,.24)
+    if not jay and part=="Workshop":
+        lean += 2.85*begin-3.48*load+1.95*recover+1.05*beat(21.81,.36)
+        back += 3.8*begin-6.2*load+3.8*recover
+    if not jay and part=="Delivery":
+        lean += 2.8*settle-1.4*release
+        back += 3*drive*np.interp(t-.085,t,np.sin(phase))+2.2*settle
+        look += 7*beat(7.11,.29)-6.1*beat(13.22,.22)+4.6*beat(12.07,.31)
+        nod -= 4.1*beat(16.87,.59)
+    if not jay and part=="Supper":
+        lean += 3.4*beat(25.64,.38)
+        nod -= 3.0*beat(25.7,.32)
     for seg, f in [("Spine", 0.48), ("Chest", 0.32), ("UpperChest", 0.20)]:
         orient(
             "J_Bip_C_" + seg,
@@ -1085,9 +1101,23 @@ def bake(jay):
         n = "J_Bip_" + side + "_"
         # Small clavicle shifts precede the head on listening/reply beats.
         anticip = np.interp(t + 0.115, t, look)
-        orient(
-            n + "Shoulder", 0, sg * (-0.035 * anticip + 0.62 * smile), 0.022 * anticip + (1.4 * beat(21.84,.34) if not jay and part=="Workshop" and sg<0 else 0)
-        )
+        rise= -.035*anticip+.62*smile
+        slide=.022*anticip
+        if jay:
+            lead=gaussian_filter1d(strokes["G" if side=="L" else "I"]+strokes["H" if side=="L" else "L"],3)
+            slide += sg*(1.6+1.45*np.interp(t+.073,t,lead))
+            rise += .86*lead
+        elif part=="Workshop":
+            brace=wave(10.26,11.33,18.8,19.76)
+            slide+=sg*(2.2+brace*(4.6 if sg>0 else 6.3)+ (1.7 if sg>0 else 5.4)*(begin-load+.47*recover))
+            rise+=1.7*brace+(.65 if sg>0 else 2.25)*(load-recover)+2.3*beat(21.84,.34)*(sg<0)
+        elif part=="Delivery":
+            rise+=2.1*beat(6.42,.43)+.83*drive*np.sin(phase+.36)*sg-1.78*settle
+            slide+=sg*(4.9*beat(6.31,.48)+(6.4*reach if sg<0 else -1.5*reach))+3.8*drive*np.cos(phase-.18)
+        elif sg<0:
+            slide-=4.6*bite
+            rise-=3.9*bite
+        orient(n+"Shoulder",0,sg*rise,slide)
         orient(
             "J_Adj_" + side + "_FaceEye",
             0.16 * nod,
@@ -1182,10 +1212,10 @@ def bake(jay):
                     palm += waveoff * 17
             if part == "Delivery":
                 free = wave(5.36 + .075*sg, 6.66 + .075*sg, 25, 26)
-                arm_lag = np.interp(t-.051,t,donor.arms[sidecode][:,1]-6)
+                arm_lag = np.interp(t-.085,t,gaussian_filter1d(donor.arms[sidecode][:,1],1.24)-6)
                 pos = xyz(
                     sg * (24+1.5*beat(6.42,.35)) + drive * (donor.arms[sidecode][:, 0] - sg * 26) * 0.74,
-                    6.2 + 19.3*beat(6.54,.40) + drive * (3.6+arm_lag * 1.12),
+                    6.2 + 18.2*beat(6.54,.40) + drive * (3.6+arm_lag * .94) + 2.3*settle - 1.05*release,
                     hipheight
                     + 1.1 + drive*(.82+.0019*arm_lag**2)
                     + drive * (donor.arms[sidecode][:, 2] - 2) * 0.78
@@ -1289,6 +1319,7 @@ def bake(jay):
                         -108 * up - 3.4 * beat(25.95, 0.121) + 2.2 * beat(27.24, 0.41)
                     )
                     lap=step(26.68,28.64)-.66*wave(30.11,31.25,31.77,32.85)-.38*wave(36.81,37.43,37.88,39.1)
+                    turnSlice-=9.8*wave(24.96,25.58,25.94,26.81)
                     turnSlice+=7.8*lap+4.6*beat(31.19,.63)
                     snack = blend(
                         mouth
@@ -1334,8 +1365,8 @@ def bake(jay):
                     grip[:, 2] += 0.45 * beat(24.48, 0.12) + 1.6 * beat(23.87, 0.16)
                     taking = step(23.48, 24.31)
                     goal = blend(goal, world(grip), taking)
-                    palm += taking * (-9 + 20 * cradle)
-                    angle += taking * (-9 - 42 * cradle + turnSlice + 113 * up)
+                    palm += taking * (-9 + 20 * cradle + 33*wave(25,25.59,25.97,26.62))
+                    angle += taking * (-9 - 42 * cradle + turnSlice + 113 * up + 26*wave(25,25.58,25.98,26.73))
                     curl += taking * 0.41
                     twist += taking * (-11 + 148 * cradle - .6*plate_tilt)
         if not jay and part=="Workshop" and l:
@@ -1346,8 +1377,9 @@ def bake(jay):
             # Approach the spring from above. Keep the index tip as the
             # anchor and let the other fingers fold away from the faceplate.
             hover = wave(20.54, 21.29, 22.74, 23.83)
-            palm -= (8.1 + 7.3 * test-1.4*beat(21.75,.18)) * hover
-            twist -= (16+5.2*test-4.9*beat(21.46,.22)) * hover
+            palm -= (3.2 + 4.3 * test-1.4*beat(21.75,.18)) * hover
+            angle -= (13.6+2.2*test)*hover
+            twist -= (10+4.2*test-4.9*beat(21.46,.22)) * hover
         if part == "Supper" and not jay:
             palm = palm * (1 - near) + near * (
                 -24 + 15 * step(4.04, 5.7) - 23 * step(10, 10.92)
@@ -1361,7 +1393,7 @@ def bake(jay):
         if not jay and part == "Delivery":
             loose = free * (1 - reach if not l else 1)
             # Back of hand faces out, thumb leading, wrist trails forearm.
-            pendulum = 0.62 * drive * np.interp(t-.08,t,arm_lag)
+            pendulum = 1.04 * drive * np.interp(t-.095,t,arm_lag)
             fall = (
                 rot("x", pendulum + 9 + 10 * beat(6.59, 0.49))
                 * rot("z", -sg * 7)
@@ -1422,7 +1454,7 @@ def bake(jay):
             rr = (
                 rot("z", sg * (81.5 - 0.83 * rocking))
                 * rot("y", sg * (1.78 + 1.75 * rocking - 8 * waveoff))
-                * rot("x", sg * (7 * waveoff + 2.2 * strokes[d] - 1.55 * strokes[a]))
+                * rot("x", sg * (7 * waveoff + 2.1 * np.interp(t-.05,t,rocking) + .95*strokes[d] - .9 * strokes[a]))
                 * bind(n + "Hand")
             )
             replace(n + "Hand", rr)
@@ -1463,7 +1495,7 @@ def bake(jay):
                 )[i]
                 dx = 20 - xgoal - origin[:, 0] + sg * (3.4 * waveoff + [0,0,-.16,-.44][i]*(stretch-follow) )
                 dist = (
-                    78.34
+                    78.30
                     - base[:, 2]
                     + (1 - smooth(hit / 0.64))
                     * ([0.63, 0.84, 1.0, 1.20][i] + [0.37,.27,.06,.03][i]*other + .83*anticip + [0,0,.57,-.25][i]*follow + [0,0,-.19,.28][i]*stretch)
@@ -1693,8 +1725,17 @@ def bake(jay):
                 pole=blend(pole,unit(donor.elbow[sidecode]),drive*loose)
                 pole=blend(pole,xyz(sg*.54,-.88,-.49),reach)
                 pole=blend(pole,xyz(sg*1.17,-.76,-.25),wave(5.13,5.9,6.34,7.12))
+        steer=.29*brace if not jay and part=="Workshop" and l else 0*t
+        if not jay and part=="Delivery":
+            steer=.38*loose+.36*reach
+        if tool:
+            steer=.49*working+.45*hover
+            pole[:,0] += -.22*load+.15*recover
+        if not jay and part=="Supper" and not l:
+            steer=.78*wave(24.8,25.48,26.1,26.9)
+        pole=mechanics.elbow_plane(pole,shoulder,wrist,fk(n+"Middle1")[0]-fk(n+"Hand")[0],steer)
         ik(n + "UpperArm", n + "LowerArm", n + "Hand", wrist, pole)
-        replace(n + "Hand", rr)
+        mechanics.pronate(fk,bind,replace,n,rr)
         err = np.linalg.norm(
             world(
                 fk(n + ("Index3" if not jay and part == "Supper" else "Index3_end"))[0]

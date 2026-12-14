@@ -6,7 +6,7 @@ from pathlib import Path
 home = Path(__file__).resolve().parent
 sys.path[:0] = [str(home), str(home.parent / "Contacts")]
 import salvage
-from proportions import axis_scale
+from proportions import axis_scale, section
 from workshop import *
 import workshop
 from blocking import parts, cues, shots, hero
@@ -53,7 +53,7 @@ def actor_animation(part, name, actor, binding, score, stop):
                 bone,
                 [V(*x[:3]) for x in v],
                 [u.Quat(*x[3:]) for x in v],
-                [V(1, axis_scale(bone), 1)] * len(v),
+                [V(section(bone)[0], axis_scale(bone), section(bone)[1])] * len(v),
                 False,
             ), bone
         shapes = list(map(str, sk.skeletal_mesh_asset.get_all_morph_target_names()))
@@ -147,9 +147,13 @@ def move(k, actor, name, data, vis, stop, times):
 
 def create(part):
     check = part in ("Previous", "Dream", "Neutral")
-    study=part.startswith("Study")
+    wide=part.startswith("Whole")
+    study=part.startswith("Study") or wide
     original=(part[5:] or "Workshop") if study else part
     if study: shots[part]=shots[original]
+    if wide:
+        from blocking import rehearse
+        shots[part]=rehearse[original]
     stop=4 if check else parts[original]
     seq, actors = c.clone(source_map, "Contacts", "Contacts", part)
     hair = actors["Jay full hair"].get_component_by_class(u.GroomComponent)
@@ -167,7 +171,13 @@ def create(part):
     for actor in actors.values():
         if isinstance(actor, u.CineCameraActor):
             A.destroy_actor(actor)
-    dress(actors, part)
+    dress(actors, original if wide else part)
+    if wide:
+        for a in A.get_all_level_actors():
+            if isinstance(a,u.Light): a.light_component.set_intensity(0)
+        for j,(x,y) in enumerate([(244,0),(133,136),(-118,224),(-177,-146),(0,375),(33,-64)]):
+            light("Softbox"+str(j),(x-107,y+52,206),(x,y,86),(.94,.94,.94),42,148,128,310)
+            light("Wall bounce "+str(j),(x+117,y-37,170),(x,y,73),(.92,.92,.92),19,113,112,290)
     seq.set_playback_start(0)
     seq.set_playback_end(stop)
     seq.set_view_range_end(stop / 24)

@@ -7,9 +7,8 @@ folder = out / "Trials"
 items = [
     "WorkshopKeys",
     "WorkshopTool",
-    "DeliveryFall",
+    "WorkshopSwitch",
     "DeliveryWalk",
-    "SupperBack",
     "SupperBite",
 ]
 pcm, cmds = [], []

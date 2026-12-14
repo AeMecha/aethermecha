@@ -45,7 +45,7 @@ def registration():
     for ch, b in zip("GHLI", ["L_Middle", "L_Index", "R_Index", "R_Middle"]):
         frames = np.where(p.strokes[ch] > 0.95)[0]
         d = (mark(b + "3_end") - p.obj["Key" + ch][:, :3])[frames]
-        assert np.allclose(d[:, 2], 0.74, atol=0.01) and np.abs(d[:, :2]).max() < 0.9
+        assert np.allclose(d[:, 2], 0.70, atol=0.01) and np.abs(d[:, :2]).max() < 0.9
         result["keys"][ch] = dict(
             presses=int(1 + (np.diff(frames) > 1).sum()),
             max_xy_cm=np.abs(d[:, :2]).max(axis=0).round(3).tolist(),

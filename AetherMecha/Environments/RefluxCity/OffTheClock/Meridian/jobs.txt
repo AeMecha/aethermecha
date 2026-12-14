@@ -35,3 +35,8 @@ LabDial Study 1
 FilmDial Workshop 1
 LabTest Study 1
 FilmTest Workshop 1
+BodyWrench WholeWorkshop 125
+BodyPress WholeWorkshop 50
+BodyStride WholeDelivery 211
+BodyTaste WholeSupper 79
+BodyPlayer WholeWorkshop 40

@@ -19,3 +19,14 @@ def digit_length(name):
     if name.endswith(("2", "3")):
         return axis_scale(name[:-1] + "1")
     return 1.0
+
+def section(name):
+    # X and Z are radial. Y runs along the phalanx. Preserve the broad
+    # thumb pad and break the old continuous cylinder across the last joint.
+    digit=name.rsplit("_",1)[-1]
+    if digit[:-1] not in ("Index","Middle","Ring","Little","Thumb"):
+        return 1.,1.
+    j=int(digit[-1])-1
+    if digit.startswith("Thumb"):
+        return [(1.01,1.01),(.99,.98),(.95,.97)][j]
+    return [(1.019,1.016),(.949,.963),(.929,.946)][j]

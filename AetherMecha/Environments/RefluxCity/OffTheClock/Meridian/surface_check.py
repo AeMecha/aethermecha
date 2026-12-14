@@ -3,7 +3,7 @@ No screen-space or tip-only approximation. UE animation compression is excluded.
 """
 
 from measure import *
-from proportions import axis_scale
+from proportions import axis_scale, section
 from pathlib import Path
 import json
 
@@ -21,7 +21,7 @@ def posed(who, side, frames):
         local = p.bind(key).inv().apply(x[ids, :3] - p.ref[key][2][:3])
         q = key
         while q in p.ref:
-            local[:, 1] *= axis_scale(q)
+            local *= (section(q)[0],axis_scale(q),section(q)[1])
             q = p.ref[q][0]
         pos, r = p.fk(key)
         v = np.einsum("fij,pj->fpi", (p.heading[frames] * r[frames]).as_matrix(), local)
@@ -76,7 +76,7 @@ def contact():
         v, n = posed("Jay", side, frames)
         d = v[:, np.char.startswith(n, digit)] - p.obj["Key" + k][frames, None, :3]
         out[k] = (
-            np.min(np.maximum(d[:, :, 2] - 0.73, np.abs(d[:, :, :2]).max(-1) - 1.2), 1)
+            np.min(np.maximum(d[:, :, 2] - 0.70, np.abs(d[:, :, :2]).max(-1) - 1.2), 1)
             .round(3)
             .tolist()
         )

@@ -18,7 +18,7 @@ for job, (part, first, end) in tests.items():
     if part not in os.getenv("TAKES", "Workshop Delivery Supper").split():
         continue
     count = end - first
-    c.settings(part, job, first, end, 1280, 3)
+    c.settings(part, job, first, end, 800 if job.startswith("Body") else 1280, 2 if job.startswith("Body") else 3)
     cfg = load(c.G + "/MRQ_" + job)
     cfg.find_setting_by_class(
         u.MoviePipelineOutputSetting
