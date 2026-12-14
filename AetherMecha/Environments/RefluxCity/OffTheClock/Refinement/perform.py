@@ -1017,6 +1017,12 @@ def bake(jay):
                     angle += taking * (-9 - 42 * cradle)
                     curl += taking * 0.41
                     twist += taking * (-11 + 134 * cradle)
+        if not jay and part == "Workshop" and not l:
+            # Approach the spring from above. Keep the index tip as the
+            # anchor and let the other fingers fold away from the faceplate.
+            hover = wave(20.54, 21.29, 22.74, 23.83)
+            palm -= (8 + 2 * test) * hover
+            twist -= 18 * hover
         if part == "Supper" and not jay:
             palm = palm * (1 - near) + near * (
                 -24 + 15 * step(4.04, 5.7) - 23 * step(10, 10.92)
@@ -1171,6 +1177,26 @@ def bake(jay):
                             ),
                             0,
                         )
+                if part == "Workshop":
+                    for fi, pose0 in [
+                        ("Thumb", (-8, -2, 4)),
+                        ("Middle", (-21, 45, 22)),
+                        ("Ring", (-18, 56, 24)),
+                        ("Little", (-14, 62, 30)),
+                    ]:
+                        folded = hover * (1 - 0.12 * test)
+                        for ph, bend in enumerate(pose0, 1):
+                            orient(
+                                n + fi + str(ph),
+                                0,
+                                sg
+                                * (
+                                    (3 if fi == "Thumb" else -3) * (1 - folded)
+                                    + 16 * curl
+                                    + bend * folded
+                                ),
+                                (3 if ph == 1 else 0) * folded,
+                            )
             wrist = rel(goal) - (fk(n + "Index3_end")[0] - fk(n + "Hand")[0])
         else:
             wrist = rel(goal) - (fk(n + "Index3")[0] - fk(n + "Hand")[0])

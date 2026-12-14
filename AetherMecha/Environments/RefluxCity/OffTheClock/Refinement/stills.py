@@ -1,4 +1,4 @@
-"""A single matched Path Tracer sample of each rehearsal. No integrated edit."""
+"""Matched linear frames from each part with the final print balance."""
 
 from review import *
 from blocking import hero
@@ -27,7 +27,7 @@ for j, (part, i) in enumerate(hero.items()):
         target = out / "Linear"
         target.mkdir(exist_ok=True)
         copyfile(f, target / (job + ".exr"))
-        rgb = Image.fromarray(develop((job, i)))
+        rgb = Image.fromarray(develop((job, i), finish=True))
         if k:
             rgb.save(out / (part + ".png"))
         x, y = 18 + k * 670, 12 + j * 415

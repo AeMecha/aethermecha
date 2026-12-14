@@ -9,3 +9,7 @@ DeliveryPath Delivery 1
 SupperPath Supper 1
 NeutralTest Neutral 4
 GroomTest Groom 4
+WorkshopMotionPath Workshop 16
+DeliveryMotionPath Delivery 18
+SupperMotionPath Supper 18
+WorkshopPanel Workshop 57

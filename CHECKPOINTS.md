@@ -139,6 +139,17 @@ The three independent rehearsals continue from `cc73124f`. Stage D remains separ
 | [`b05dc39e`](https://github.com/AeMecha/aethermecha/commit/b05dc39e3b193dc8ebce3d89e599256a0b9f4c01) | [Jay, Ryder and prop animation with three editable Unreal sequences](AetherMecha/Environments/RefluxCity/OffTheClock/Performance/README.md) | `b05dc39e` |
 | [`5310fa4a`](https://github.com/AeMecha/aethermecha/commit/5310fa4aa2c37a2a79fd6db296a2af29a777a7db) | [Review reels, six linear frames, Path Tracer comparison and sync checks](AetherMecha/Renders/RefluxCity/OffTheClock/Performance/Review.md) | `checkpoints/off-the-clock-performance` |
 
+### Off the Clock · Four refinement passes
+
+These build on `68a4a53f`. The original Stage C levels and reels remain in Performance. See the [rebuild guide](AetherMecha/Environments/RefluxCity/OffTheClock/Refinement/README.md) for the separate maps and final picture treatment.
+
+| Git revision or tag | Improvement | Restore point |
+| --- | --- | --- |
+| [`acece075`](https://github.com/AeMecha/aethermecha/commit/acece07534adcb82e2b5c9b5eb5f9de223200a62) | [Jay’s hair, keys and diagnostic controls](AetherMecha/Renders/RefluxCity/OffTheClock/Refinement/Workshop_compare.jpg) | `checkpoints/off-the-clock-refinement-a` |
+| [`0ff9d20c`](https://github.com/AeMecha/aethermecha/commit/0ff9d20cb0d0495ee86de5fcedc8b5ccd3ec0087) | [Impact, rise, foot plants, door and two new recordings](AetherMecha/Renders/RefluxCity/OffTheClock/Refinement/Delivery_compare.jpg) | `checkpoints/off-the-clock-refinement-b` |
+| [`18b412d5`](https://github.com/AeMecha/aethermecha/commit/18b412d5fc5c80b206f9d5f5600b9f98b3b536ff) | [Carton, lid, two-part cheese transfer and bite](AetherMecha/Renders/RefluxCity/OffTheClock/Refinement/Supper_compare.jpg) | `checkpoints/off-the-clock-refinement-c` |
+| [Pass D](https://github.com/AeMecha/aethermecha/tree/checkpoints/off-the-clock-refinement-d) | [Continuous 96.5-second film, switch grip, final balance and render checks](AetherMecha/Renders/RefluxCity/OffTheClock/Refinement/Review.md) | `checkpoints/off-the-clock-refinement-d` |
+
 ### Recording future work
 
 Keep a separate commit for each independently reversible change. When a render passes review, record its tag here with the comparison, the review notes and any inherited limitations. Keep the previous tag available. Save new binary assets to the second-drive store before publishing their pointers.

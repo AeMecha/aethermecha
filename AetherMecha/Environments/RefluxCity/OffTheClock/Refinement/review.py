@@ -19,10 +19,16 @@ out = root.parents[3] / "Renders/RefluxCity/OffTheClock/Refinement"
 out.mkdir(exist_ok=True, parents=True)
 
 
-def develop(args):
+from functools import partial
+from balance import correction
+
+
+def develop(args, finish=False):
     job, i = args
     a, h = read(raw / job / f"{i:06}.exr")
     assert np.isfinite(a).all() and int(h["unreal/sequenceFrameNumber"]) == i
+    if finish:
+        a = correction(a, next(p for p in parts if job.startswith(p)), i)
     return texture(print_frame(a, 0.85, a.shape[1] / 1920), i)
 
 
@@ -56,8 +62,9 @@ def sheet(job, mid=None):
     plate.save(raw / (job + ".jpg"), quality=94)
 
 
-def encode(part):
-    dest = out / ("." + part + ".tmp.mp4")
+def encode(part, finish=False):
+    folder = raw if finish else out
+    dest = folder / ("." + part + ".tmp.mp4")
     count = parts[part]
     job = part + "Review"
     cmd = [
@@ -106,7 +113,8 @@ def encode(part):
     with sp.Popen(cmd, stdin=sp.PIPE) as enc, ThreadPoolExecutor(8) as pool:
         for start in range(0, count, 36):
             for rgb in pool.map(
-                develop, [(job, i) for i in range(start, min(start + 36, count))]
+                partial(develop, finish=finish),
+                [(job, i) for i in range(start, min(start + 36, count))],
             ):
                 assert rgb.shape == (720, 1280, 3)
                 enc.stdin.write(rgb.tobytes())
@@ -122,9 +130,10 @@ def encode(part):
     off = int(np.argmax(correlate(x[:, 0], src[:, 0], method="fft")) - (len(src) - 1))
     coeff = float(np.corrcoef(src.ravel(), x[: len(src)].ravel())[0, 1])
     assert abs(off) < 12 and coeff > 0.96
-    dest.replace(out / (part + ".mp4"))
+    dest.replace(folder / (part + ".mp4"))
     print(part, "AAC lag and correlation", off, coeff, flush=True)
-    sheet(job)
+    if not finish:
+        sheet(job)
 
 
 if __name__ == "__main__":
