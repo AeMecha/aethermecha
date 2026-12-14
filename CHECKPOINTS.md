@@ -109,6 +109,14 @@ To compare the cuts, keep their frame rates at 24 fps. Open the same frame in ea
 | [`5fc12834`](https://github.com/AeMecha/aethermecha/commit/5fc128346ad6cb136634830b8dfd0aed58954b84) | [Nightglass characters, four cameras and rendering presets](AetherMecha/Environments/RefluxCity/OffTheClock/Authoring/README.md) | `5fc12834` |
 | [`19167c1f`](https://github.com/AeMecha/aethermecha/commit/19167c1f517f4076066f2ecd2acdbd0c599c43ba) | [Scene-linear originals, finished stills and continuity review](AetherMecha/Renders/RefluxCity/OffTheClock/Home/Review.md) | `checkpoints/off-the-clock-home` |
 
+### Off the Clock · Residence refinement for Stage A review
+
+| Git revision | Improvement | Restore point |
+| --- | --- | --- |
+| [`0b2ae082`](https://github.com/AeMecha/aethermecha/commit/0b2ae08240008345c19a760cb18706af3146ba35) | [Blender set, domestic layer, four original prints, lights, service details and shutter](AetherMecha/Environments/RefluxCity/OffTheClock/Residence/Residence.blend) | `0b2ae082` |
+| [`640ff749`](https://github.com/AeMecha/aethermecha/commit/640ff7491894bd5154a3b7be86be8d77d4f40269) | [Separate Unreal map, camera matches, reach, circulation and shutter tests](AetherMecha/Environments/RefluxCity/OffTheClock/Residence/README.md) | `640ff749` |
+| [`0346c5bf`](https://github.com/AeMecha/aethermecha/commit/0346c5bfbd95acf3101f5543ae6f43acdc24391d) | [Path Tracer frames, EXRs and local comparison with 23f179cd](AetherMecha/Renders/RefluxCity/OffTheClock/Residence/Review.md) | `checkpoints/off-the-clock-residence` |
+
 ### Recording future work
 
 Keep a separate commit for each independently reversible change. When a render passes review, record its tag here with the comparison, the review notes and any inherited limitations. Keep the previous tag available. Save new binary assets to the second-drive store before publishing their pointers.
