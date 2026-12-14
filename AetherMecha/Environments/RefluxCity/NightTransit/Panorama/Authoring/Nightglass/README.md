@@ -24,7 +24,7 @@ Jay, Ryder, Neoma and Harlan use the existing KiKi animation assets. Ivo and Tom
 
 ## Reproduction
 
-Use the production workstation with Unreal 5.8.4. Work from this directory. The launcher uses project-local paths on /mnt/MECHA and enables Path Tracer only for the three still jobs. Saved packages are ready to render. For a source rebuild on a working branch, run `bash pass.sh carriage.py`, `bash pass.sh exterior.py` and `bash pass.sh inserts.py` in that order. The sparse lighting checks are `python3 mrq.py Survey Runout`. Use `checks.py` with a job and frame numbers to inspect samples.
+Use the production workstation with Unreal 5.8.4. Work from this directory. The launcher uses project-local paths on /mnt/MECHA and enables Path Tracer only for the three still jobs. Saved packages are ready to render. For a source rebuild on a working branch, run `bash pass.sh carriage.py`, `bash pass.sh exterior.py` , `bash pass.sh inserts.py` and `bash run.sh blue_iris.py` in that order. The sparse lighting checks are `python3 mrq.py Survey Runout`. Use `checks.py` with a job and frame numbers to inspect samples.
 
 ```bash
 bash run.sh verify.py
@@ -38,3 +38,7 @@ python develop.py save:Coaches save:Crossing save:CityDepth save:City
 Print development uses Python with OpenEXR, OpenCV, NumPy, SciPy and Pillow, FFmpeg with ffprobe and the OpenMP C++ compiler. Keep the sibling Warmth, Hush and Undercurrent tools available. The Hush print texture and Warmth display transform are shared. The last angle uses world depth to integrate Undercurrent's atmospheric scattering in linear light. The frame-open jobs replace the centered exposures at frame 0, the mech display cut at 340, and the pressure hall reverse at local frame 186. The archive stores these actual selected negatives.
 
 For a new print from the archive, extract the Linear/Reel tar files under a clean `UnrealProjects/AetherMecha/Saved/MovieRenders/Nightglass` directory. Run the two print and review commands above. The stills can load the saved Linear/*.exr negatives directly. Keep the source Warmth MP4 available for the audio stream.
+
+## Ryder · Blue iris revision
+
+The previous print and maps remain accessible at `6eee05bd`. Only the Ryder_Iris slot in these three maps has a new parent and instance. BlueCheck inspects frame 951 through the tinted lenses. The response follows the original iris drawing and corneal highlights under the passing light. To reprint this change use the Coaches, TogetherPath and RyderPath jobs. Keep the existing opening shutter, display inserts and exterior negatives when working from the previous checkpoint. The dialogue, performance tracks and character masters stay linked to their approved sources.
