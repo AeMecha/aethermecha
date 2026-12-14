@@ -4,6 +4,8 @@ The working copy on this workstation starts at `/mnt/MECHA`. Open the Unreal pro
 
 GitHub holds the Git history, text sources and LFS pointers. The binary contents and a mirror of the named checkpoints are on the separate OS NVMe at `/home/jasonr/Documents/AetherMecha-Backups/CheckpointAssets.git`. Keep that directory, including its `lfs/objects` folder. Restoring the assets on another machine requires a copy of this directory. The project still uses its installed UE 5.8 toolchain. The Night Transit source dialogue and score are backed up in `AetherMecha/Audio/NightTransit`. Its authoring script expects those filenames in `~/Downloads`. Other authoring scripts also refer to external downloads, tools and model caches by workstation-specific paths.
 
+[Quality checkpoint index](#quality-checkpoint-index) lists the look studies, cast changes, lighting passes and finished cuts. Add each new quality improvement with its Git revision and a link to its review.
+
 ## Save a successful iteration
 
 Save the assets in their editors, finish the render you want to preserve, and review `git status --short` from the repository root. The script stages all tracked production changes, commits them, creates an annotated tag, backs up the objects and tag to the second drive, and publishes the branch and tag to GitHub. Give each approved iteration a new name. If a push was interrupted, rerun the same command with a clean working tree to finish publishing that tag.
@@ -29,3 +31,73 @@ git clone --branch checkpoints/night-transit-baseline git@github.com:AeMecha/aet
 ```
 
 On another machine, copy the checkpoint store first. Clone with `GIT_LFS_SKIP_SMUDGE=1`, set `git config --local lfs.url file:///absolute/path/to/CheckpointAssets.git` in the clone, and run `git lfs pull`. The second-drive bare repository can also serve as the clone source when offline.
+
+## Quality checkpoint index
+
+The project keeps each finished cut separate from the experiments that led to it. Select the Git reference to see the exact revision on GitHub. The review links open files in this working copy. Binary assets and full-resolution renders live in the second-drive LFS store described in [the recovery guide](#revisit-a-checkpoint).
+
+### Current reviews
+
+- [Night Transit with Ryder’s blue eyes and orange lenses](AetherMecha/Renders/RefluxCity/NightTransit/UpperLine/Nightglass/Night_Transit_Nightglass.mp4) · [Ryder in motion at frame 951](AetherMecha/Renders/RefluxCity/NightTransit/UpperLine/Nightglass/Ryder_motion.png)
+- [Lock Nine in the original light](AetherMecha/Renders/RefluxCity/TheRuby/SensualPrime/Lock_Nine.mp4) · [Lock Nine in the revised light](AetherMecha/Renders/RefluxCity/TheRuby/SensualPrime/Nightglass/Lock_Nine_Nightglass.mp4)
+
+To compare the cuts, keep their frame rates at 24 fps. Open the same frame in each file. The MP4s have their original soundtrack timing.
+
+### Look development and dialogue
+
+| Git revision | Improvement | Restore point |
+| --- | --- | --- |
+| [`96eea3f3`](https://github.com/AeMecha/aethermecha/commit/96eea3f3bd0f8e36209cdb932726fd9eb2782a33) | Original workstation snapshot, including the signed-off Lock Nine mix | `checkpoints/night-transit-baseline` |
+| [`de2ef284`](https://github.com/AeMecha/aethermecha/commit/de2ef284ebedf2e536524ba0364472c422aaec65) | Upper Line exterior | `checkpoints/night-transit-upper-line` |
+| [`e21b6240`](https://github.com/AeMecha/aethermecha/commit/e21b62405daf64b8eb8fe41eb66324a6918f215f) | Condenser Ward industrial skyline | `checkpoints/night-transit-condenser-ward` |
+| [`d56584be`](https://github.com/AeMecha/aethermecha/commit/d56584bed3a457c5604155834df2241322322fb9) | Jay’s recorded dialogue and Draftworks exterior | `checkpoints/night-transit-jay-and-draftworks` |
+| [`f4a90e00`](https://github.com/AeMecha/aethermecha/commit/f4a90e00c00db4dea24dfedacc0097a09795dded) | Jay and Ryder’s conversation about Lock Nine | `checkpoints/night-transit-jay-ryder-lock-nine-exchange` |
+| [`72c401e2`](https://github.com/AeMecha/aethermecha/commit/72c401e230c2399409c50463adcd8152c58985bf) | Animated VESPER display and cyan spill | `checkpoints/night-transit-vesper-loop` |
+| [`b7c44cd2`](https://github.com/AeMecha/aethermecha/commit/b7c44cd23836deab0fd270d5196b9de86a242079) | [Compare the three lighting directions](AetherMecha/Renders/RefluxCity/NightTransit/UpperLine/LookDevelopment/Look_Notes.md) | `checkpoints/upper-line-look-review` |
+| [`d9100ec7`](https://github.com/AeMecha/aethermecha/commit/d9100ec72f30b205ab506c76a8d2072fff537c7c) | [Refined Ethereal Cyberpunk light and atmosphere](AetherMecha/Renders/RefluxCity/NightTransit/UpperLine/LookDevelopment/B_Refined/Review.md) | `checkpoints/upper-line-ethereal-refinement` |
+| [`09ef609a`](https://github.com/AeMecha/aethermecha/commit/09ef609a4e2603f79ed19ffafc1cddf5f0dbcbf7) | [Local surface response and reflection study](AetherMecha/Renders/RefluxCity/NightTransit/UpperLine/LookDevelopment/SurfaceBenchmark/Review.md) | `checkpoints/upper-line-surface-benchmark` |
+### EX-47E and the service bay
+
+| Git revision | Improvement | Restore point |
+| --- | --- | --- |
+| [`ea54c495`](https://github.com/AeMecha/aethermecha/commit/ea54c495fd9caf60a21c2f3b13ae15b5015e4892) | [Real-time, MRQ and Path Tracer comparison](AetherMecha/Renders/Research/MechBay/Benchmark.md) | `checkpoints/ex47e-service-bay-render-benchmark` |
+| [`6a4e3f84`](https://github.com/AeMecha/aethermecha/commit/6a4e3f84a70341688a69e6b4314fe38fc92f3f3c) | [Starboard shin geometry and baked maps](AetherMecha/Renders/Research/EX47E_Shin/Benchmark.md) | `checkpoints/ex47e-starboard-shin-surface-benchmark` |
+| [`9940fd8b`](https://github.com/AeMecha/aethermecha/commit/9940fd8baac4ad16a2fb487e2992c86f3dd1cc63) | [Layered industrial surfaces and wear](AetherMecha/Renders/Research/EX47E_Finishes/Benchmark.md) | `checkpoints/ex47e-industrial-material-benchmark` |
+| [`535aca05`](https://github.com/AeMecha/aethermecha/commit/535aca055d2cb4e933fb983406a4e14d709ca968) | [Variant D casting and construction](AetherMecha/Renders/Research/EX47E_ServiceCasting/Benchmark.md) | `checkpoints/ex47e-service-casting-artistry` |
+| [`e8cc836f`](https://github.com/AeMecha/aethermecha/commit/e8cc836fd113d9c0534d7513acd8d065314935ef) | [Weight transfer, foot contact and motion sampling](AetherMecha/Renders/Research/EX47E_LoadTransfer/Benchmark.md) | `checkpoints/ex47e-loaded-step-motion` |
+| [`59cb4282`](https://github.com/AeMecha/aethermecha/commit/59cb42822d347983b05a05de94764c5dd2348aa4) | [Local set dressing, light shaping and linear compositing](AetherMecha/Renders/Research/EX47E_PhotographicBay/Benchmark.md) | `checkpoints/ex47e-photographic-bay` |
+### Architecture and scale
+
+| Git revision | Improvement | Restore point |
+| --- | --- | --- |
+| [`2032973a`](https://github.com/AeMecha/aethermecha/commit/2032973ab7d1a1bce0f9691a0d743d7fdea870da) | [Condenser 04 in the tram reveal](AetherMecha/Renders/RefluxCity/NightTransit/UpperLine/Condenser04/Benchmark.md) | `checkpoints/condenser-04-production-slice` |
+| [`f0a7eb9a`](https://github.com/AeMecha/aethermecha/commit/f0a7eb9a99b852f777b0e468916a6507fd318ac9) | [Urban Canyon and Architectural Flyby camera tests](AetherMecha/Renders/RefluxCity/NightTransit/UpperLine/Immersive/Camera_Study.md) | `checkpoints/upper-line-camera-study` |
+| [`bb12c1d7`](https://github.com/AeMecha/aethermecha/commit/bb12c1d7ed0fffa43f14d13bab5aea9fb2fd0f8f) | [Pressure House 09 construction, fabrication tools and finishes](AetherMecha/Renders/Research/PressureHouse/Benchmark.md) | `checkpoints/pressure-house-environment-study` |
+| [`e657e608`](https://github.com/AeMecha/aethermecha/commit/e657e608c380cec20468f6869fce4d29bac56a99) | [Pressure House tram passage](AetherMecha/Renders/RefluxCity/NightTransit/UpperLine/PressureHouse/Passage.md) | `checkpoints/pressure-house-passage` |
+| [`54829fbd`](https://github.com/AeMecha/aethermecha/commit/54829fbd927078cfb29355e9e9ee281f8f7b17f7) | [Original vertical Into the Abyss composition](AetherMecha/Renders/RefluxCity/NightTransit/UpperLine/IntoTheAbyss/Review.md) | `checkpoints/into-the-abyss-still` |
+| [`061d31de`](https://github.com/AeMecha/aethermecha/commit/061d31deb4aadaba288627b65e7c314e17b54d8f) | [Undercurrent portrait and widescreen atmospheric depth](AetherMecha/Renders/RefluxCity/NightTransit/UpperLine/Undercurrent/Review.md) | `checkpoints/into-the-abyss-refinement` |
+| [`b7454809`](https://github.com/AeMecha/aethermecha/commit/b7454809a054f7d1024710dbc2a08119a8947d17) | [Inhabited levels, storefronts and footbridges](AetherMecha/Renders/RefluxCity/NightTransit/UpperLine/NightMarket/Review.md) | `checkpoints/into-the-abyss-night-market` |
+### Night Transit and the cast
+
+| Git revision | Improvement | Restore point |
+| --- | --- | --- |
+| [`b6b4e9f8`](https://github.com/AeMecha/aethermecha/commit/b6b4e9f8e49129ea5b7d3d59d9da4311b1c41186) | [Complete Warmth cut and shared scene-linear print](AetherMecha/Renders/RefluxCity/NightTransit/UpperLine/Warmth/Review.md) | `checkpoints/night-transit-warmth` |
+| [`58434d40`](https://github.com/AeMecha/aethermecha/commit/58434d402ea05db599fdca3e5f45bcb7018f11a5) | [Skin, eyes, layered clothing and groom study](AetherMecha/Renders/RefluxCity/NightTransit/UpperLine/Cast/Review.md) | `checkpoints/night-transit-cast` |
+| [`c74fe518`](https://github.com/AeMecha/aethermecha/commit/c74fe518569b6dbfd8b8e47f7185611747138631) | [KiKi exchange and seated performances](AetherMecha/Renders/RefluxCity/NightTransit/UpperLine/KiKi/Review.md) | `checkpoints/kiki-exchange` |
+| [`d5cca6fd`](https://github.com/AeMecha/aethermecha/commit/d5cca6fd4923b60a507889db6143f88c593d0536) | [Study A, carriage interior and reflected light](AetherMecha/Renders/RefluxCity/NightTransit/UpperLine/Hush/Review.md) | `d5cca6fd` |
+| [`feabbc00`](https://github.com/AeMecha/aethermecha/commit/feabbc00acaa0e62db548ac5797b6e81c3197689) | [Study B, carriage exterior and crossing](AetherMecha/Renders/RefluxCity/NightTransit/UpperLine/Hush/Review.md) | `feabbc00` |
+| [`f82912dc`](https://github.com/AeMecha/aethermecha/commit/f82912dc2dedde8a2a220a6f84761f33542a6036) | [Study C, the exchange in motion](AetherMecha/Renders/RefluxCity/NightTransit/UpperLine/Hush/Review.md) | `f82912dc` |
+| [`f9d09af3`](https://github.com/AeMecha/aethermecha/commit/f9d09af3b8d8cc1858a17ce019f591b91d325ee1) | [Hush interior, exterior and motion review](AetherMecha/Renders/RefluxCity/NightTransit/UpperLine/Hush/Review.md) | `checkpoints/night-transit-hush` |
+| [`6eee05bd`](https://github.com/AeMecha/aethermecha/commit/6eee05bdc5882122c28d2140337e51c1ab00b5e8) | Complete Nightglass before the change to Ryder’s eyes and lenses | `checkpoints/night-transit-nightglass` |
+| [`80e38b48`](https://github.com/AeMecha/aethermecha/commit/80e38b483f8c4ae7595ecfb10470ad67c2dc2b62) | Ryder’s blue iris material on three Nightglass maps | `80e38b48` |
+| [`687a77c7`](https://github.com/AeMecha/aethermecha/commit/687a77c740d0f5ff49883c411e28afbd3b676833) | [Orange-tinted lenses with the blue irises and original bulletin reflection](AetherMecha/Renders/RefluxCity/NightTransit/UpperLine/Nightglass/Review.md) | `checkpoints/night-transit-ryder-amber` |
+### Lock Nine
+
+| Git revision | Improvement | Restore point |
+| --- | --- | --- |
+| [`a19d9d76`](https://github.com/AeMecha/aethermecha/commit/a19d9d76c349a9f2ad844ce2255474ca77f4d68c) | Isolated stage, camera bindings, vent guards, practical lighting and MRQ presets | `a19d9d76` |
+| [Release](https://github.com/AeMecha/aethermecha/tree/checkpoints/lock-nine-nightglass) | [Full motion print, matched frames and playback checks](AetherMecha/Renders/RefluxCity/TheRuby/SensualPrime/Nightglass/Review.md) | `checkpoints/lock-nine-nightglass` |
+
+### Recording future work
+
+Keep a separate commit for each independently reversible change. When a render passes review, record its tag here with the comparison, the review notes and any inherited limitations. Keep the previous tag available. Save new binary assets to the second-drive store before publishing their pointers.
