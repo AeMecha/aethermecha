@@ -151,6 +151,8 @@ These build on `68a4a53f`. The original Stage C levels and reels remain in Perfo
 | [Pass D](https://github.com/AeMecha/aethermecha/tree/checkpoints/off-the-clock-refinement-d) | [Continuous 96.5-second film, switch grip, final balance and render checks](AetherMecha/Renders/RefluxCity/OffTheClock/Refinement/Review.md) | `checkpoints/off-the-clock-refinement-d` |
 | [Performance polish](https://github.com/AeMecha/aethermecha/tree/checkpoints/off-the-clock-polish-v1) | [Dark brown groom, contact poses, transferred stride, drone and dinner timing, twelve clips and matched comparisons](AetherMecha/Renders/RefluxCity/OffTheClock/Polish/Review.md) | `checkpoints/off-the-clock-polish-v1` |
 | [Identity and contacts](https://github.com/AeMecha/aethermecha/tree/checkpoints/off-the-clock-identity-v1) | [Cloud-based light-brown groom, revised dialogue, contact and impact checks, full cut and matched renders](AetherMecha/Renders/RefluxCity/OffTheClock/PerformanceV2/Review.md) | `checkpoints/off-the-clock-identity-v1` |
+| [Naturalism trials](https://github.com/AeMecha/aethermecha/commit/0d4d72101cf77c1fc1e660cf61dd806d05ac70f7) | [Hand anatomy, localized groom, retargeted motion, food performance and real-time comparisons](AetherMecha/Environments/RefluxCity/OffTheClock/Naturalism/README.md) | `checkpoints/off-the-clock-naturalism-trials` |
+| [Naturalism film](https://github.com/AeMecha/aethermecha/tree/checkpoints/off-the-clock-naturalism-v1) | [96.5-second cut, contact sheets, audio continuity and Path Tracer checks](AetherMecha/Renders/RefluxCity/OffTheClock/Naturalism/Review.md) | `checkpoints/off-the-clock-naturalism-v1` |
 
 ### Recording future work
 
