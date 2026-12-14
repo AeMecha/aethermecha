@@ -1,0 +1,1113 @@
+"""Author the three discrete performances. Positions in centimetres at 24 Hz.
+The approved Contacts trajectories drive both the rigid props and the hand targets.
+"""
+
+from score import *
+import gzip
+from scipy.spatial.transform import Rotation as Rot
+from scipy.interpolate import PchipInterpolator
+import states as mech
+
+# Import just the existing rig math without executing the previous film's bake.
+shared = (city / "TheRuby/AlOffice/Authoring/arrival_motion.py").read_text()
+exec(shared[shared.index("def unit(v):") : shared.index("def ease_distance(")])
+exec(shared[shared.index("def bind(b):") : shared.index("breath=np.sin(idle_clock")])
+exec(shared[shared.index("def blend(") : shared.index("def source_rotation(")])
+
+
+def foot_plant(side):
+    # Interrupt the alternating gait only on a double support frame. Two walks
+    # meet at the receiver. The couch cut has its own seated foot targets.
+    sign = 1 if side == "L" else -1
+    strikes = np.arange(-4 if sign == 1 else -3, int(steps[-1]) + 6, 2, dtype=float)
+    un, ind = np.unique(steps, return_index=True)
+    anchors = []
+    for h in strikes:
+        mid = float(np.interp(h + 0.54, un, t[ind]))
+        for j in stops:
+            if steps[j] - 1.01 < h < steps[j] + 0.01:
+                mid = t[j]
+        x, y, angle = (np.interp(mid, t, v) for v in (xy[:, 0], xy[:, 1], yaw))
+        r = np.deg2rad(angle)
+        anchors.append([x + sign * 11 * np.cos(r), y + sign * 11 * np.sin(r), angle])
+    anchors = np.asarray(anchors)
+    j = np.clip(np.searchsorted(strikes, steps, side="right") - 1, 0, len(anchors) - 2)
+    swing = np.clip((steps - strikes[j] - 1.03) / 0.97, 0, 1)
+    w = blend(anchors[j], anchors[j + 1], smooth(swing))
+    d = w[:, :2] - xy
+    r = np.deg2rad(yaw)
+    dx = sign * np.clip(sign * (d[:, 0] * np.cos(r) + d[:, 1] * np.sin(r)), 6.8, 21)
+    dy = np.clip(-d[:, 0] * np.sin(r) + d[:, 1] * np.cos(r), -25, 26)
+    return np.c_[dx, dy], np.clip(w[:, 2] - yaw, -24, 24), np.sin(np.pi * swing) ** 1.4
+
+
+def key(*pairs):
+    a, b = np.asarray(pairs).T
+    return PchipInterpolator(a, b)(np.clip(t, a[0], a[-1]))
+
+
+def step(a, b):
+    return smooth((t - a) / (b - a))
+
+
+def wave(*a):
+    return pulse(t, *a)
+
+
+def beat(c, w=0.19):
+    return bell(t, c, w)
+
+
+def xyz(x, y, z):
+    return np.column_stack([a + 0 * t for a in (x, y, z)])
+
+
+def orient(b, x=0, y=0, z=0):
+    rot_bone(b, xyz(x, y, z))
+
+
+def rot(axis, angle):
+    return Rot.from_euler(axis, (angle + t * 0)[:, None], degrees=True)
+
+
+def world(p):
+    return base + heading.apply(p)
+
+
+def rel(p):
+    return heading.inv().apply(p - base)
+
+
+def pose(v):
+    return np.column_stack([a + 0 * t for a in v])
+
+
+def xform(name, p, r=0, b=0, y=0):
+    obj[name] = np.c_[p, xyz(r, b, y)]
+
+
+def route(points):
+    return np.array([key(*[(row[0], row[i]) for row in points]) for i in [1, 2, 3]]).T
+
+
+def approach():
+    global obj, vis, space, roll, ring, test, strokes
+    delivery = part == "Delivery"
+    # At most 1/8 frame per sample during the roll, including all four fan rotations.
+    stamps = sorted(
+        set(range(N)) | ({42 + i / 8 for i in range(201)} if delivery else set())
+    )
+    rows = []
+    for f in stamps:
+        k = max(0, f - 42) if delivery else 0 if part == "Workshop" else 110 + f
+        row = mech.props(mech.N + k)
+        for j in range(mech.count):
+            x, y, z, r = mech.shutter(
+                j,
+                mech.ease((f / 24 - 13.04) / 1.95)
+                if delivery
+                else float(part == "Supper"),
+            )
+            row["Shutter %02d" % j] = (x, y, z, np.rad2deg(r), 0, 0)
+        rows.append(row)
+    obj = {k: np.array([row[k] for row in rows]) for k in rows[0]}
+    for k, v in obj.items():
+        v[:, :3] *= 100
+        if k.startswith("Fan "):
+            # Keep a dying motor kicking against the crumpled guard on the reveal.
+            if k == "Fan 0" and part != "Workshop":
+                for start in [351, 372, 405, 431] if delivery else [4, 33, 65, 134]:
+                    w = 19 * smooth((np.array(stamps) - start) / 4) - 14 * smooth(
+                        (np.array(stamps) - start - 4) / 5
+                    )
+                    v[:, 5] += w
+    vis = {
+        "Fleet": [(0, True), (55, False)],
+        "Bruised": [(0, False), (55, True)],
+        "Receipt": [(0, False), (75, True)],
+        "Wisp": [(0, False), (69, True)],
+    }
+    if not delivery:
+        vis = {k: [(0, v[int(part == "Supper")][1])] for k, v in vis.items()}
+    space = roll = ring = test = 0 * t
+    # Two home positions; two independent fingers per hand. Stops for reading and speech.
+    strokes = {ch: t * 0 for ch in "GHLI"}
+    if part == "Workshop":
+        for at, phrase in [
+            (0.54, "LIHG"),
+            (2.19, "LH"),
+            (5.85, "IHG"),
+            (7.8, "GHIL"),
+            (19.86, "ILGHI"),
+            (22.87, "ILGH"),
+            (27.67, "LH"),
+            (30.1, "GIL"),
+            (31.55, "HGLI"),
+            (35.98, "LH"),
+        ]:
+            for i, ch in enumerate(phrase):
+                x = round((at + [0, 0.193, 0.397, 0.54, 0.82][i]) * 24)
+                strokes[ch] += wave(
+                    (x - 2.8) / 24, x / 24, (x + 0.73) / 24, (x + 3.55) / 24
+                )
+        roll = key(
+            (0, 0),
+            (1, 17),
+            (5, 6),
+            (6, 12),
+            (9, 12),
+            (9.71, 25),
+            (11, 25),
+            (20, 25),
+            (21.2, 0),
+            (27, 4),
+            (28.45, 17),
+            (31, 17),
+            (32.85, 6),
+            (37, 15),
+        )
+        ring = key(
+            (0, 1),
+            (1.45, 21),
+            (4, 21),
+            (5.88, -8),
+            (9.14, -8),
+            (9.94, 26),
+            (10.5, 21),
+            (11, 21),
+            (14, 17),
+            (18, 17),
+            (21, 29),
+            (22.73, 29),
+            (23.6, 8),
+            (32, 8),
+            (33, 0),
+        )
+        for x in [1.8, 4.21, 8.1, 13.04, 20.18, 22.03, 24.14, 27.75, 33.51]:
+            test += wave(x - 0.18, x, x + 0.16, x + 0.31)
+        obj["Space"][:, 2] -= 0.30 * space
+        obj["Trackball"][:, 3] = roll
+        obj["IndexRing"][:, 5] = ring
+        obj["TestButton"][:, 2] -= 0.50 * test
+        for scr, marks in [
+            ("Console", [32, 149, 210, 499, 565, 673, 774, 870]),
+            ("Bench", [44, 102, 195, 239, 314, 484, 529, 581, 666, 804]),
+        ]:
+            for suffix, flag in [("", False), ("Idle", True)]:
+                # Visibility-only tracks leave the existing mounted transforms intact.
+                vis[scr + suffix] = [(0, flag)] + [
+                    (j, flag if i % 2 else not flag) for i, j in enumerate(marks)
+                ]
+    for j, ch in zip((5, 6, 9, 10), "GHLI"):
+        xform("Key" + ch, xyz(-13.4 + 2.96 * j, -96.3, 77.60 - 0.29 * strokes[ch]))
+    return stamps
+
+
+def dinner_props():
+    global box, prep, lift, lid, peel, carry, bite, handLid
+    prep = wave(2.57, 3.62, 4.7, 6.04)
+    lift = step(3.98, 4.68)
+    release = step(3.74, 3.97)
+    for i, k in enumerate(["LeftCatch", "RightCatch"]):
+        obj[k][:, 0] += (i * 2 - 1) * 3.5 * release
+    seated = step(259 / 24, 260 / 24)
+    # Matched ellipses as the box is turned upright, and at the return to the couch.
+    flip = step(4.96, 5.78)
+    carry = wave(3.35, 3.76, 11.21, 11.85)
+    box = blend(
+        xyz(0, 480, 26.65 + 14.7 * lift), world(xyz(0, 38, 104 + bob)), step(4.62, 5.96)
+    )
+    box = blend(box, xyz(-186, -95, 41.25), step(259 / 24, 260 / 24))
+    lid = 104 * step(11.87, 12.82) - 4 * beat(12.65, 0.13)
+    peel = step(22.52, 23.17)
+    bite = wave(24.46, 25.55, 25.97, 26.96)
+    yawBox = yaw
+    pitch = 180 * (1 - flip)
+    boxrot = heading * rot("y", -pitch)
+    hinge = box + boxrot.apply(xyz(0, 16.4, 5.1))
+    swing = boxrot * rot("x", -lid)
+    handLid = hinge + swing.apply(xyz(10.5, -32.8, 0))
+    spill1 = hinge + swing.apply(xyz(0, -16.4, 2.535 - 5.1))
+    spill = blend(spill1, box + heading.apply(xyz(0, 0, 0.18)), peel)
+    for name in ["Carton", "Seven", "Slice"]:
+        xform(name, box, 0, pitch, yawBox)
+    xform("Crease", hinge, lid, pitch, yawBox)
+    xform("Spill", spill, lid * (1 - peel), pitch, yawBox)
+
+
+def blocking(jay):
+    global \
+        yaw, \
+        base, \
+        heading, \
+        steps, \
+        stops, \
+        entry, \
+        xy, \
+        gait, \
+        bob, \
+        hipheight, \
+        lean, \
+        look, \
+        nod, \
+        tilt, \
+        smile, \
+        brow, \
+        blinks, \
+        stand, \
+        reach
+    # Hold still between listening beats. Head and rib motion follow the takes.
+    accents = {
+        ("Workshop", True): [
+            (3.62, 0.51),
+            (10.82, 0.47),
+            (18.61, 0.7),
+            (23.54, 0.64),
+            (31.36, 0.42),
+        ],
+        ("Workshop", False): [
+            (0.97, 0.6),
+            (6.21, 0.58),
+            (9.61, 0.32),
+            (15.57, 0.22),
+            (21.04, 0.54),
+            (28.74, 0.27),
+            (33.49, 0.64),
+        ],
+        ("Delivery", True): [(2.34, 0.18), (4.06, 0.3), (6.42, 0.6)],
+        ("Delivery", False): [(2.45, 0.23), (5.86, 0.5), (7.22, 0.47), (17.97, 0.36)],
+        ("Supper", True): [
+            (17.17, 0.4),
+            (20.89, 0.43),
+            (28.83, 0.35),
+            (29.27, 0.22),
+            (32.34, 0.39),
+            (38.14, 0.48),
+        ],
+        ("Supper", False): [
+            (1.21, 0.55),
+            (3.71, 0.41),
+            (5.31, 0.58),
+            (12.94, 0.47),
+            (16.08, 0.46),
+            (18.99, 0.54),
+            (24.01, 0.24),
+            (27.63, 0.33),
+            (31.02, 0.56),
+            (35.75, 0.47),
+            (37.84, 0.37),
+        ],
+    }[part, jay]
+    slow = sum(beat(x, w) - 0.66 * beat(x + w * 1.26, w * 1.1) for x, w in accents)
+    headrest = -1.36 * slow
+    reach = 0 * t
+    if jay:
+        pos = xyz(20, -47, -180)
+        stand = t * 0
+        lean = 7 + slow * 0.7
+        if part == "Workshop":
+            look = key(
+                (0, -2),
+                (2, 3),
+                (4, -5),
+                (6.29, 1),
+                (8.77, -6),
+                (10.93, 6),
+                (11.6, 63),
+                (12.2, 66),
+                (14.63, 53),
+                (15.8, 59),
+                (17.31, 63),
+                (19.88, 60),
+                (21.4, 2),
+                (23, 0),
+                (26.54, -4),
+                (29, 4),
+                (29.84, -5),
+                (33.8, 0),
+                (35.65, 9),
+                (37, 2),
+            )
+            smile = (
+                0.08
+                + 0.54 * wave(9.6, 11.4, 14, 16)
+                + 0.55 * wave(18.35, 18.94, 20.86, 22)
+                + 0.49 * wave(34.85, 35.7, 36.35, 37.9)
+            )
+            brow = (
+                0.08
+                + 0.39 * wave(10.8, 11.59, 13.6, 14.85)
+                + 0.28 * beat(19.61)
+                + 0.28 * wave(29.2, 29.97, 31.08, 31.93)
+            )
+            blinks = [2.74, 5.07, 10.98, 14.83, 18.67, 20.95, 24.25, 29.01, 31.46, 35.3]
+            lean -= 4 * wave(10.39, 11.92, 20.04, 21.4)
+            nod = (
+                1
+                + 3 * smile
+                - 4 * beat(3.99)
+                - 2 * beat(13.52)
+                - 4 * beat(19.9)
+                - 3 * beat(25.1)
+                - 4 * beat(30.5)
+            )
+        elif part == "Delivery":
+            look = key(
+                (0, 2),
+                (2.44, 1),
+                (2.89, 46),
+                (3.16, 58),
+                (3.57, 61),
+                (4.63, 73),
+                (6.2, 68),
+                (10.46, 52),
+                (16, 58),
+            )
+            smile = 0.43 * (1 - step(2.15, 2.44))
+            brow = 0.14 + 0.63 * wave(2.29, 2.7, 4.32, 6.3)
+            blinks = [0.89, 2.37, 3.88, 5.54, 9.44, 12.17, 16.45]
+            lean += 5 * beat(2.43, 0.12) - 6 * wave(2.5, 2.89, 4.52, 6.15)
+            nod = (
+                -6 * beat(2.4, 0.13)
+                + 8 * wave(2.51, 2.82, 4.8, 6.13)
+                + 4 * step(5.11, 5.57)
+            )
+        else:
+            look = key(
+                (0, 54),
+                (3, 38),
+                (5.8, 6),
+                (10, -5),
+                (15, 1),
+                (16.52, -6),
+                (17.66, -67),
+                (19.03, -61),
+                (21.03, -68),
+                (23.27, -53),
+                (24.8, -6),
+                (26.87, 1),
+                (28.55, -63),
+                (30, -66),
+                (32, -56),
+                (33.76, -8),
+                (35.41, -2),
+                (38.8, -18),
+                (39.92, -2),
+            )
+            smile = (
+                0.05
+                + 0.48 * wave(18.88, 20.25, 22.86, 24.15)
+                + 0.71 * wave(27.95, 28.79, 31.94, 34.34)
+                + 0.44 * wave(36.8, 37.5, 38.44, 40.65)
+            )
+            brow = (
+                0.1
+                + 0.56 * beat(17.55, 0.42)
+                + 0.31 * beat(21.21, 0.71)
+                + 0.21 * beat(32.55, 0.73)
+            )
+            blinks = [
+                2,
+                6,
+                10.9,
+                15,
+                16.99,
+                20,
+                23.83,
+                27.63,
+                28.86,
+                31.46,
+                33.16,
+                36.23,
+                39.13,
+            ]
+            nod = (
+                4 * smile
+                + 4 * beat(17.56, 0.32)
+                - 3 * beat(22.5)
+                - 4 * beat(28.74, 0.12)
+                - 3 * beat(29.02)
+                - 4 * beat(33.68)
+            )
+        tilt = -0.057 * look
+    elif part == "Workshop":
+        pos = xyz(257, -6, -44)
+        stand = 0 * t
+        look = key(
+            (0, -2),
+            (0.91, 1),
+            (1.61, 47),
+            (2.78, 76),
+            (4.1, 59),
+            (5.21, 0),
+            (6.8, 4),
+            (8.18, 22),
+            (9.12, 72),
+            (10.76, 67),
+            (12, 61),
+            (13.41, 17),
+            (15.45, 77),
+            (16.13, 63),
+            (17.18, 51),
+            (18.9, 10),
+            (20, 5),
+            (21.44, 44),
+            (22.21, 59),
+            (23.69, 0),
+            (26, 7),
+            (28.29, 0),
+            (29.25, 65),
+            (31.8, 73),
+            (33.21, 52),
+            (35.05, 67),
+            (37, 6),
+        )
+        nod = key(
+            (0, -12),
+            (1, -8),
+            (2.27, 0),
+            (3.74, -1),
+            (5, -15),
+            (7, -11),
+            (8.64, 0),
+            (9.86, 4),
+            (10.8, 0),
+            (13.03, -4),
+            (14.78, -10),
+            (15.85, 6),
+            (16.3, -1),
+            (18, 0),
+            (20, -13),
+            (21.91, -2),
+            (23.8, -13),
+            (26, -9),
+            (28, -15),
+            (29.29, 4),
+            (31, 0),
+            (33, 1),
+            (34.52, -4),
+            (35.35, 2),
+            (36.9, -12),
+        )
+        smile = (
+            0.09
+            + 0.4 * wave(7.95, 9.88, 11, 12.37)
+            + 0.44 * wave(15.47, 16.65, 18.83, 20.21)
+            + 0.26 * wave(32.98, 34.26, 36.07, 37)
+        )
+        brow = (
+            0.15
+            + 0.32 * beat(1.86, 0.53)
+            + 0.3 * beat(9.99, 0.53)
+            + 0.51 * beat(15.96, 0.33)
+            + 0.34 * beat(29.56, 0.31)
+        )
+        blinks = [1.31, 4.56, 8.65, 11.66, 14.84, 18, 21.68, 25.86, 28.94, 32.56, 36.44]
+        lean = 10 - 0.053 * look + 2.2 * beat(21.99, 0.56)
+        tilt = -0.055 * look
+    elif part == "Delivery":
+        pos = route(
+            [
+                (0, 257, -6, -44),
+                (6.22, 257, -6, -44),
+                (6.91, 253, 10, -8),
+                (7.53, 250, 47, 11),
+                (8.14, 237, 85, 46),
+                (9.52, 107, 132, 63),
+                (11, -46, 193, 71),
+                (12.3, -170, 229, 22),
+                (12.69, -188, 235, 0),
+                (13.27, -188, 235, 0),
+                (13.94, -149, 231, -68),
+                (15.07, -40, 237, -53),
+                (15.83, 0, 284, -7),
+                (17.5, 0, 424, 0),
+                (18.5, 0, 424, 0),
+            ]
+        )
+        stand = step(6.28, 7.1)
+        reach = wave(12.22, 12.94, 13.11, 13.49)
+        look = key(
+            (0, 7),
+            (2.28, 0),
+            (2.66, 47),
+            (3.56, 68),
+            (4.33, 62),
+            (6.88, 47),
+            (8.46, 6),
+            (11.81, 4),
+            (12.81, 15),
+            (13.46, -28),
+            (14.16, 1),
+            (16.82, -6),
+            (18, 4),
+        )
+        nod = (
+            -11
+            + 13 * wave(2.38, 2.83, 5.66, 6.87)
+            - 9 * beat(6.41, 0.35)
+            + 11 * wave(7.04, 7.51, 11.49, 12.95)
+            - 11 * reach
+            - 20 * step(15.09, 17.7)
+        )
+        lean = 10 - 6 * stand + 16 * beat(6.58, 0.45) + 6 * step(17, 18)
+        smile = 0.1 - 0.06 * step(2.3, 2.91)
+        brow = 0.14 + 0.48 * wave(2.26, 2.74, 4.71, 6.3) + 0.21 * beat(7.8)
+        blinks = [1.19, 2.39, 5.49, 6.69, 9.26, 12.29, 13.66, 16.8]
+        tilt = 3 * slow
+    else:
+        pos = route(
+            [
+                (0, 0, 424, 0),
+                (2.52, 0, 424, 0),
+                (3.54, 0, 427, 0),
+                (5.78, 0, 424, 0),
+                (6.77, 0, 404, 177),
+                (8.5, 0, 199, 180),
+                (9.22, -37, 136, 203),
+                (259 / 24, -182, 3, 180),
+                (260 / 24, -186, -173, 0),
+                (41, -186, -173, 0),
+            ]
+        )
+        stand = 1 - step(259 / 24, 260 / 24)
+        look = key(
+            (0, 3),
+            (2.8, -6),
+            (4, -3),
+            (6, 2),
+            (7, -4),
+            (10, 4),
+            (11, -2),
+            (13.4, 1),
+            (16.9, 4),
+            (17.96, -53),
+            (19.8, -48),
+            (21.54, 2),
+            (23, 0),
+            (25.65, -9),
+            (26.94, -26),
+            (29.95, -54),
+            (31.45, -61),
+            (33.73, -49),
+            (36.72, -56),
+            (38.48, -38),
+            (39.91, 0),
+        )
+        nod = key(
+            (0, -27),
+            (1.46, -20),
+            (2, -17),
+            (3.25, -36),
+            (4, -38),
+            (5.52, -17),
+            (6.18, -21),
+            (7.75, -6),
+            (9, -5),
+            (10.8, -8),
+            (11, -34),
+            (13.68, -33),
+            (16.67, -38),
+            (18, -4),
+            (20, -3),
+            (21.57, -32),
+            (24.85, -31),
+            (25.66, 2),
+            (26.8, 3),
+            (28.6, 1),
+            (31.23, 4),
+            (33, -1),
+            (36, 2),
+            (37.7, -4),
+            (39.96, -13),
+        )
+        lean = key(
+            (0, 9),
+            (2.45, 13),
+            (3.78, 57),
+            (4.6, 49),
+            (5.8, 5),
+            (259 / 24, 6),
+            (260 / 24, 44),
+            (12.73, 53),
+            (13.47, 28),
+            (16.22, 22),
+            (17.95, 9),
+            (20, 11),
+            (21.6, 30),
+            (22.51, 55),
+            (23.8, 47),
+            (24.45, 44),
+            (25.68, 6),
+            (27, 0),
+            (32, 8),
+            (35, 1),
+            (39, 4),
+            (41, 12),
+        )
+        smile = (
+            0.05
+            + 0.28 * wave(0.87, 1.67, 2.53, 3.43)
+            + 0.44 * wave(3.95, 5.34, 12.39, 13.22)
+            + 0.58 * wave(23.56, 24.62, 26.56, 29.3)
+            + 0.56 * wave(30.1, 31.32, 37.12, 39.5)
+        )
+        brow = (
+            0.15
+            + 0.29 * beat(1.76, 0.42)
+            + 0.58 * wave(12.95, 13.6, 15.24, 16.96)
+            + 0.21 * beat(20.2)
+            + 0.25 * beat(31.13)
+        )
+        blinks = [
+            1,
+            3.26,
+            5.12,
+            6.41,
+            9,
+            11.61,
+            14.15,
+            16.1,
+            17.43,
+            21,
+            24.58,
+            26.26,
+            29,
+            32.86,
+            35.42,
+            37.6,
+            40.06,
+        ]
+        tilt = 3 * slow + 5 * beat(15.86, 0.74)
+    xy = pos[:, :2]
+    yaw = pos[:, 2]
+    base = np.c_[xy, 1.2 + 0 * t]
+    heading = rot("z", yaw)
+    speed = np.linalg.norm(np.gradient(xy, axis=0), axis=1) * 24
+    speed = np.where(speed > 300, 0, speed)
+    gait = smooth(speed / 89) * stand
+    entry = 0 * t + 1
+    steps = (
+        np.cumsum(
+            speed / 54
+            + np.minimum(4, abs(np.gradient(yaw)) * 24 / 63) * (1 - gait) * stand
+        )
+        / 24
+    )
+    if not jay and part != "Workshop":
+        stops = [0, 312, N - 1] if part == "Delivery" else [0, 259]
+        pace = np.zeros_like(steps)
+        for a, b in zip(stops, stops[1:]):
+            span = steps[b] - steps[a]
+            pace[a : b + 1] = (
+                pace[a] + (steps[a : b + 1] - steps[a]) * np.ceil(span) / span
+            )
+        pace[stops[-1] :] = pace[stops[-1]]
+        steps = pace
+    bob = -gait * (1.66 + 1.42 * np.cos(steps * 2 * np.pi))
+    hipheight = 58.83 + 38.6 * stand + bob
+    if part == "Supper" and not jay:
+        hipheight += 2.35 * (1 - stand) - 56 * wave(2.57, 3.66, 4.12, 5.79)
+        dinner_props()
+    nod += headrest
+    lean += 0.57 * slow
+
+
+def bake(jay):
+    global ref, tracks, cache, lean
+    name = "Jay" if jay else "Ryder"
+    if jay:
+        ref = json.loads((city / "DreamsTunnel/Source/joints.json").read_text())["ref"]
+    else:
+        ref = {
+            k: [p, l[:7], w[:7]]
+            for k, (p, l, w) in json.loads(
+                (city / "NightTransit/Source/Ryder_Transit_bind.json").read_text()
+            ).items()
+        }
+    tracks = {}
+    cache = {}
+    blocking(jay)
+    phase = steps * np.pi
+    xform(name, base, 0, 0, yaw)
+    hips = "J_Bip_C_Hips"
+    p, q = local(hips)
+    fold = 0 * t
+    if not jay and part == "Supper":
+        fold = lean * 0.80
+        lean += 12 * wave(11, 11.84, 12.68, 13.59) + 16 * wave(
+            21.34, 22.21, 24.67, 25.36
+        )
+        fold = lean * 0.88
+        orient(hips, -fold, 0, 0)
+        p, q = local(hips)
+    h = xyz(1.72 * gait * np.sin(phase), -2 * stand + 0.077 * fold, hipheight - 100.83)
+    tracks[hips] = np.c_[p + fk("Root")[1].inv().apply(h) * 0.01, q.as_quat()]
+    cache.clear()
+    back = 3.6 * gait * np.cos(phase)
+    for seg, f in [("Spine", 0.48), ("Chest", 0.32), ("UpperChest", 0.20)]:
+        orient(
+            "J_Bip_C_" + seg,
+            -(lean - fold) * f,
+            0.48 * f * brow,
+            f * (0.36 * look + back),
+        )
+    for seg, f in [("Neck", 0.45), ("Head", 0.55)]:
+        orient("J_Bip_C_" + seg, (nod + lean) * f, tilt * f, 0.64 * look * f)
+    for sg, side in [(1, "L"), (-1, "R")]:
+        n = "J_Bip_" + side + "_"
+        orient(
+            "J_Adj_" + side + "_FaceEye",
+            0.16 * nod,
+            0,
+            np.clip(2.6 * np.gradient(look) + 0.13 * look, -12, 12),
+        )
+        foot = xyz(15 * sg, 34 + 4 * sg, 12.2)
+        rollboot = 0 * t
+        turnboot = -sg * 5 + 0 * t
+        if max(stand) > 0.1:
+            anchor, angle, free = foot_plant(side)
+            foot = blend(foot, xyz(*anchor.T, 12.25 + 8 * free), stand)
+            turnboot += angle * stand
+            rollboot = -7 * free
+            if part == "Supper":
+                squat = wave(2.54, 3.65, 4.47, 5.73)
+                foot = blend(foot, xyz(15 * sg, 7 + 5 * sg, 12.25), squat)
+        ik(n + "UpperLeg", n + "LowerLeg", n + "Foot", foot, xyz(sg * 0.27, 1, 0.08))
+        replace(n + "Foot", rot("z", turnboot) * rot("x", rollboot) * bind(n + "Foot"))
+        l = side == "L"
+        shoulder = fk(n + "UpperArm")[0]
+        # Preserve a relaxed elbow bend, lead a gesture from the shoulder, and leave
+        # the finger pad planted on the independently animated control.
+        z = 0 * t
+        curl = 0 * t
+        palm = -14 + z
+        twist = 0 * t
+        spread = 0 * t
+        angle = sg * (78 + z)
+        if jay:
+            tap = space if l else roll / 22
+            goal = xyz(5.9, -90.1, 78.27 - 0.3 * space) if l else xyz(49.9, -95.4, 81.6)
+            if not l:
+                goal[:, 0] += 0.64 * np.sin(0.1 * roll)
+            waveoff = (
+                wave(10.14, 11.78, 14.17, 15.3)
+                if part == "Workshop"
+                else wave(2.3, 2.57, 3.98, 5.86)
+                if part == "Delivery"
+                else wave(20.2, 21.12, 22.53, 24.02)
+            )
+            if l:
+                goal = blend(goal, xyz(-4.6, -85, 82 + 4 * waveoff), waveoff)
+                curl += waveoff * 0.33
+            else:
+                curl += 0.13
+                angle = sg * 69 + z
+            palm = -11 + 2 * tap
+        else:
+            goal = xyz(305.9, 15.2, 93.1) if l else xyz(293.7, 29.5, 86.34 - 0.5 * test)
+            if l:
+                goal[:, 1] += 1.52 * np.sin(np.deg2rad(ring))
+                goal[:, 0] -= 1.52 * np.cos(np.deg2rad(ring))
+            palm = -7 + z
+            angle = sg * 84 + z
+            if part == "Workshop":
+                waveoff = (
+                    wave(8.49, 9.11, 10.1, 11.22)
+                    + wave(15.55, 16.16, 17.25, 18.91)
+                    + wave(28.8, 29.19, 29.95, 30.64)
+                )
+                if not l:
+                    goal = blend(goal, world(xyz(-22, 39, 96 + 1.26 * brow)), waveoff)
+                    twist -= waveoff * 34
+                    curl += waveoff * 0.26
+                    palm += waveoff * 17
+            if part == "Delivery":
+                free = wave(5.75, 6.62, 25, 26)
+                pos = xyz(
+                    sg * (22 + 1.5 * gait),
+                    9 + sg * 14.8 * gait * np.cos(phase),
+                    hipheight - 2 + 1.64 * gait * np.sin(phase),
+                )
+                goal = blend(goal, world(pos), free)
+                palm -= free * (66 - sg * 15 * gait * np.cos(phase))
+                twist += sg * free * 68
+                curl += free * 0.85
+                if not l:
+                    goal = blend(goal, xyz(-199.8, 279.6, 115), reach)
+                    palm += reach * 71
+                    twist += reach * 51
+                    curl -= reach * 0.79
+            if part == "Supper":
+                near = wave(2.82, 3.69, 259 / 24, 260 / 24)
+                grip = xyz(sg * 18.25, 36, hipheight - 12)
+                held = box + heading.apply(
+                    xyz(sg * 18.08, 1, 2.75 - 5.4 * (1 - step(5, 5.71)))
+                )
+                goal = blend(world(xyz(sg * 22, 8, hipheight - 14)), held, near)
+                palm = -72 + near * (23 + 53 * step(4.71, 5.8))
+                twist = sg * (63 + 21 * near)
+                curl = 0.64 - 0.2 * near
+                rest = xyz(sg * 17, 36, 70 + 1.2 * smile)
+                goal = blend(goal, world(rest), 1 - stand)
+                palm += 58 * (1 - stand)
+                twist -= sg * 48 * (1 - stand)
+                if l:
+                    # Hand follows the outer edge as the lid arcs away.
+                    touch = wave(11, 11.78, 12.59, 13.52)
+                    goal = blend(goal, handLid + xyz(0, 0, 1), touch)
+                    twist += touch * 22
+                    palm += touch * 11
+                    curl -= touch * 0.53
+                else:
+                    # Free the toppings, pick up the loose eighth and follow the jaw.
+                    scrape = wave(21.24, 22.39, 23.18, 23.76)
+                    topping = rel(obj["Spill"][:, :3]) + xyz(2, -0.7, 2.5)
+                    goal = blend(goal, world(topping), scrape)
+                    palm += scrape * 17
+                    curl -= scrape * 0.72
+                    head = "J_Bip_C_Head"
+                    hp, hq = fk(head)
+                    mouth = hp + (hq * bind(head).inv()).apply(xyz(0, 10, 0.9))
+                    up = step(24.39, 25.60)
+                    snack = blend(
+                        mouth + xyz(-0.8, 0.26, -1.68),
+                        xyz(-15, 38, 86 + 2 * smile),
+                        step(25.82, 26.87),
+                    )
+                    pick = blend(rel(box), snack, up)
+                    pick[:, 2] += 9 * wave(24.39, 24.64, 24.77, 25.25)
+                    xform(
+                        "Slice",
+                        world(pick),
+                        0,
+                        180 * (1 - step(4.96, 5.78)),
+                        yaw - 105 * up,
+                    )
+                    # Roll the palm under the crust after the wedge clears the tray.
+                    cradle = step(24.53, 25.29)
+                    edge = rot("z", -105 * up).apply(xyz(-5.4, -12.8, 3.16))
+                    grip = pick + blend(edge, xyz(-8.2, 8.7, -0.52), cradle)
+                    taking = step(23.48, 24.31)
+                    goal = blend(goal, world(grip), taking)
+                    palm += taking * (-9 + 20 * cradle)
+                    angle += taking * (-9 - 42 * cradle)
+                    curl += taking * 0.41
+                    twist += taking * (-11 + 134 * cradle)
+        if part == "Supper" and not jay and l:
+            palm -= 17 * wave(11.39, 11.84, 11.97, 12.6)
+        rr = rot("z", angle) * rot("y", -sg * palm) * rot("x", twist) * bind(n + "Hand")
+        replace(n + "Hand", rr)
+        for fi, amount in [
+            ("Index", 3),
+            ("Middle", 9),
+            ("Ring", 13),
+            ("Little", 17),
+            ("Thumb", 7),
+        ]:
+            for j in [1, 2, 3]:
+                v = (
+                    amount
+                    + curl * (19 if fi != "Thumb" else 6)
+                    + 1.4 * curl
+                    + 0.88 * test
+                    + 0.55 * space
+                ) * (0.83 if j == 3 else 1)
+                if (
+                    not jay
+                    and part == "Delivery"
+                    and not l
+                    and fi in ("Middle", "Ring", "Little")
+                ):
+                    v += 29 * reach
+                if fi == "Thumb" and not jay and part == "Supper":
+                    v += 19 * near
+                    if not l:
+                        v += taking * (6 + 9 * cradle)
+                orient(n + fi + str(j), 0, sg * v, 0)
+        if part == "Supper" and not jay and not l:
+            # Oppose the thumb to the finger pads over the top of the crust.
+            for phalanx, angle_down in [("Thumb2", 32), ("Thumb3", 24)]:
+                joint = n + phalanx
+                replace(
+                    joint,
+                    rot("z", cradle * 34 * (phalanx == "Thumb2"))
+                    * rot("y", angle_down * cradle)
+                    * fk(joint)[1],
+                )
+        if jay:
+            a, d = ("H", "G") if l else ("L", "I")
+            waveoff = waveoff * (1.0 if l else 0.27)
+            # Stationary metacarpals. Relax the MCPs to ride the upper key surface
+            # while DIP/PIP timing gives each fingertip its own arc.
+            rr = (
+                rot("z", sg * 80)
+                * rot("y", sg * (3 - 9 * waveoff))
+                * rot("x", sg * 6 * waveoff)
+                * bind(n + "Hand")
+            )
+            replace(n + "Hand", rr)
+            wrist = rel(
+                xyz(
+                    (3.53 if l else 14.10) - sg * 3.4 * waveoff,
+                    -81.36 + 4.6 * waveoff,
+                    82.95 + 4.1 * waveoff,
+                )
+            )
+            for i, fi in enumerate(("Index", "Middle", "Ring", "Little", "Thumb")):
+                hit = strokes[a if i == 0 else d] if i < 2 else 0 * t
+                for j, v in enumerate(
+                    ([8, 18, 10] if i < 2 else [6, 15, 8] if i != 4 else [2, 2, 3]), 1
+                ):
+                    orient(n + fi + str(j), 0, sg * (v + hit * (3 if j == 2 else 0)), 0)
+                if fi == "Thumb":
+                    replace(n + "Thumb1", rot("z", -sg * 22) * fk(n + "Thumb1")[1])
+                joint = n + fi + "1"
+                tip = fk(n + fi + "3_end")[0] - fk(joint)[0]
+                origin = wrist + fk(joint)[0] - fk(n + "Hand")[0]
+                target = (
+                    78.78
+                    - base[:, 2]
+                    + [0.81, 0.78, 1.04, 1.36, 1.46][i] * (1 - hit)
+                    - 0.29 * hit
+                    + waveoff * (4.7 + i * 0.38)
+                    + 0.21 * strokes[d if i == 0 else a]
+                )
+                angle = np.arcsin(
+                    np.clip(
+                        (target - origin[:, 2]) / np.linalg.norm(tip[:, 1:], axis=1),
+                        -0.98,
+                        0.98,
+                    )
+                ) - np.arctan2(tip[:, 2], tip[:, 1])
+                replace(joint, rot("x", np.rad2deg(angle)) * fk(joint)[1])
+            goal = world(wrist + fk(n + "Index3_end")[0] - fk(n + "Hand")[0])
+        elif part != "Supper":
+            active = 1 - free if part == "Delivery" else 1 + z
+            if l:
+                # Clamp opposing pads to ridged knob then rotate the entire grip about its spindle.
+                r = rot("z", ring * active)
+                rr = r * rr
+                replace(n + "Hand", rr)
+                for ph, v in enumerate([9, 24, 12], 1):
+                    orient(n + "Index" + str(ph), 0, sg * v * active, 0)
+                for ph, v in enumerate([8, 7, 7], 1):
+                    orient(n + "Thumb" + str(ph), 0, sg * v * active, 0)
+                a = fk(n + "Index3_end")[0]
+                d = fk(n + "Thumb3_end")[0]
+                grip = xyz(305.9, 15.2, 92.89) + heading.apply(0.5 * (a - d))
+                goal = blend(goal, grip, active)
+            else:
+                # Rest outside the switch; settle on the spring, push and lift clear.
+                if part == "Workshop":
+                    pre = 0 * t
+                    for start in [
+                        1.8,
+                        4.21,
+                        8.1,
+                        13.04,
+                        20.18,
+                        22.03,
+                        24.14,
+                        27.75,
+                        33.51,
+                    ]:
+                        pre += wave(
+                            start - 0.58, start - 0.19, start + 0.32, start + 0.66
+                        )
+                    goal = blend(
+                        xyz(
+                            293.7 - 2.9 * (1 - pre),
+                            29.5,
+                            86.88 - 0.5 * test + 2.08 * (1 - pre),
+                        ),
+                        goal,
+                        waveoff,
+                    )
+                else:
+                    goal = blend(goal, xyz(290.8, 29.5, 88.96), active)
+                for ph, v in enumerate([6, 9, 4], 1):
+                    orient(n + "Index" + str(ph), 0, sg * (v * active + curl * 15), 0)
+                for fi in ["Middle", "Ring", "Little", "Thumb"]:
+                    for j in [1, 2, 3]:
+                        orient(
+                            n + fi + str(j),
+                            0,
+                            sg
+                            * (
+                                (3 if fi == "Thumb" else -3) * active
+                                + curl * 16
+                                + (27 * reach if fi != "Thumb" else 0)
+                            ),
+                            0,
+                        )
+            wrist = rel(goal) - (fk(n + "Index3_end")[0] - fk(n + "Hand")[0])
+        else:
+            wrist = rel(goal) - (fk(n + "Index3")[0] - fk(n + "Hand")[0])
+
+        if not jay and part == "Delivery":
+            wrist = blend(wrist, rel(goal), free * (1 - reach))
+        pole = xyz(sg * 0.54, -0.58, -0.87)
+        if not jay and part == "Supper" and not l:
+            pole = blend(pole, xyz(0.93 * sg, -0.19, -1), step(24.38, 25.15))
+        ik(n + "UpperArm", n + "LowerArm", n + "Hand", wrist, pole)
+        replace(n + "Hand", rr)
+        err = np.linalg.norm(
+            world(
+                fk(n + ("Index3" if not jay and part == "Supper" else "Index3_end"))[0]
+            )
+            - goal,
+            axis=1,
+        )
+        if part == "Supper" and not jay:
+            for x in [3.9, 4.53, 5.9, 11.87, 12.5] if l else [22.6, 24.46, 25.6]:
+                j = round(x * 24)
+                print(
+                    x,
+                    "shoulder",
+                    shoulder[j].round(),
+                    "goal",
+                    rel(goal)[j].round(),
+                    "wrist",
+                    wrist[j].round(),
+                    "hip",
+                    fk(hips)[0][j].round(),
+                )
+            print(
+                name,
+                side,
+                "hand residual (cm)",
+                [
+                    (x, round(float(err[round(x * 24)]), 1))
+                    for x in [3.9, 4.53, 5.9, 8, 11.87, 12.5, 22.6, 24.46, 25.6]
+                ],
+            )
+        else:
+            print(name, side, "residual", np.percentile(err, [0, 50, 98]).round(1))
+    return dict(
+        bones={k: v.round(8).tolist() for k, v in tracks.items()},
+        curves=face(part, jay, t, smile, brow, blinks),
+    )
+
+
+def make(name):
+    scratch.mkdir(exist_ok=True, parents=True)
+    global t, N, part
+    part = name
+    N = parts[name] + 1
+    t = np.arange(N) / 24
+    stamps = approach()
+    cast = {"Jay": bake(True), "Ryder": bake(False)}
+    out = dict(
+        characters=cast,
+        visibility=vis,
+        times=stamps,
+        objects={k: v.round(5).tolist() for k, v in obj.items()},
+    )
+    with gzip.open(scratch / (part + ".json.gz"), "wt") as f:
+        json.dump(out, f, allow_nan=False, separators=(",", ":"))
+
+
+if __name__ == "__main__":
+    for name in sys.argv[1:] or parts:
+        make(name)
