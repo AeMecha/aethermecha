@@ -100,6 +100,15 @@ To compare the cuts, keep their frame rates at 24 fps. Open the same frame in ea
 | [`5e760c0a`](https://github.com/AeMecha/aethermecha/commit/5e760c0abc087c1870fa4deedb83812f43b1d7e1) | [All 1,705 scene-linear frames in 24 reels](AetherMecha/Renders/RefluxCity/TheRuby/SensualPrime/Nightglass/Linear/) | `5e760c0a` |
 | [Release](https://github.com/AeMecha/aethermecha/tree/checkpoints/lock-nine-nightglass) | [Full motion print, matched frames and playback checks](AetherMecha/Renders/RefluxCity/TheRuby/SensualPrime/Nightglass/Review.md) | `checkpoints/lock-nine-nightglass` |
 
+### Off the Clock · Stage A for artistic review
+
+| Git revision | Improvement | Restore point |
+| --- | --- | --- |
+| [`753070cd`](https://github.com/AeMecha/aethermecha/commit/753070cd29279ce5a33be5938d527e4824f7f705) | [Unmodified recordings and dialogue timing for shots A–H](AetherMecha/Environments/RefluxCity/OffTheClock/Authoring/ShotInventory.md) | `753070cd` |
+| [`fc6f97b7`](https://github.com/AeMecha/aethermecha/commit/fc6f97b730c430d9ce665d566144c761a3c27801) | [Transfer 06 house, garage and 28 Blender modules](AetherMecha/Environments/RefluxCity/OffTheClock/Authoring/TransferSix.blend) | `fc6f97b7` |
+| [`5fc12834`](https://github.com/AeMecha/aethermecha/commit/5fc128346ad6cb136634830b8dfd0aed58954b84) | [Nightglass characters, four cameras and rendering presets](AetherMecha/Environments/RefluxCity/OffTheClock/Authoring/README.md) | `5fc12834` |
+| [`19167c1f`](https://github.com/AeMecha/aethermecha/commit/19167c1f517f4076066f2ecd2acdbd0c599c43ba) | [Scene-linear originals, finished stills and continuity review](AetherMecha/Renders/RefluxCity/OffTheClock/Home/Review.md) | `checkpoints/off-the-clock-home` |
+
 ### Recording future work
 
 Keep a separate commit for each independently reversible change. When a render passes review, record its tag here with the comparison, the review notes and any inherited limitations. Keep the previous tag available. Save new binary assets to the second-drive store before publishing their pointers.
