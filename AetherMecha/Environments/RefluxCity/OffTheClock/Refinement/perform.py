@@ -248,14 +248,18 @@ def dinner_props():
     release = step(3.74, 3.97)
     for i, k in enumerate(["LeftCatch", "RightCatch"]):
         obj[k][:, 0] += (i * 2 - 1) * 3.5 * release
-    seated = step(259 / 24, 260 / 24)
+    seated = step(10.17, 11.32)
     # Matched ellipses as the box is turned upright, and at the return to the couch.
     flip = step(4.96, 5.78)
-    carry = wave(3.35, 3.76, 11.21, 11.85)
+    carry = wave(3.14, 3.78, 11.37, 11.79)
     box = blend(
-        xyz(0, 480, 26.65 + 14.7 * lift), world(xyz(0, 38, 104 + bob)), step(4.62, 5.96)
+        xyz(0, 480, 26.65 + 14.7 * lift),
+        world(xyz(0, 41, 102 + bob * 0.72)),
+        step(4.62, 5.96),
     )
-    box = blend(box, xyz(-186, -95, 41.25), step(259 / 24, 260 / 24))
+    box = blend(box, xyz(-186, -95, 41.25), seated)
+    box[:, 2] += 4.3 * seated * (1 - seated)
+    box[:, 1] += 12 * seated * (1 - seated)
     lid = 104 * step(11.87, 12.82) - 4 * beat(12.65, 0.13)
     peel = step(22.52, 23.17)
     bite = wave(24.46, 25.55, 25.97, 26.96)
@@ -266,11 +270,27 @@ def dinner_props():
     swing = boxrot * rot("x", -lid)
     handLid = hinge + swing.apply(xyz(10.5, -32.8, 0))
     spill1 = hinge + swing.apply(xyz(0, -16.4, 2.535 - 5.1))
-    spill = blend(spill1, box + heading.apply(xyz(0, 0, 0.18)), peel)
+    # Two pieces pull free on different frames. At separation the free edge folds
+    # forward first, then the mass accelerates down over the tray.
+    for label, at, sign in [("Stretch", 22.46, 1), ("Spill", 22.62, -1)]:
+        fall = np.clip((t - at) / 0.50, 0, 1)
+        a = smooth(fall)
+        slide = blend(
+            spill1, box + heading.apply(xyz(sign * 0.84, sign * 0.88, 0.39)), a
+        )
+        slide[:, 2] += (1.1 if sign == 1 else 2.8) * 4 * a * (1 - a)
+        slide[:, 1] -= (1.2 if sign == 1 else 2.9) * 4 * a * (1 - a)
+        xform(
+            label,
+            slide,
+            lid * (1 - a) + sign * 2.0 * np.sin(np.pi * a),
+            pitch,
+            yawBox + sign * 6 * a,
+        )
+
     for name in ["Carton", "Seven", "Slice"]:
         xform(name, box, 0, pitch, yawBox)
     xform("Crease", hinge, lid, pitch, yawBox)
-    xform("Spill", spill, lid * (1 - peel), pitch, yawBox)
 
 
 def blocking(jay):
@@ -602,15 +622,20 @@ def blocking(jay):
                 (2.52, 0, 424, 0),
                 (3.54, 0, 427, 0),
                 (5.78, 0, 424, 0),
-                (6.77, 0, 404, 177),
-                (8.5, 0, 199, 180),
-                (9.22, -37, 136, 203),
-                (259 / 24, -182, 3, 180),
-                (260 / 24, -186, -173, 0),
+                (6.85, 0, 407, 176),
+                (8.06, 0, 258, 180),
+                (8.98, -36, 156, 149),
+                (9.92, -115, 73, 143),
+                # Off-screen passage round the coffee table. Cut on the box,
+                # both hands stay registered across the change in coverage.
+                (239 / 24, -118, 70, 143),
+                (240 / 24, -186, -148, 0),
+                (10.39, -186, -148, 0),
+                (11.56, -186, -173, 0),
                 (41, -186, -173, 0),
             ]
         )
-        stand = 1 - step(259 / 24, 260 / 24)
+        stand = 1 - step(10.38, 11.61)
         look = key(
             (0, 3),
             (2.8, -6),
@@ -667,8 +692,8 @@ def blocking(jay):
             (3.78, 57),
             (4.6, 49),
             (5.8, 5),
-            (259 / 24, 6),
-            (260 / 24, 44),
+            (10.11, 6),
+            (11.15, 56),
             (12.73, 53),
             (13.47, 28),
             (16.22, 22),
@@ -689,7 +714,8 @@ def blocking(jay):
             0.05
             + 0.28 * wave(0.87, 1.67, 2.53, 3.43)
             + 0.44 * wave(3.95, 5.34, 12.39, 13.22)
-            + 0.58 * wave(23.56, 24.62, 26.56, 29.3)
+            + 0.38 * wave(23.56, 24.62, 26.56, 29.3)
+            + 0.37 * wave(25.89, 26.58, 27.52, 29.34)
             + 0.56 * wave(30.1, 31.32, 37.12, 39.5)
         )
         brow = (
@@ -725,6 +751,8 @@ def blocking(jay):
     heading = rot("z", yaw)
     speed = np.linalg.norm(np.gradient(xy, axis=0), axis=1) * 24
     speed = np.where(speed > 300, 0, speed)
+    if part == "Supper" and not jay:
+        speed[239:] = 0
     gait = smooth(speed / 89) * stand
     entry = 0 * t + 1
     if part == "Delivery":
@@ -737,7 +765,7 @@ def blocking(jay):
         / 24
     )
     if not jay and part != "Workshop":
-        stops = [0, 312, N - 1] if part == "Delivery" else [0, 259]
+        stops = [0, 312, N - 1] if part == "Delivery" else [0, 239]
         pace = np.zeros_like(steps)
         for a, b in zip(stops, stops[1:]):
             span = steps[b] - steps[a]
@@ -753,7 +781,12 @@ def blocking(jay):
     if part == "Delivery" and not jay:
         hipheight -= 2.05 * stand + 1.32 * beat(16.86, 0.17) + 2.6 * beat(6.45, 0.2)
     if part == "Supper" and not jay:
-        hipheight += 2.35 * (1 - stand) - 56 * wave(2.57, 3.66, 4.12, 5.79)
+        hipheight += (
+            2.35 * (1 - stand)
+            - 2.4 * stand
+            - 1.35 * beat(11.62, 0.16)
+            - 54 * wave(2.57, 3.66, 4.12, 5.79)
+        )
         dinner_props()
     nod += headrest
     lean += 0.57 * slow
@@ -831,6 +864,10 @@ def bake(jay):
             if part == "Supper":
                 squat = wave(2.54, 3.65, 4.47, 5.73)
                 foot = blend(foot, xyz(15 * sg, 7 + 5 * sg, 12.25), squat)
+                sit = rel(xyz(-186 + sg * 14, -135 + sg * 2, 13.45))
+                foot[240:] = sit[240:]
+                turnboot[240:] = -sg * 6
+                rollboot[240:] = 0
         ik(n + "UpperLeg", n + "LowerLeg", n + "Foot", foot, xyz(sg * 0.27, 1, 0.08))
         replace(n + "Foot", rot("z", turnboot) * rot("x", rollboot) * bind(n + "Foot"))
         l = side == "L"
@@ -905,39 +942,56 @@ def bake(jay):
                     twist += reach * 115
                     curl -= reach * 0.79
             if part == "Supper":
-                near = wave(2.82, 3.69, 259 / 24, 260 / 24)
-                grip = xyz(sg * 18.25, 36, hipheight - 12)
+                near = carry
                 held = box + heading.apply(
-                    xyz(sg * 18.08, 1, 2.75 - 5.4 * (1 - step(5, 5.71)))
+                    xyz(
+                        sg * 17.4,
+                        -1,
+                        4.13
+                        + 2.88 * step(10.06, 11.02)
+                        - 5.12 * (1 - step(4.96, 5.78)),
+                    )
                 )
                 goal = blend(world(xyz(sg * 22, 8, hipheight - 14)), held, near)
                 palm = -72 + near * (23 + 53 * step(4.71, 5.8))
                 twist = sg * (63 + 21 * near)
                 curl = 0.64 - 0.2 * near
                 rest = xyz(sg * 17, 36, 70 + 1.2 * smile)
-                goal = blend(goal, world(rest), 1 - stand)
-                palm += 58 * (1 - stand)
-                twist -= sg * 48 * (1 - stand)
+                goal = blend(goal, world(rest), (1 - stand) * (1 - near))
+                palm += 58 * (1 - stand) * (1 - near)
+                twist -= sg * 48 * (1 - stand) * (1 - near)
                 if l:
                     # Hand follows the outer edge as the lid arcs away.
-                    touch = wave(11, 11.78, 12.59, 13.52)
+                    touch = wave(11.39, 11.85, 12.81, 13.54)
                     goal = blend(goal, handLid + xyz(0, 0, 1), touch)
                     twist += touch * 22
                     palm += touch * 11
                     curl -= touch * 0.53
                 else:
                     # Free the toppings, pick up the loose eighth and follow the jaw.
-                    scrape = wave(21.24, 22.39, 23.18, 23.76)
-                    topping = rel(obj["Spill"][:, :3]) + xyz(2, -0.7, 2.5)
+                    scrape = wave(21.24, 22.35, 23.02, 23.74)
+                    # Follow the free upper rim. The lower lobe slips away first.
+                    # Ride the outside of the upper lobe as it hinges down.
+                    flap = obj["Spill"]
+                    wipe = step(22.19, 22.95)
+                    follow = rot("x", -flap[:, 3]).apply(
+                        xyz(5.4, -8.15 + 2.0 * wipe, 2.2)
+                    )
+                    topping = rel(flap[:, :3] + follow) + xyz(
+                        -2.6 + 2.6 * wipe,
+                        -2.95 + 1.5 * wipe,
+                        2.48 + 2.6 * beat(22.84, 0.13),
+                    )
+                    topping[:, 2] += 1.72 * step(22.94, 23.15)
                     goal = blend(goal, world(topping), scrape)
-                    palm += scrape * 17
-                    curl -= scrape * 0.72
+                    palm += scrape * (9 - 5 * wipe)
+                    curl -= scrape * 0.39
                     head = "J_Bip_C_Head"
                     hp, hq = fk(head)
                     mouth = hp + (hq * bind(head).inv()).apply(xyz(0, 10, 0.9))
                     up = step(24.39, 25.60)
                     snack = blend(
-                        mouth + xyz(-0.8, 0.26, -1.68),
+                        mouth + xyz(-0.5, 1.25, -1.53),
                         xyz(-15, 38, 86 + 2 * smile),
                         step(25.82, 26.87),
                     )
@@ -948,11 +1002,14 @@ def bake(jay):
                         world(pick),
                         0,
                         180 * (1 - step(4.96, 5.78)),
-                        yaw - 105 * up,
+                        yaw - 113 * up,
                     )
+                    obj["Bitten"] = obj["Slice"].copy()
+                    vis["Bitten"] = [(0, False), (619, True)]
+                    vis["Slice"] = [(0, True), (619, False)]
                     # Roll the palm under the crust after the wedge clears the tray.
                     cradle = step(24.53, 25.29)
-                    edge = rot("z", -105 * up).apply(xyz(-5.4, -12.8, 3.16))
+                    edge = rot("z", -113 * up).apply(xyz(-5.4, -12.8, 3.16))
                     grip = pick + blend(edge, xyz(-8.2, 8.7, -0.52), cradle)
                     taking = step(23.48, 24.31)
                     goal = blend(goal, world(grip), taking)
@@ -960,6 +1017,13 @@ def bake(jay):
                     angle += taking * (-9 - 42 * cradle)
                     curl += taking * 0.41
                     twist += taking * (-11 + 134 * cradle)
+        if part == "Supper" and not jay:
+            palm = palm * (1 - near) + near * (
+                -24 + 15 * step(4.04, 5.7) - 23 * step(10, 10.92)
+            )
+            twist = twist * (1 - near) + 90 * near
+            angle = angle * (1 - near) + sg * 91 * near
+            curl = curl * (1 - near) + 0.13 * near
         if part == "Supper" and not jay and l:
             palm -= 17 * wave(11.39, 11.84, 11.97, 12.6)
         rr = rot("z", angle) * rot("y", -sg * palm) * rot("x", twist) * bind(n + "Hand")
@@ -1111,6 +1175,59 @@ def bake(jay):
         else:
             wrist = rel(goal) - (fk(n + "Index3")[0] - fk(n + "Hand")[0])
 
+        if not jay and part == "Supper":
+            # Opposed grip. Keep the near-side palm against the edge and fold
+            # the thumb over the upper lip when the tray clears its retainers.
+            for fi in ["Thumb", "Index", "Middle", "Ring", "Little"]:
+                for j in [1, 2, 3]:
+                    bone = n + fi + str(j)
+                    target = ([7, 7, 12] if fi == "Thumb" else [1.2, 1.7, 3])[j - 1]
+                    original = local(bone)[1]
+                    rest = Rot.from_quat(tile(ref[bone][1][3:]))
+                    baseq = bind(bone)
+                    closed = rest * baseq.inv() * rot("y", sg * target) * baseq
+                    tracks[bone] = np.c_[
+                        local(bone)[0],
+                        (
+                            Rot.from_rotvec(
+                                (closed * original.inv()).as_rotvec() * near[:, None]
+                            )
+                            * original
+                        ).as_quat(),
+                    ]
+                    cache.clear()
+            # Cup the lower edge with the last two digits; oppose the thumb on the lid.
+            # Solve in carton coordinates about the first knuckle, preserving phalanx lengths.
+            for fi, sidewall, goalz in [
+                ("Thumb", 12.35, 6.18),
+                ("Ring", 16.84, 0.13),
+                ("Little", 15.72, -0.94),
+            ]:
+                joint = n + fi + "1"
+                a = fk(joint)[0]
+                v = fk(n + fi + "3_end")[0] - a
+                anchor = fk(n + "Index3")[0]
+                want = (
+                    rel(box)
+                    + xyz(sg * sidewall, 0, goalz - 5.12 * (1 - step(4.96, 5.78)))
+                    - rel(goal)
+                    + anchor
+                    - a
+                )
+                length = np.linalg.norm(v, axis=1)
+                want[:, 1] = np.sqrt(
+                    np.maximum(0.1, length**2 - want[:, 0] ** 2 - want[:, 2] ** 2)
+                )
+                x, y = unit(v), unit(want)
+                swing = Rot.from_quat(unit(np.c_[np.cross(x, y), 1 + (x * y).sum(1)]))
+                bend = near
+                if fi != "Thumb":
+                    bend = near * wave(4.04, 4.56, 10.18, 10.85)
+                replace(
+                    joint,
+                    Rot.from_rotvec(swing.as_rotvec() * bend[:, None]) * fk(joint)[1],
+                )
+            wrist = rel(goal) - (fk(n + "Index3")[0] - fk(n + "Hand")[0])
         if not jay and part == "Delivery":
             wrist = blend(wrist, rel(goal), free * (1 - reach))
         pole = xyz(sg * 0.54, -0.58, -0.87)

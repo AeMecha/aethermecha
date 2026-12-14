@@ -21,7 +21,9 @@ if __name__ == "__main__":
         want = p.world(p.xyz(*anchors.T, 12.25 + 8 * s))
         use = (p.stand > 0.99) & (s < 0.0001)
         if p.part == "Supper":
-            use &= p.t > 5.9
+            sg = 1 if b == "L" else -1
+            want[240:] = p.xyz(-186 + sg * 14, -135 + sg * 2, 13.45)[240:]
+            use &= (p.t > 5.9) & (np.arange(len(p.t)) != 239)
         delta = np.linalg.norm(np.diff(pos, axis=0), axis=1)
         print(
             b,

@@ -104,8 +104,14 @@ def load_groom(mesh, mat):
     return groom
 
 
-mat=load(G+"/M_Chestnut") if E.does_asset_exist(G+"/M_Chestnut") else materials()[0]
-fresh=load(G+"/GR_Jay_Collar") if E.does_asset_exist(G+"/GR_Jay_Collar") else load_groom(None, mat)
+mat = (
+    load(G + "/M_Chestnut") if E.does_asset_exist(G + "/M_Chestnut") else materials()[0]
+)
+fresh = (
+    load(G + "/GR_Jay_Collar")
+    if E.does_asset_exist(G + "/GR_Jay_Collar")
+    else load_groom(None, mat)
+)
 mats = {}
 for n in b.E.list_assets(source_map, recursive=False):
     if "SM_RM_" in n:
@@ -138,6 +144,47 @@ def dress(actors, part):
         )
         a.tags = ["Practical"]
         actors[n[6:]] = a
+    if part == "Supper":
+        pizza = json.loads((home / "Bake.json").read_text())
+        for k, albedo, r in [
+            ("Crumb", (0.772, 0.297, 0.061), 0.52),
+            ("Toast", (0.50, 0.142, 0.035), 0.459),
+            ("Dough", (0.81, 0.417, 0.133), 0.6),
+            ("Char", (0.19, 0.041, 0.009), 0.56),
+            ("Salami", (0.475, 0.042, 0.012), 0.29),
+            ("Melt", (0.893, 0.508, 0.144), 0.346),
+            ("Mozza", (0.904, 0.533, 0.171), 0.337),
+            ("Butter", (0.951, 0.704, 0.329), 0.31),
+            ("AmberOil", (0.676, 0.273, 0.036), 0.167),
+        ]:
+            path = G + "/MI_Baked" + k
+            if not b.E.does_asset_exist(path):
+                m = b.dup(G0 + "/MI_Cloth", path)
+                M.set_material_instance_vector_parameter_value(
+                    m, "Albedo", b.COLOR(*albedo, 1)
+                )
+                for parameter, val in [
+                    ("Repeat", 12.5),
+                    ("Minimum roughness", r),
+                    ("Metal", 0.0),
+                    ("Roughness spread", 0.215),
+                    ("Relief scale", 0.248),
+                ]:
+                    M.set_material_instance_scalar_parameter_value(m, parameter, val)
+                M.update_material_instance(m)
+                b.save(m)
+            mats[k] = load(path)
+        rigging(b, u, G, mats, [n[6:] for n in pizza])
+        for n, mesh in [
+            ("Seven", "Stonebaked"),
+            ("Slice", "Eighth"),
+            ("Spill", "Peel"),
+        ]:
+            actors[n].static_mesh_component.set_static_mesh(load(G + "/SM_RM_" + mesh))
+        for n in ["Bitten", "Stretch"]:
+            a = geo(n, G + "/SM_RM_" + n, (0, 480, 26.65), folder="Practical")
+            a.tags = ["Practical"]
+            actors[n] = a
     if part == "Workshop":
         for k in ["Console", "Bench"]:
             a = A.duplicate_actor(actors[k])

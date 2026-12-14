@@ -15,3 +15,9 @@ For this Linux workstation use the ComfyUI environment with PYTHONPATH=/tmp/cond
 motors.py copies and hashes the two new original MP3s and decodes 48 kHz stereo. The arrival sound carries into frame 54. The electrical cue begins near floor impact at frame 65. Its last 27,280 stereo samples run at the head of Supper. The weakened rotor catches follow the electrical transients. The door latch plays at frame 311 on the index press. The sixteen leaves run along the original curved track between frames 326 and 365 with the motor and coast. The shutter is closed at the collision. The same cargo stays in the carrier as it turns over.
 
 The foot targets are solved in the floor coordinate system during support. Ryder draws the feet under him, leans forward, then extends the knees before walking. measure.py Delivery reports analytical joint errors and stance drift on fully loaded frames. These checks use joint positions, not a cloth or shoe collision simulation.
+
+## C · Supper
+
+Use Blender in background mode with supper_detail.py to regenerate Traveller.blend and the five FBXs. The existing carton, hinges, table, serving location and right-hand slice sector stay in place. The two pieces of displaced cheese are independent meshes. The lower one falls first while the fingertips peel the upper one away. The torn eighth replaces the intact slice at local frame 619. The crust is a rigid prop. Neither the couch nor beard has live contact physics.
+
+Run bash build.sh Supper, then python3 mrq.py SupperReview SupperPath and review.py Supper. Run measure.py Supper to check the loaded foot targets. The cut on the carry at 10 seconds skips the passage around the coffee table. The second shot starts with a separate pair of foot targets. Both hand chains reference the carton through the cut. The carrying grip relaxes after the box reaches the table at frame 272. The opening grip tracks the moving lid lip.
