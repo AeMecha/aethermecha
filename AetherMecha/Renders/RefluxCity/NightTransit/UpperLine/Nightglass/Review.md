@@ -21,16 +21,20 @@ The brief look between them still reads to me in the wider shot. The close-ups c
 
 The movie is 70 seconds at 1920 × 1080 and 24 fps. Unreal Movie Render Queue rendered the motion with Lumen and five temporal samples. [Jay](JayPath.png), [Ryder](RyderPath.png) and the [two-shot](TogetherPath.png) are separate 2560 × 1440 Path Tracer studies at 72 samples. Both halves of the two-shot comparison match in camera transform, lens and sample count at frame 826. The motion comparison samples the encoded Hush and Nightglass movies at frames 756, 826 and 907.
 
-All 1,680 frames decoded. The only near-black frames are at the two fades. No consecutive duplicate frames were detected. In the nine dialogue angles tested, the largest frame-to-frame change in average brightness was 0.612 on a 0–255 scale. This is a check for abrupt whole-frame changes. Local reflections and the railings crossing the lens can move much faster.
+All 1,680 frames decoded. The only near-black frames are at the two fades. No consecutive duplicate frames were detected. In the nine dialogue angles tested, the largest frame-to-frame change in average brightness was 0.627 on a 0–255 scale. This is a check for abrupt whole-frame changes. Local reflections and the railings crossing the lens can move much faster.
 
 The original soundtrack is copied intact. The 3,283 AAC packets match the full Warmth film in content, duration and start times. The source dialogue starts at frame 49. Correlation against the recording at 24 kHz found zero sample offset in all 47 windows tested.
 
-The saved Unreal worlds reopened with their camera cuts and actor bindings intact. All six riders kept their acting clips. An initial verification run hit a Python shutdown fault after the checks had completed. Releasing the temporary references before exit allowed a clean repeat run.
+The saved Unreal worlds reopened with their camera cuts and actor bindings intact. All six riders kept their acting clips. The Linux Python editor intermittently reported a shutdown error after the map checks. All three maps confirmed the new material overrides before shutdown. The movie and both updated still jobs completed in separate GPU sessions.
 
 ## Production files
 
 [Reproduction instructions and checks](../../../../../Environments/RefluxCity/NightTransit/Panorama/Authoring/Nightglass/README.md) · [Linear EXRs and reels](Linear/)
 
-The three picture jobs took 311.7, 112.2 and 84.3 seconds in MRQ. The city depth pass took 23.7 seconds. Three single-frame shutter fixes took another 16.5 seconds. These times exclude editor startup, compositing and encoding. The 23 archive files include the selected 1,680 picture negatives and 174 depth frames.
+The three picture jobs took 307.3, 112.2 and 84.3 seconds in MRQ. The city depth pass took 23.7 seconds. Three single-frame shutter fixes took another 16.5 seconds. These times exclude editor startup, compositing and encoding. The 23 archive files include the selected 1,680 picture negatives and 174 depth frames.
 
-This is a standalone alternate on the branch `experiment/night-transit-nightglass`. The Hush checkpoint at `f9d09af3`, the prior Warmth film and the episode assembly remain available unchanged.
+This is a standalone alternate on the branch `experiment/nightglass-lock-nine`. The Hush checkpoint at `f9d09af3`, the prior Warmth film and the episode assembly remain available unchanged.
+
+## Ryder’s glasses
+
+[Frame 951 from the actual film](Ryder_motion.png) shows the blue irises, the translucent orange tint and the green bulletin reflection beginning on the bridge. The Path Tracer study catches more reflection at 957. Through the stronger orange reflection, the blue can read violet. The original print is at `6eee05bd`. The eye-only map revision is at `80e38b48`. Use `checkpoints/night-transit-ryder-amber` for the combined appearance. No tint was applied to his skin, the lighting, the frame of his glasses or the shared character assets.

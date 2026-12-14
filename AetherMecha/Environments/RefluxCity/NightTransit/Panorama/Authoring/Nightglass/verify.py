@@ -74,8 +74,14 @@ def verify():
         for who, label in SEATS.items():
             if who == "Ryder":
                 mesh = actors[label].skeletal_mesh_component
-                assert mesh.get_material(mesh.get_material_index("Ryder_Iris")) == load(G + "/MI_Ryder_Blue")
+                assert mesh.get_material(mesh.get_material_index("Ryder_Iris")) == load(
+                    G + "/MI_Ryder_Blue"
+                )
                 info["iris"] = "MI_Ryder_Blue"
+                assert mesh.get_material(mesh.get_material_index("Ryder_Lens")) == load(
+                    G + "/MI_Ryder_Amber"
+                )
+                info["lens"] = "MI_Ryder_Amber"
             clip = animation(q, label)
             assert clip == load(CAST + "/A_" + who + "_Acting")
             sk = actors[label].skeletal_mesh_component.skeletal_mesh_asset
