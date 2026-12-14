@@ -4,9 +4,14 @@ from review import *
 from trials import tests
 from PIL import ImageFont
 
-docs = out / "Trials"
+docs = raw / "Trials"
+tests["WorkshopTool"] = ("Workshop", 272, 431)
+tests["WorkshopPlayer"] = ("Workshop", 171, 218)
 docs.mkdir(exist_ok=True)
 marks = {
+    "WorkshopPlayer": [178, 187, 192, 196, 199, 206],
+    "WorkshopTool": [281, 305, 317, 332, 360, 407],
+    "DeliveryFall": [49, 54, 59, 63, 67, 69, 74, 81],
     "WorkshopKeys": [128, 133, 136, 138, 141, 145, 149, 151],
     "WorkshopDial": [220, 225, 229, 232, 236, 242, 246, 252],
     "WorkshopSwitch": [506, 512, 521, 526, 529, 532, 536, 545],
@@ -106,7 +111,11 @@ def trial(job):
     strip = Image.new("RGB", (1920, 576), "#0b1116")
     with sp.Popen(cmd, stdin=sp.PIPE) as enc, ThreadPoolExecutor(5) as pool:
         for i, rgb in enumerate(
-            pool.map(partial(develop, finish=True), [(job, n) for n in range(a, b)]), a
+            pool.map(
+                partial(develop, finish=True),
+                [(part + "Review", n) for n in range(a, b)],
+            ),
+            a,
         ):
             ok, frame = oldvideo.read()
             assert ok

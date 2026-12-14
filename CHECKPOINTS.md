@@ -154,6 +154,17 @@ These build on `68a4a53f`. The original Stage C levels and reels remain in Perfo
 | [Naturalism trials](https://github.com/AeMecha/aethermecha/commit/0d4d72101cf77c1fc1e660cf61dd806d05ac70f7) | [Hand anatomy, localized groom, retargeted motion, food performance and real-time comparisons](AetherMecha/Environments/RefluxCity/OffTheClock/Naturalism/README.md) | `checkpoints/off-the-clock-naturalism-trials` |
 | [Naturalism film](https://github.com/AeMecha/aethermecha/tree/checkpoints/off-the-clock-naturalism-v1) | [96.5-second cut, contact sheets, audio continuity and Path Tracer checks](AetherMecha/Renders/RefluxCity/OffTheClock/Naturalism/Review.md) | `checkpoints/off-the-clock-naturalism-v1` |
 
+### Off the Clock · Evening
+
+The branch `experiment/off-the-clock-evening` starts at [Naturalism](https://github.com/AeMecha/aethermecha/commit/8959d4cc). The [authoring guide](AetherMecha/Environments/RefluxCity/OffTheClock/Evening/README.md) lists the three maps and sequences.
+
+| Pass | Review | Git reference |
+|---|---|---|
+| [A](https://github.com/AeMecha/aethermecha/tree/checkpoints/off-the-clock-evening-a) | [Workshop and diegetic music](AetherMecha/Renders/RefluxCity/OffTheClock/Evening/Workshop.mp4) | `checkpoints/off-the-clock-evening-a` |
+| [B](https://github.com/AeMecha/aethermecha/tree/checkpoints/off-the-clock-evening-b) | [Drone and walk](AetherMecha/Renders/RefluxCity/OffTheClock/Evening/Delivery.mp4) | `checkpoints/off-the-clock-evening-b` |
+| [C](https://github.com/AeMecha/aethermecha/tree/checkpoints/off-the-clock-evening-c) | [Carton, first bite and couch lighting](AetherMecha/Renders/RefluxCity/OffTheClock/Evening/Supper.mp4) | `checkpoints/off-the-clock-evening-c` |
+| [D](https://github.com/AeMecha/aethermecha/tree/checkpoints/off-the-clock-evening-d) | [Integrated film and comparison reel](AetherMecha/Renders/RefluxCity/OffTheClock/Evening/Review.md) | `checkpoints/off-the-clock-evening-d` |
+
 ### Recording future work
 
 Keep a separate commit for each independently reversible change. When a render passes review, record its tag here with the comparison, the review notes and any inherited limitations. Keep the previous tag available. Save new binary assets to the second-drive store before publishing their pointers.

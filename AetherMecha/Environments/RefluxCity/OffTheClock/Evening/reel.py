@@ -1,13 +1,16 @@
 """Create an uninterrupted comparison with one 48 kHz source track in both columns."""
 
 from review import raw, out, sp, np, wavfile
-from trials import tests
+from proof import tests
 
-folder = out / "Trials"
+folder = raw / "Trials"
 items = [
     "WorkshopKeys",
+    "WorkshopPlayer",
     "WorkshopDial",
+    "WorkshopTool",
     "WorkshopSwitch",
+    "DeliveryFall",
     "DeliveryWalk",
     "SupperBack",
     "SupperBite",
@@ -26,7 +29,7 @@ for i, name in enumerate(items):
     cmds += ["-i", folder / (name + ".mp4")]
 wave = raw / "compare.wav"
 wavfile.write(wave, 48000, np.concatenate(pcm))
-dst = folder / "Before_after.mp4"
+dst = out / "Before_after.mp4"
 sp.run(
     [
         "ffmpeg",
