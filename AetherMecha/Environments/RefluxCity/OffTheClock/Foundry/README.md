@@ -33,7 +33,7 @@ py=/home/jasonr/development/ComfyUI/.venv/bin/python
 bash build.sh Workshop Delivery Supper
 bash editor.sh bench_jobs.py
 bash editor.sh verify.py
-for task in audit evaluate posture surface_check motion_check
+for task in audit evaluate posture surface_check wrist_check motion_check
 do
     "$py" "$task.py"
 done

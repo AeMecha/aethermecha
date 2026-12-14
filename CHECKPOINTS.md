@@ -165,6 +165,15 @@ The branch `experiment/off-the-clock-evening` starts at [Naturalism](https://git
 | [C](https://github.com/AeMecha/aethermecha/tree/checkpoints/off-the-clock-evening-c) | [Carton, first bite and couch lighting](AetherMecha/Renders/RefluxCity/OffTheClock/Evening/Supper.mp4) | `checkpoints/off-the-clock-evening-c` |
 | [D](https://github.com/AeMecha/aethermecha/tree/checkpoints/off-the-clock-evening-d) | [Integrated film and comparison reel](AetherMecha/Renders/RefluxCity/OffTheClock/Evening/Review.md) | `checkpoints/off-the-clock-evening-d` |
 
+### Off the Clock · Foundry
+
+The separate Foundry branch preserves Evening at `6d613897`. [Playback and authoring](AetherMecha/Environments/RefluxCity/OffTheClock/Foundry/README.md) lists the maps and retarget sources. Binary files require the second-drive LFS store.
+
+| Checkpoint | Review | Tag |
+|---|---|---|
+| [Motion tests](https://github.com/AeMecha/aethermecha/tree/checkpoints/off-the-clock-foundry-trials) | [Six matched excerpts](AetherMecha/Renders/RefluxCity/OffTheClock/Foundry/Before_after.mp4) | `checkpoints/off-the-clock-foundry-trials` |
+| [Integrated film](https://github.com/AeMecha/aethermecha/tree/checkpoints/off-the-clock-foundry-v1) | [96.5-second cut, evidence and remaining limitations](AetherMecha/Renders/RefluxCity/OffTheClock/Foundry/Review.md) | `checkpoints/off-the-clock-foundry-v1` |
+
 ### Recording future work
 
 Keep a separate commit for each independently reversible change. When a render passes review, record its tag here with the comparison, the review notes and any inherited limitations. Keep the previous tag available. Save new binary assets to the second-drive store before publishing their pointers.
