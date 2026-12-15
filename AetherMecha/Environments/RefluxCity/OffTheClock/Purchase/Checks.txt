@@ -1,0 +1,42 @@
+Jay L residual [0. 0. 0.]
+Jay R residual [0.  0.  0.5]
+Ryder L residual [0. 0. 0.]
+Ryder R residual [0. 0. 0.]
+nearest inter-arm vertices cm, min, frame and final three 0.113 467 [0.134 0.113 0.152]
+L bend degrees (250–468) median p95 peak [37.43 59.05 70.89]
+R bend degrees (250–468) median p95 peak [18.61 42.6  52.87]
+L constraint residual cm 6.336232688436697e-07
+R constraint residual cm 1.2206663089481653e-06
+Max position error mm 0.0008778478201526737
+nearest inter-arm vertices cm, min, frame and final three 11.55 261 [12.741 12.56  12.432]
+L bend degrees (250–468) median p95 peak [15.04 18.22 20.5 ]
+R bend degrees (250–468) median p95 peak [17.98 29.89 32.6 ]
+L Index Middle 0.464 253
+L Shoulder 1.99 384
+L UpperArm 4.64 229
+L LowerArm 4.31 229
+L Hand 4.89 224
+R Index Middle 0.456 333
+R Middle Ring 0.455 462
+R Ring Little 0.474 263
+R Shoulder 1.38 218
+R UpperArm 7.1 441
+R LowerArm 6.59 285
+R Hand 4.59 255
+gap arms (np.float64(11.550482036606168), np.int64(261))
+L Index clear
+L Middle clear
+L Ring clear
+L Little clear
+L Thumb clear
+R Index clear
+R Middle clear
+R Ring clear
+R Little clear
+R Thumb clear
+grip profile estimate mm ('Index', 'Middle', 'Ring', 'Little', 'Thumb') [[0.124 0.196 0.084 0.413 0.64  0.172]
+ [0.134 0.225 0.095 0.417 0.646 0.181]]
+socket relative cm/deg [0.   0.   0.13 0.   0.   0.  ] [0.   0.   0.13 0.   0.   0.  ]
+AsideSeams affected frames, edge hits 221 67695
+PurchaseSeams affected frames, edge hits 206 58597
+Cloth affected frames, edge hits 0 0

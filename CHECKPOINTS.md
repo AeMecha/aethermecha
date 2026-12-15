@@ -199,6 +199,8 @@ Meridian `800e65d1` remains the production reference. [Shot notes and reproducti
 - [Reaction](https://github.com/AeMecha/aethermecha/tree/checkpoints/off-the-clock-accord-reaction) · [Matched 1080p takes](AetherMecha/Renders/RefluxCity/OffTheClock/Accord/Reply.mp4) · Compare 00:05 and 00:14. The jacket correctives are specific to these 57 frames.
 - [Receipt](https://github.com/AeMecha/aethermecha/tree/checkpoints/off-the-clock-accord-receipt) · [Alley preview](AetherMecha/Renders/RefluxCity/OffTheClock/Accord/Alley.mp4) · The inverted display is shared by the Delivery and Supper copies. The workshop-only checkpoint is `0b5b9b77`.
 
+* `checkpoints/off-the-clock-purchase-workshop` — [Ryder ratchet, clearance and matched comparison](AetherMecha/Environments/RefluxCity/OffTheClock/Purchase/README.md) on top of Accord.
+
 ### Recording future work
 
 Keep a separate commit for each independently reversible change. When a render passes review, record its tag here with the comparison, the review notes and any inherited limitations. Keep the previous tag available. Save new binary assets to the second-drive store before publishing their pointers.
