@@ -200,6 +200,8 @@ Meridian `800e65d1` remains the production reference. [Shot notes and reproducti
 - [Receipt](https://github.com/AeMecha/aethermecha/tree/checkpoints/off-the-clock-accord-receipt) · [Alley preview](AetherMecha/Renders/RefluxCity/OffTheClock/Accord/Alley.mp4) · The inverted display is shared by the Delivery and Supper copies. The workshop-only checkpoint is `0b5b9b77`.
 
 * `checkpoints/off-the-clock-purchase-workshop` — [Ryder ratchet, clearance and matched comparison](AetherMecha/Environments/RefluxCity/OffTheClock/Purchase/README.md) on top of Accord.
+* `checkpoints/off-the-clock-cinder-alley` — [Alley lighting, draft and loose papers](AetherMecha/Environments/RefluxCity/OffTheClock/Cinder/README.md) with Accord’s delivery display.
+* `checkpoints/off-the-clock-latch-return` — [Carton pickup, control and shutter closure](AetherMecha/Environments/RefluxCity/OffTheClock/Latch/README.md) with five extra seconds in the standalone review.
 
 ### Recording future work
 
