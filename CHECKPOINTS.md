@@ -214,6 +214,10 @@ Meridian `800e65d1` remains the production reference. [Shot notes and reproducti
 * `checkpoints/off-the-clock-sill-return` — [Continuous carton support and local hair response](AetherMecha/Environments/RefluxCity/OffTheClock/Sill/README.md) using Threshold's 16-second cut and audio.
 * `checkpoints/off-the-clock-together-review` — [Complete 1080p review](AetherMecha/Renders/RefluxCity/OffTheClock/Together/Off_the_Clock_Review.mp4) · [Cut list, sources and checks](AetherMecha/Environments/RefluxCity/OffTheClock/Together/README.md). Separate 96.5-second print with the existing Meridian dinner.
 
+### The Ruby · Azure Cloud
+
+* `checkpoints/azure-cloud-after-hours-review` — [1080p bar review](AetherMecha/Renders/RefluxCity/TheRuby/RyderBar/AfterHours/Ryder_Azure_Cloud_After_Hours.mp4) · [Matched frames](AetherMecha/Renders/RefluxCity/TheRuby/RyderBar/AfterHours/Before_After.jpg) · [Unreal sources and checks](AetherMecha/Environments/RefluxCity/TheRuby/RyderBar/AfterHours/README.md). Ryder’s Off the Clock appearance, KiKi’s material pass and the original bar performance. Isolated from the feature on `d36c5fab`.
+
 ### Recording future work
 
 Keep a separate commit for each independently reversible change. When a render passes review, record its tag here with the comparison, the review notes and any inherited limitations. Keep the previous tag available. Save new binary assets to the second-drive store before publishing their pointers.
