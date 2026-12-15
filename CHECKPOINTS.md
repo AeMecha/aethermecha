@@ -206,6 +206,7 @@ Meridian `800e65d1` remains the production reference. [Shot notes and reproducti
 ### Off the Clock · Steer
 
 * `checkpoints/off-the-clock-fulcrum-workshop` — [Staggered reach, braced palm and matched workshop print](AetherMecha/Environments/RefluxCity/OffTheClock/Fulcrum/README.md) from the Purchase comparison and Accord take.
+* `checkpoints/off-the-clock-threshold-return` — [Carton flip, handoff, shutter tap and workshop return](AetherMecha/Environments/RefluxCity/OffTheClock/Threshold/README.md) with the separate 16-second edit.
 
 ### Recording future work
 
