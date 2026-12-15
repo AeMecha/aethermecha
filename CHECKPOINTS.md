@@ -174,6 +174,17 @@ The separate Foundry branch preserves Evening at `6d613897`. [Playback and autho
 | [Motion tests](https://github.com/AeMecha/aethermecha/tree/checkpoints/off-the-clock-foundry-trials) | [Six matched excerpts](AetherMecha/Renders/RefluxCity/OffTheClock/Foundry/Before_after.mp4) | `checkpoints/off-the-clock-foundry-trials` |
 | [Integrated film](https://github.com/AeMecha/aethermecha/tree/checkpoints/off-the-clock-foundry-v1) | [96.5-second cut, evidence and remaining limitations](AetherMecha/Renders/RefluxCity/OffTheClock/Foundry/Review.md) | `checkpoints/off-the-clock-foundry-v1` |
 
+### Off the Clock · Meridian
+
+The [new scene branch](AetherMecha/Environments/RefluxCity/OffTheClock/Meridian/README.md) preserves Foundry at `6cd4ab19`. Each tag is independently recoverable with the second-drive LFS store.
+
+| Revision | Review | Tag |
+|---|---|---|
+| [85efe5c0](https://github.com/AeMecha/aethermecha/tree/checkpoints/off-the-clock-meridian-a) | [Hardware under neutral and scene lighting](AetherMecha/Renders/RefluxCity/OffTheClock/Meridian/Controls.png) | `checkpoints/off-the-clock-meridian-a` |
+| [fdfdd7cd](https://github.com/AeMecha/aethermecha/tree/checkpoints/off-the-clock-meridian-b) | [Hands, upper body and footwork](AetherMecha/Renders/RefluxCity/OffTheClock/Meridian/Neutral_performance.mp4) | `checkpoints/off-the-clock-meridian-b` |
+| [7088bb33](https://github.com/AeMecha/aethermecha/tree/checkpoints/off-the-clock-meridian-c) | [Drone, one carton and return to the couch](AetherMecha/Renders/RefluxCity/OffTheClock/Meridian/Trials/SupperBack.mp4) | `checkpoints/off-the-clock-meridian-c` |
+| [Final integration](https://github.com/AeMecha/aethermecha/tree/checkpoints/off-the-clock-meridian-d) | [96.5-second film and matched comparison](AetherMecha/Renders/RefluxCity/OffTheClock/Meridian/Review.md) | `checkpoints/off-the-clock-meridian-d` |
+
 ### Recording future work
 
 Keep a separate commit for each independently reversible change. When a render passes review, record its tag here with the comparison, the review notes and any inherited limitations. Keep the previous tag available. Save new binary assets to the second-drive store before publishing their pointers.

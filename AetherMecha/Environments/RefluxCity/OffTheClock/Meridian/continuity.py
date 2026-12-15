@@ -34,7 +34,7 @@ if __name__ == "__main__":
         expected += piece
     full = decode(out / "Off_the_Clock.mp4")
     assert expected == full
-    assert len(decode(out / "Before_after.mp4")) == 1336
+    assert len(decode(out / "Before_after.mp4")) == 1396
     master = json.loads((out / "Integration.json").read_text())
     assert (
         master["new_audio"]

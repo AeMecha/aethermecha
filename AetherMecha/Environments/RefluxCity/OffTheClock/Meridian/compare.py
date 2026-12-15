@@ -39,7 +39,7 @@ def compare():
             (529, "Diagnostic switch"),
         ],
         "Delivery": [
-            (60, "Turnover"),
+            (60, "Drone impact"),
             (164, "Rising"),
             (216, "Approach"),
             (311, "Door switch"),
@@ -48,7 +48,7 @@ def compare():
             (108, "Lifting the carton"),
             (264, "Lowering the carton"),
             (350, "Couch shadows"),
-            (622, "First bite"),
+            (617, "First bite"),
             (759, "Couch and terminal"),
         ],
     }
@@ -60,7 +60,7 @@ def compare():
         board = Image.new("RGB", (1728, 56 + len(marks) * 516), (10, 16, 24))
         draw = ImageDraw.Draw(board)
         for col, (label, movie) in enumerate(
-            [("APPROVED   /   6cd4ab19", previous), ("FOUNDRY", current)]
+            [("FOUNDRY   /   6cd4ab19", previous), ("MERIDIAN", current)]
         ):
             x = 20 + col * 856
             draw.text((x, 16), label, font=font, fill=(170, 211, 230))
