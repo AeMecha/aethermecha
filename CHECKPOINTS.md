@@ -203,6 +203,10 @@ Meridian `800e65d1` remains the production reference. [Shot notes and reproducti
 * `checkpoints/off-the-clock-cinder-alley` — [Alley lighting, draft and loose papers](AetherMecha/Environments/RefluxCity/OffTheClock/Cinder/README.md) with Accord’s delivery display.
 * `checkpoints/off-the-clock-latch-return` — [Carton pickup, control and shutter closure](AetherMecha/Environments/RefluxCity/OffTheClock/Latch/README.md) with five extra seconds in the standalone review.
 
+### Off the Clock · Steer
+
+* `checkpoints/off-the-clock-fulcrum-workshop` — [Staggered reach, braced palm and matched workshop print](AetherMecha/Environments/RefluxCity/OffTheClock/Fulcrum/README.md) from the Purchase comparison and Accord take.
+
 ### Recording future work
 
 Keep a separate commit for each independently reversible change. When a render passes review, record its tag here with the comparison, the review notes and any inherited limitations. Keep the previous tag available. Save new binary assets to the second-drive store before publishing their pointers.
