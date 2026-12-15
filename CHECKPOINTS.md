@@ -208,6 +208,10 @@ Meridian `800e65d1` remains the production reference. [Shot notes and reproducti
 * `checkpoints/off-the-clock-fulcrum-workshop` — [Staggered reach, braced palm and matched workshop print](AetherMecha/Environments/RefluxCity/OffTheClock/Fulcrum/README.md) from the Purchase comparison and Accord take.
 * `checkpoints/off-the-clock-threshold-return` — [Carton flip, handoff, shutter tap and workshop return](AetherMecha/Environments/RefluxCity/OffTheClock/Threshold/README.md) with the separate 16-second edit.
 
+### Off the Clock · Together
+
+* `checkpoints/off-the-clock-tact-workshop` — [Lower supporting hand and pickup, steady truck display and seating sound](AetherMecha/Environments/RefluxCity/OffTheClock/Tact/README.md) with Fulcrum for comparison.
+
 ### Recording future work
 
 Keep a separate commit for each independently reversible change. When a render passes review, record its tag here with the comparison, the review notes and any inherited limitations. Keep the previous tag available. Save new binary assets to the second-drive store before publishing their pointers.
