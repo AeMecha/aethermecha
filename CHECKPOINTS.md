@@ -212,6 +212,7 @@ Meridian `800e65d1` remains the production reference. [Shot notes and reproducti
 
 * `checkpoints/off-the-clock-tact-workshop` — [Lower supporting hand and pickup, steady truck display and seating sound](AetherMecha/Environments/RefluxCity/OffTheClock/Tact/README.md) with Fulcrum for comparison.
 * `checkpoints/off-the-clock-sill-return` — [Continuous carton support and local hair response](AetherMecha/Environments/RefluxCity/OffTheClock/Sill/README.md) using Threshold's 16-second cut and audio.
+* `checkpoints/off-the-clock-together-review` — [Complete 1080p review](AetherMecha/Renders/RefluxCity/OffTheClock/Together/Off_the_Clock_Review.mp4) · [Cut list, sources and checks](AetherMecha/Environments/RefluxCity/OffTheClock/Together/README.md). Separate 96.5-second print with the existing Meridian dinner.
 
 ### Recording future work
 

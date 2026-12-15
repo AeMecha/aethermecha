@@ -1,0 +1,25 @@
+Tact/Work.mp4 start 216 duration frames 288
+Mean absolute difference after area downsampling 0.209 peak 1.3 at 0
+Standalone changes over 9/255 [  2  44  82 126 214 253]
+Full edit changes over 9/255 [  2  44  82 126 214 253]
+Frame change correlation 0.999987
+Frame 22 film 238 mean absolute difference 0.241
+Frame 23 film 239 mean absolute difference 0.263
+Frame 46 film 262 mean absolute difference 0.161
+Frame 65 film 281 mean absolute difference 0.181
+Frame 79 film 295 mean absolute difference 0.186
+Frame 97 film 313 mean absolute difference 0.206
+Frame 252 film 468 mean absolute difference 0.23
+Frame 253 film 469 mean absolute difference 0.135
+Sill/Homeward.mp4 start 1176 duration frames 384
+Mean absolute difference after area downsampling 0.681 peak 2.114 at 87
+Standalone changes over 9/255 [  8  35  81 106 156 181 231 266 267 268 269 270 272 302 319 357]
+Full edit changes over 9/255 [  8  35  81 106 156 181 231 266 267 268 269 270 272 302 319 357]
+Frame change correlation 0.999867
+Frame 301 film 1477 mean absolute difference 0.443
+Frame 302 film 1478 mean absolute difference 0.307
+Frame 316 film 1492 mean absolute difference 0.398
+Frame 342 film 1518 mean absolute difference 0.563
+Frame 365 film 1541 mean absolute difference 0.576
+Frame 383 film 1559 mean absolute difference 0.615
+All 2316 video presentation timestamps are exactly one frame apart at 24 fps.

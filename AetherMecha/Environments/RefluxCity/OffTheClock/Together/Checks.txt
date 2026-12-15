@@ -1,0 +1,34 @@
+1920 x 1080, 2316 frames at 24 fps. 48 kHz stereo. Both 96.500 s, starting at zero.
+WorkshopFull 888 EXRs +00:03:17.731
+DeliveryFull 444 EXRs +00:01:48.544
+SupperCarry 272 EXRs +00:00:56.653
+SupperCeiling 39 EXRs +00:00:07.766
+SupperDinner 744 EXRs +00:02:49.047
+Changes outside the 16 s insert occur only at samples 626001 through 628396
+Homeward PCM matches across all 768000 stereo samples.
+Homeward WAV matches Threshold byte for byte.
+Decoded peak dBFS -1.793
+Frames 0 215 AAC lag in samples 0 correlation 0.999983
+Frames 216 503 AAC lag in samples 0 correlation 0.999931
+Frames 504 887 AAC lag in samples 0 correlation 0.999933
+Frames 888 1175 AAC lag in samples 0 correlation 0.999678
+Frames 1176 1331 AAC lag in samples 0 correlation 0.999593
+Frames 1332 1559 AAC lag in samples 0 correlation 0.999929
+Frames 1560 1691 AAC lag in samples 0 correlation 0.999798
+Frames 1692 2315 AAC lag in samples 0 correlation 0.999946
+Mean absolute change in RGB, minimum 0.0109 at frame 922
+Identical successive decoded frames []
+Mean absolute changes across selected frames
+239 2.978
+313 0.953
+469 28.693
+504 30.608
+888 31.303
+1176 1.031
+1332 23.574
+1478 22.283
+1495 25.906
+1518 1.07
+1533 26.777
+1560 1.657
+1572 22.815
