@@ -185,6 +185,12 @@ The [new scene branch](AetherMecha/Environments/RefluxCity/OffTheClock/Meridian/
 | [7088bb33](https://github.com/AeMecha/aethermecha/tree/checkpoints/off-the-clock-meridian-c) | [Drone, one carton and return to the couch](AetherMecha/Renders/RefluxCity/OffTheClock/Meridian/Trials/SupperBack.mp4) | `checkpoints/off-the-clock-meridian-c` |
 | [Final integration](https://github.com/AeMecha/aethermecha/tree/checkpoints/off-the-clock-meridian-d) | [96.5-second film and matched comparison](AetherMecha/Renders/RefluxCity/OffTheClock/Meridian/Review.md) | `checkpoints/off-the-clock-meridian-d` |
 
+### Off the Clock · Aside
+
+Meridian `800e65d1` remains the production reference. [Shot notes and reproduction](AetherMecha/Environments/RefluxCity/OffTheClock/Aside/README.md).
+
+- [Reaction](https://github.com/AeMecha/aethermecha/tree/checkpoints/off-the-clock-aside-reply) · [Matched takes](AetherMecha/Renders/RefluxCity/OffTheClock/Aside/Reply.mp4) · The 57-frame Ryder insert begins at 00:14 in the comparison.
+
 ### Recording future work
 
 Keep a separate commit for each independently reversible change. When a render passes review, record its tag here with the comparison, the review notes and any inherited limitations. Keep the previous tag available. Save new binary assets to the second-drive store before publishing their pointers.
