@@ -1,0 +1,28 @@
+// KiKi face UVs. Keep the original portrait underneath the short, tapered whiskers.
+float d = abs(PortraitUV.x-.5);
+float h = PortraitUV.y;
+float side = max(.60+.009*smoothstep(.27,.36,d),.71-.87*(d-.11));
+float distal = smoothstep(.09,.136,d)*(1.-smoothstep(.35,.405,d));
+float delta = h-side;
+float transition = smoothstep(-.044,.061,delta);
+float hair = Stubble*(1.-smoothstep(.105,.295,Albedo.r));
+float3 epidermis = Albedo*.52+float3(.302,.155,.109);
+float3 base = lerp(Albedo,epidermis,.81*Stubble*smoothstep(.29,.49,Albedo.r));
+float3 brown = lerp(float3(.134,.073,.048),float3(.194,.105,.053),1.-smoothstep(.39,.567,h));
+base = lerp(base,brown*.77+.58*Albedo,hair);
+float3 jaw = lerp(float3(.568,.319,.217),float3(.15,.086,.059),transition);
+base = lerp(base,jaw,Stubble*distal*(1.-smoothstep(.037,.077,abs(delta)))*.90);
+// Feather the upper edge of the moustache and grade the sideburn into the cheek.
+float border=.709+.038*smoothstep(.05,.118,d);
+float mustache=(1.-smoothstep(.094,.142,d))*(1.-smoothstep(.009,.023,abs(h-border)));
+float3 stache=lerp(float3(.50,.272,.19),float3(.12,.065,.04),smoothstep(-.014,.017,h-border));
+base = lerp(base,stache,mustache*.47*Stubble);
+float rose=(1.-smoothstep(.044,.090,d))*(1.-smoothstep(.002,.021,abs(h-.758)));
+float cheek=exp(-pow(abs(d-.176)*11.,2.)-pow(abs(h-.615)*16.,2.));
+float socket=exp(-pow(abs(d-.149)*12.,2.)-pow(abs(h-.491)*20.,2.));
+float bridge=exp(-pow(d*46.,2.)-pow(abs(h-.626)*14.,2.));
+float alar=exp(-pow(abs(d-.038)*47.,2.)-pow(abs(h-.663)*24.,2.));
+float sulcus=exp(-pow(d*21.,2.)-pow(abs(h-.785)*67.,2.));
+base*=lerp(float3(1,1,1),float3(.96,.65,.66),rose);
+base*=float3(1,1,1)+float3(.041,-.091,-.114)*cheek+float3(-.156,-.194,-.164)*socket;
+return Tint*base*(1.+.082*bridge-.134*alar-.17*sulcus);

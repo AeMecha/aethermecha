@@ -192,6 +192,12 @@ Meridian `800e65d1` remains the production reference. [Shot notes and reproducti
 - [Reaction](https://github.com/AeMecha/aethermecha/tree/checkpoints/off-the-clock-aside-reply) · [Matched takes](AetherMecha/Renders/RefluxCity/OffTheClock/Aside/Reply.mp4) · The 57-frame Ryder insert begins at 00:14 in the comparison.
 - [Alley](https://github.com/AeMecha/aethermecha/tree/checkpoints/off-the-clock-aside-alley) · [Doorway preview](AetherMecha/Renders/RefluxCity/OffTheClock/Aside/Alley.mp4) · Wind in the Delivery and Supper copies. Use 11e6d3eb for the workshop alone.
 
+### Off the Clock · Accord
+
+[Performance findings and review notes](AetherMecha/Environments/RefluxCity/OffTheClock/Accord/README.md) · Isolated copies from `5358e11a`. The original workshop take remains at `11e6d3eb`.
+
+- [Reaction](https://github.com/AeMecha/aethermecha/tree/checkpoints/off-the-clock-accord-reaction) · [Matched 1080p takes](AetherMecha/Renders/RefluxCity/OffTheClock/Accord/Reply.mp4) · Compare 00:05 and 00:14. The jacket correctives are specific to these 57 frames.
+
 ### Recording future work
 
 Keep a separate commit for each independently reversible change. When a render passes review, record its tag here with the comparison, the review notes and any inherited limitations. Keep the previous tag available. Save new binary assets to the second-drive store before publishing their pointers.
