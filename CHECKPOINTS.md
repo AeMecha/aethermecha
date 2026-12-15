@@ -190,6 +190,7 @@ The [new scene branch](AetherMecha/Environments/RefluxCity/OffTheClock/Meridian/
 Meridian `800e65d1` remains the production reference. [Shot notes and reproduction](AetherMecha/Environments/RefluxCity/OffTheClock/Aside/README.md).
 
 - [Reaction](https://github.com/AeMecha/aethermecha/tree/checkpoints/off-the-clock-aside-reply) · [Matched takes](AetherMecha/Renders/RefluxCity/OffTheClock/Aside/Reply.mp4) · The 57-frame Ryder insert begins at 00:14 in the comparison.
+- [Alley](https://github.com/AeMecha/aethermecha/tree/checkpoints/off-the-clock-aside-alley) · [Doorway preview](AetherMecha/Renders/RefluxCity/OffTheClock/Aside/Alley.mp4) · Wind in the Delivery and Supper copies. Use 11e6d3eb for the workshop alone.
 
 ### Recording future work
 

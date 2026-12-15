@@ -23,3 +23,22 @@ bash editor.sh direct.py
 ```
 
 The 1080p original is a fresh render of the existing cut. The approved 720p movie remains intact. Return to the parent by opening the Meridian map and sequence. Checkpoint `checkpoints/off-the-clock-aside-reply` contains the isolated reaction.
+
+## Alley perspective
+
+[Review movie seconds 49–65](../../../../Renders/RefluxCity/OffTheClock/Aside/Alley.mp4) · [Reopened worlds](Reopened.json) · [Decoded media checks](Validation.json)
+
+Wind enters through the moving shutter at 00:50:14. It opens into stereo around the wreck, leaves room for the electrical fault and Ryder’s delivery, and falls away on the return by 01:04:04. The preview combines the original 720p picture with the approved PCM and the two new 48 kHz cues. It was mixed offline so the existing edit remains untouched. No new master has been issued.
+
+In the Aside folder, play L_Delivery with LS_Delivery from local frame 288, then L_Supper with LS_Supper from frame 0. The sound crosses that cut at movie frame 1332. AlleyIn starts at local frame 326 and lasts 118 frames. AlleyOut continues for 208 frames. Mute both for the previous sound. The workshop-only checkpoint is `11e6d3eb`. The additional wind is in `checkpoints/off-the-clock-aside-alley`.
+
+To reproduce the audio review with the same environment and render scratch directory, run the following after the workshop steps.
+
+```bash
+"$py" windmix.py
+bash editor.sh wind.py
+bash editor.sh verify.py
+"$py" check.py
+```
+
+During authoring, a headless Unreal process sometimes failed inside Py_FinalizeEx after saving. A fresh process reopened and checked the three saved maps, cut ranges, bindings, animation assets and audio. Both final MRQ jobs completed. The review uses the source dialogue and identical PCM for the repeated excerpt. Decoding the MP4 confirms the only changed pictures are the 57 inside the shot and both previews have zero measured audio offset. The rehearsal does not test continuous live audio between two separately opened maps.
