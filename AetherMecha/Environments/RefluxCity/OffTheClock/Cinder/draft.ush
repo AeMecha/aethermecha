@@ -1,0 +1,13 @@
+// Dust caught in exhaust cross-draft. Inherit the ray box and noise functions.
+float stepLength=(end-start)/20.,alpha=0.;
+[loop] for(int j=0;j<20;j++){
+ float3 pos=Cam+rd*(start+(j+.5)*stepLength)-C;
+ float3 box=pos/bounds;
+ float3 cloud=pos*float3(.011,.022,.027)+float3(.45*T,-.097*T,.10*T);
+ float n=noise.noise(cloud)+.4*noise.noise(2.13*cloud);
+ float seam=1.-smoothstep(.45,1.,max(abs(box.x),max(abs(box.y),abs(box.z))));
+ float swash=exp(-3.*pow(abs(box.x+.32*box.z-.1*sin(T)),2.)-1.7*box.y*box.y);
+ float opacity=1.-exp(-.0034*stepLength*seam*swash*smoothstep(.36,1.36,n));
+ alpha+=(1.-alpha)*opacity;
+}
+return float4(.36,.234,.132,alpha);
