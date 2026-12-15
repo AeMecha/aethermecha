@@ -15,6 +15,9 @@ if not b.E.does_directory_exist(c.G):
 for variant, first, stop, width, samples in [
     ("Reaction", 504, 561, 1920, 3),
     ("Scout", 504, 561, 960, 2),
+    ("DeliveryBounce", 64, 82, 1280, 3),
+    ("DeliverySign", 323, 444, 1280, 3),
+    ("SupperSign", 0, 202, 1280, 3),
 ]:
     part = next(
         (k for k in ("Delivery", "Supper") if variant.startswith(k)), "Workshop"

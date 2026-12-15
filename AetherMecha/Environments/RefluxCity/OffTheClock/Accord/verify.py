@@ -1,4 +1,4 @@
-"""Re-open the Workshop levels from disk. Never save the inspected maps."""
+"""Re-open the three worlds from disk. Never save the inspected maps."""
 
 import sys, json, math
 from pathlib import Path
@@ -11,8 +11,6 @@ from blocking import parts, cues, shots
 g = "/Game/AetherMecha/Cinematics/RefluxCity/OffTheClock/Accord/"
 report = {}
 for name, count in parts.items():
-    if name != "Workshop":
-        continue
     assert u.get_editor_subsystem(u.LevelEditorSubsystem).load_level(g + "L_" + name)
     seq = u.load_asset(g + "LS_" + name)
     assert (
@@ -194,6 +192,39 @@ for name, count in parts.items():
         (home / "EnginePoses.json").write_text(
             json.dumps(saved, separators=(",", ":")) + "\n"
         )
+    else:
+        # Compare every inserted receipt key against Aside, including pre-roll.
+        original = u.load_asset(g.replace("/Accord/", "/Aside/") + "LS_" + name)
+        label = str(refs["Receipt"].get_display_name())
+        ref = next(
+            k for k in original.get_bindings() if str(k.get_display_name()) == label
+        )
+
+        def fingerprint(k):
+            return [
+                (
+                    tr.get_class().get_name(),
+                    s.get_start_frame(),
+                    s.get_end_frame(),
+                    [
+                        [
+                            (key.get_time().frame_number.value, key.get_value())
+                            for key in ch.get_keys()
+                        ]
+                        for ch in s.get_all_channels()
+                    ],
+                )
+                for tr in k.get_tracks()
+                for s in tr.get_sections()
+            ]
+
+        assert fingerprint(ref) == fingerprint(refs["Receipt"]) and fingerprint(ref)
+        old = u.load_asset(g.replace("/Accord/", "/Meridian/") + "SM_RM_Receipt")
+        current = actors["Receipt"].static_mesh_component.static_mesh
+        assert [v.material_interface for v in old.static_materials] == [
+            v.material_interface for v in current.static_materials
+        ]
+        print("HOME_READY", name, "receipt channels match", label)
     print("HOME_READY", name, rec["sounds"])
 (home / "Reopened.json").write_text(json.dumps(report, indent=2))
 reference = json.loads((home.parent / "Meridian" / "Reopened.json").read_text())
@@ -212,11 +243,12 @@ for name, rec in report.items():
         extra
         == {"Workshop": set(), "Delivery": {"AlleyIn"}, "Supper": {"AlleyOut"}}[name]
     )
+assert report["Delivery"]["sounds"]["AlleyIn"] == [326, round(118 / 24, 5), 1]
+assert report["Supper"]["sounds"]["AlleyOut"] == [0, round(208 / 24, 5), 1]
 approved = json.loads((home.parent / "Aside/Reopened.json").read_text())
 for name, rec in report.items():
     for key in ["Ryder", "Jay", "sounds", "gates"]:
         assert rec[key] == approved[name][key]
 print(
-    "HOME_READY",
-    "All Workshop levels reopened with their original cut ranges and audio.",
+    "HOME_READY", "All three worlds reopened with their original cut ranges and audio."
 )

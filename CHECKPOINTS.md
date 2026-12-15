@@ -197,6 +197,7 @@ Meridian `800e65d1` remains the production reference. [Shot notes and reproducti
 [Performance findings and review notes](AetherMecha/Environments/RefluxCity/OffTheClock/Accord/README.md) · Isolated copies from `5358e11a`. The original workshop take remains at `11e6d3eb`.
 
 - [Reaction](https://github.com/AeMecha/aethermecha/tree/checkpoints/off-the-clock-accord-reaction) · [Matched 1080p takes](AetherMecha/Renders/RefluxCity/OffTheClock/Accord/Reply.mp4) · Compare 00:05 and 00:14. The jacket correctives are specific to these 57 frames.
+- [Receipt](https://github.com/AeMecha/aethermecha/tree/checkpoints/off-the-clock-accord-receipt) · [Alley preview](AetherMecha/Renders/RefluxCity/OffTheClock/Accord/Alley.mp4) · The inverted display is shared by the Delivery and Supper copies. The workshop-only checkpoint is `0b5b9b77`.
 
 ### Recording future work
 

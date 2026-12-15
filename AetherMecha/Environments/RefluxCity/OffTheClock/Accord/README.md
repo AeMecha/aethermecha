@@ -53,3 +53,22 @@ bash editor.sh verify.py
 "$py" confirm.py
 "$py" check.py
 ```
+
+## Alley continuity
+
+[Alley preview](../../../../Renders/RefluxCity/OffTheClock/Accord/Alley.mp4) · [Receipt close-up](../../../../Renders/RefluxCity/OffTheClock/Accord/Receipt.png)
+
+The 16-second, 1280 × 720 preview covers movie seconds 49–65. The screen is clearest at 00:04. In the Accord folder, open L_Delivery with LS_Delivery from local frame 288, then L_Supper with LS_Supper from frame 0. The correction applies throughout both complete sequences, including views outside the preview. Use checkpoint `0b5b9b77` for just the Ryder benchmark and Aside for the previous alley.
+
+The courier uses a separate emissive insert for its lettering and separator. [invert.py](invert.py) turns the entire insert 180° around the panel normal through its centre at local Z = −24 mm. The existing casing, screen backing, glass and mounting remain in place. [receipt.py](receipt.py) changes only the Receipt mesh in the two copied levels. The same insert follows the original drone animation continuously. There is no added cut, hold or sound.
+
+The geometry test checks panel bounds and recovers each original vertex with a second half-turn. The Unreal import retained the original triangle count and material assignments. The editor reopened both scenes, checked the assigned mesh and compared track types, section ranges, channel times and values against Aside. The review uses new MRQ frames for Delivery 323–443 and Supper 0–201, with 61 original surrounding frames. A separate 18-frame check covered the impact. The alley preview copies the original wind-inclusive Aside AAC stream. Both comparisons pass bitstream and sync checks.
+
+For a combined rebuild, run these steps after diagnostics.py and before verify.py. Keep the previous Meridian DeliveryReview and SupperReview EXR caches for the adjacent frames. To review the saved maps or videos, the authoring caches are unnecessary.
+
+```bash
+blender -b --factory-startup --python-exit-code 1 --python invert.py
+bash editor.sh receipt.py
+"$py" mrq.py DeliveryBounce DeliverySign SupperSign
+"$py" alley.py
+```

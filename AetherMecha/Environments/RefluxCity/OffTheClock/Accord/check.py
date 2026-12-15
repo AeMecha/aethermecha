@@ -1,4 +1,4 @@
-"""Validate the decoded comparison."""
+"""Validate the decoded comparison and the isolated alley cue."""
 
 import sys, gzip, json, subprocess as sp, hashlib
 from scipy.io import wavfile
@@ -112,10 +112,19 @@ def score(path):
 
 
 if __name__ == "__main__":
+    wind = wav(scratch / "Alley.wav")
     base = master()
+    cue = np.concatenate(
+        [
+            wav(home.parent / "Aside/Sound" / (s + ".wav"))
+            for s in ["AlleyIn", "AlleyOut"]
+        ]
+    )
+    delta = wind.astype(np.int32) - base[49 * 48000 : 65 * 48000]
+    assert np.array_equal(delta, np.pad(cue, ((38 * 2000, 20 * 2000), (0, 0))))
     pcm = wav(scratch / "Both.wav")
     assert np.array_equal(pcm, np.tile(base[384 * 2000 : 600 * 2000], (2, 1)))
-    result = {"Reply": check("Reply", pcm, 1920)}
+    result = {"Reply": check("Reply", pcm, 1920), "Alley": check("Alley", wind, 1280)}
     a = score(scratch.parent / "Aside/Ryder.json.gz")
     b = score(scratch / "Ryder.json.gz")
     for group in a:
